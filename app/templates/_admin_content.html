@@ -21,8 +21,16 @@
       <div><span class="operation-icon">{{ icon('package') }}</span><div><b>{{ s.children_with_apps }} <small>/ {{ s.total_children }}</small></b><span>Барномаҳо ҳамоҳанг</span></div></div>
       <a href="#messages"><span class="operation-icon">{{ icon('inbox') }}</span><div><b>{{ unread_messages }} <small>паём</small></b><span>Интизори хондан</span></div><span class="operation-arrow" aria-hidden="true">↗</span></a>
     </div>
+    <nav class="quick-views" aria-label="Гузариш ба бахшҳо">
+      <a href="#traffic"><span class="operation-icon">{{ icon('chart') }}</span><b>Омори сайт</b><span>{{ totals.page_views }} боздид · {{ totals.visitors }} меҳмон</span></a>
+      <a href="#children"><span class="operation-icon">{{ icon('phone') }}</span><b>Дастгоҳҳо</b><span>{{ s.total_children }} фарзанд · {{ s.total_paired }} пайваст</span></a>
+      <a href="#users"><span class="operation-icon">{{ icon('users') }}</span><b>Корбарон</b><span>{{ s.total_users }} ҳисоб · {{ s.total_families }} волидайн</span></a>
+      <a href="#apps"><span class="operation-icon">{{ icon('package') }}</span><b>Барномаҳо</b><span>{{ s.children_with_apps }} дастгоҳ ҳамоҳанг</span></a>
+      <a href="#downloads"><span class="operation-icon">{{ icon('download') }}</span><b>Боргириҳо</b><span>{{ totals.downloads }} дар {{ s.period.days }} рӯз</span></a>
+      <a href="#messages"><span class="operation-icon">{{ icon('inbox') }}</span><b>Паёмҳо</b><span>{{ unread_messages }} хонданашуда</span></a>
+    </nav>
   </section>
-  {% if not totp_enabled %}<div class="security-notice">{{ icon('shield') }}<div><b>Ҳисоби маъмурро муҳофизат кунед</b><span>Тасдиқи дуқабата ҳанӯз фаъол нест.</span></div><a href="/account/security">Фаъол кардан <span aria-hidden="true">↗</span></a></div>{% endif %}
+  {% if not totp_enabled %}<div class="security-notice" data-view="overview">{{ icon('shield') }}<div><b>Ҳисоби маъмурро муҳофизат кунед</b><span>Тасдиқи дуқабата ҳанӯз фаъол нест.</span></div><a href="/account/security">Фаъол кардан <span aria-hidden="true">↗</span></a></div>{% endif %}
   <section id="traffic" class="a-sec">
     <div class="a-sec-head"><div><p class="admin-eyebrow">01 / ФАЪОЛИЯТИ САЙТ</p><h2>Аз боздид то боргирӣ</h2></div><span class="section-note">{{ s.period.days }} рӯзи охир</span></div>
     <div class="grid-traffic">
