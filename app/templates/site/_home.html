@@ -32,7 +32,10 @@
     'privacy_link': 'Сиёсати махфият', 'security_link': 'Амнияти ҳисоб',
     'release_label': 'НАВИГАРИҲО', 'release_link': 'Таърихи версияҳо',
     'review_label': 'ФИКРИ ИСТИФОДАБАРАНДАГОН', 'review_heading': 'Аз таҷрибаи волидайн',
-    'cta_heading': 'Қадами аввал —\nяк боргирӣ.', 'cta_text': 'NIGOH Family-ро насб кунед ва телефонҳоро пайваст намоед.', 'contact': 'Дар насб ёрӣ лозим аст?'
+    'cta_heading': 'Қадами аввал —\nяк боргирӣ.', 'cta_text': 'NIGOH Family-ро насб кунед ва телефонҳоро пайваст намоед.', 'contact': 'Дар насб ёрӣ лозим аст?',
+    'show_label': 'БАРНОМА ДАР АМАЛ', 'show_heading': 'Ҳама чиз дар\nэкрани аввал.', 'show_alt': 'Экрани асосии NIGOH Family: макони фарзанд дар харита, батарея, вақти экран ва барномаҳо',
+    'show_text': 'Барномаро кушоед — ва дар як нигоҳ мебинед, ки фарзанд дар куҷост, батареяаш чанд фоиз аст ва имрӯз чӣ қадар бо телефон машғул шуд.',
+    'show_points': [['location', 'Ҷойгиршавии зинда', 'Харита ва суроға, бо вақти навсозии охирин.'], ['time', 'Вақти экран', 'Чанд соат ва дар кадом барномаҳо — бо рақамҳои фаҳмо.'], ['chat', 'Чати оилавӣ', 'Паём, овоз ва занг бе барномаҳои бегона.']]
   },
   'ru': {
     'title': 'NIGOH Family — спокойствие для вас, понятные правила для ребёнка',
@@ -65,7 +68,10 @@
     'privacy_link': 'Политика конфиденциальности', 'security_link': 'Безопасность аккаунта',
     'release_label': 'ОБНОВЛЕНИЯ', 'release_link': 'История версий',
     'review_label': 'ОТЗЫВЫ ПОЛЬЗОВАТЕЛЕЙ', 'review_heading': 'Из опыта родителей',
-    'cta_heading': 'Первый шаг —\nскачать приложение.', 'cta_text': 'Установите NIGOH Family и подключите телефоны.', 'contact': 'Нужна помощь с установкой?'
+    'cta_heading': 'Первый шаг —\nскачать приложение.', 'cta_text': 'Установите NIGOH Family и подключите телефоны.', 'contact': 'Нужна помощь с установкой?',
+    'show_label': 'ПРИЛОЖЕНИЕ В ДЕЛЕ', 'show_heading': 'Всё важное —\nна первом экране.', 'show_alt': 'Главный экран NIGOH Family: местоположение ребёнка на карте, батарея, экранное время и приложения',
+    'show_text': 'Откройте приложение — и сразу видно, где ребёнок, сколько заряда осталось и сколько времени он сегодня провёл в телефоне.',
+    'show_points': [['location', 'Живая геолокация', 'Карта и адрес со временем последнего обновления.'], ['time', 'Экранное время', 'Сколько часов и в каких приложениях — понятными цифрами.'], ['chat', 'Семейный чат', 'Сообщения, голос и звонки без посторонних приложений.']]
   },
   'en': {
     'title': 'NIGOH Family — peace of mind, clear rules for your child',
@@ -98,13 +104,16 @@
     'privacy_link': 'Privacy policy', 'security_link': 'Account security',
     'release_label': 'PRODUCT UPDATES', 'release_link': 'Release history',
     'review_label': 'USER FEEDBACK', 'review_heading': 'From parents’ experience',
-    'cta_heading': 'Start with\none download.', 'cta_text': 'Install NIGOH Family and connect your phones.', 'contact': 'Need help getting started?'
+    'cta_heading': 'Start with\none download.', 'cta_text': 'Install NIGOH Family and connect your phones.', 'contact': 'Need help getting started?',
+    'show_label': 'THE APP IN ACTION', 'show_heading': 'Everything important,\non the first screen.', 'show_alt': 'NIGOH Family home screen: child location on a map, battery, screen time and apps',
+    'show_text': 'Open the app and see at a glance where your child is, how much battery is left and how long they have used the phone today.',
+    'show_points': [['location', 'Live location', 'Map and address with the time of the last update.'], ['time', 'Screen time', 'How many hours and in which apps, in clear numbers.'], ['chat', 'Family chat', 'Messages, voice and calls without third-party apps.']]
   }
 }[lang | default('tg')] %}
 {% from "site/_icons.html" import icon %}
 {% block title %}{{ H.title }}{% endblock %}
 {% block description %}{{ H.description }}{% endblock %}
-{% block head %}<link rel="stylesheet" href="/static/css/home.css?v={{ app_version }}-2">{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/css/home.css?v={{ app_version }}-3">{% endblock %}
 {% block content %}
 <div class="family-home">
   <section class="family-hero">
@@ -121,7 +130,7 @@
       </div>
       <aside class="release-card" aria-label="{{ H.release }}">
         <div class="release-card-head"><span>{{ H.release }}</span><span>APK</span></div>
-        <div class="release-identity"><img src="/static/images/nigoh_logo.png" width="64" height="64" alt=""><div><strong>NIGOH <span>Family</span></strong><p>{{ H.one_app }}</p></div></div>
+        <div class="release-identity"><img src="/static/images/nigoh_logo-128.png" width="64" height="64" alt=""><div><strong>NIGOH <span>Family</span></strong><p>{{ H.one_app }}</p></div></div>
         <div class="release-qr"><img src="/api/qr/download" width="180" height="180" alt="{{ H.qr_alt }}"><div><strong>{{ H.qr }}</strong><p>{{ H.scan_note }}</p></div></div>
         <dl class="release-facts"><div><dt>{{ H.version }}</dt><dd>{{ (apk.version or '—') if apk and apk.available else '—' }}</dd></div><div><dt>{{ H.size }}</dt><dd>{{ apk.size_label if apk and apk.available else '—' }}</dd></div><div><dt>Android</dt><dd>8.0+</dd></div></dl>
         {% if apk and apk.available %}<a class="release-download" href="/download/android">{{ H.download }}{{ icon('download') }}</a>{% else %}<p class="release-unavailable">{{ H.unavailable }}</p>{% endif %}
@@ -141,6 +150,16 @@
           <h3>{{ feature[2] }}</h3><p>{{ feature[3] }}</p><span class="family-feature-more">{{ H.more }}<span aria-hidden="true">→</span></span>
         </a>
         {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="family-section family-showcase">
+    <div class="wrap family-showcase-grid">
+      <figure class="family-showcase-shot"><img src="/static/images/app-home-screen.webp" width="404" height="589" loading="lazy" decoding="async" alt="{{ H.show_alt }}"></figure>
+      <div>
+        <p class="family-kicker">{{ H.show_label }}</p><h2>{{ H.show_heading }}</h2><p class="lead">{{ H.show_text }}</p>
+        <ul class="family-showcase-points">{% for point in H.show_points %}<li><span class="family-feature-icon">{{ icon(point[0]) }}</span><div><h3>{{ point[1] }}</h3><p>{{ point[2] }}</p></div></li>{% endfor %}</ul>
       </div>
     </div>
   </section>
