@@ -14,7 +14,6 @@
   const navigation = [...document.querySelectorAll('#a-nav a')];
   let days = Number(content.querySelector('.snapshot').dataset.days);
   let requestController = null;
-  let observer = null;
   let mutating = false;
   let authorizationExpired = false;
 
@@ -69,22 +68,33 @@
     if (empty) empty.classList.toggle('show', rows.length > 0 && visible === 0);
   }
 
-  function observeSections() {
-    if (observer) observer.disconnect();
-    if (!('IntersectionObserver' in window)) return;
-    observer = new IntersectionObserver(entries => {
-      const visible = entries.filter(entry => entry.isIntersecting);
-      if (!visible.length) return;
-      const section = visible[0].target.id;
-      navigation.forEach(link => {
-        const active = link.hash === '#' + section;
-        link.classList.toggle('on', active);
-        if (active) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      });
-    }, { rootMargin: '-12% 0px -65% 0px' });
-    content.querySelectorAll('.a-sec').forEach(section => observer.observe(section));
+  // Ҳар банди меню — «саҳифаи» алоҳида: танҳо бахши худро нишон медиҳад (/admin#users).
+  const views = navigation.map(link => link.hash.slice(1));
+  const heading = document.querySelector('.a-head h1');
+  const headingText = heading ? heading.textContent : '';
+  function currentView() {
+    const view = location.hash.slice(1);
+    return views.includes(view) ? view : views[0];
   }
+
+  function showView(scroll = false) {
+    const view = currentView();
+    content.querySelectorAll('.a-sec, [data-view]').forEach(section => {
+      section.hidden = (section.dataset.view || section.id) !== view;
+    });
+    navigation.forEach(link => {
+      const active = link.hash === '#' + view;
+      link.classList.toggle('on', active);
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    const activeLink = navigation.find(link => link.hash === '#' + view);
+    if (heading) heading.textContent = view === views[0] ? headingText : activeLink.textContent.trim();
+    document.body.dataset.view = view;
+    if (scroll) window.scrollTo({ top: 0 });
+  }
+
+  window.addEventListener('hashchange', () => showView(true));
 
   function initializeSnapshot() {
     localizeTimes();
@@ -102,7 +112,7 @@
     const badge = document.getElementById('message-count');
     badge.textContent = snapshot.dataset.unread;
     badge.hidden = Number(snapshot.dataset.unread) === 0;
-    observeSections();
+    showView();
   }
 
   async function refresh(nextDays = days, manual = false) {
