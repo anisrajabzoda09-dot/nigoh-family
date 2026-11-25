@@ -16,11 +16,10 @@
   <meta property="og:url" content="https://nigohfamily.qobus.tj/auth?lang=ru">
   <meta property="og:image" content="https://nigohfamily.qobus.tj/static/images/nigoh_family_icon.png">
   <link rel="manifest" href="/static/manifest.json">
-  <link rel="icon" type="image/png" href="/static/images/nigoh_logo.png">
-  <link rel="apple-touch-icon" href="/static/images/nigoh_family_icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic,cyrillic-ext" rel="stylesheet">
+  <link rel="icon" type="image/png" href="/static/images/nigoh_logo-128.png">
+  <link rel="apple-touch-icon" href="/static/images/nigoh_family_icon-192.png">
+  <link rel="preload" href="/static/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/fonts.css?v=1">
   <link rel="stylesheet" href="/static/css/site.css?v={{ app_version }}">
   <link rel="stylesheet" href="/static/css/auth.css?v={{ app_version }}">
 </head>
@@ -30,7 +29,7 @@
 {# Панели чапи бренд дар нусхаи русӣ — танҳо барои desktop. #}
     <aside class="auth-aside" aria-label="О NIGOH Family">
       <a class="brand" href="/ru">
-        <img src="/static/images/nigoh_logo.png" alt="" width="30" height="30">
+        <img src="/static/images/nigoh_logo-128.png" alt="" width="30" height="30">
         <span>NIGOH Family</span>
       </a>
 
@@ -79,7 +78,7 @@
     <main class="auth-main">
       <div class="auth-top">
         <a class="brand" href="/ru">
-          <img src="/static/images/nigoh_logo.png" alt="" width="30" height="30">
+          <img src="/static/images/nigoh_logo-128.png" alt="" width="30" height="30">
           <span>NIGOH Family</span>
         </a>
       </div>
