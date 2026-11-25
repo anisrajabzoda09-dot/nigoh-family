@@ -32,6 +32,12 @@ ws.addEventListener('message', m => {
 const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async e => (await send('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true })).result?.result?.value;
 await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable');
+// QA_COOKIE='session_token=…' — барои санҷиши саҳифаҳои пӯшида (масалан /admin).
+if (process.env.QA_COOKIE) {
+  const [name, ...rest] = process.env.QA_COOKIE.split('=');
+  await send('Network.enable');
+  await send('Network.setCookie', { name, value: rest.join('='), url: BASE });
+}
 
 const sizes = process.env.SIZES ? JSON.parse(process.env.SIZES) : [[360, 780, 'light'], [1440, 900, 'dark'], [1440, 900, 'light']];
 let fail = 0;
