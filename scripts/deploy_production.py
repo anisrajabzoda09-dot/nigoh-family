@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-REMOTE_PATH = "/home/dev/munis"
+REMOTE_PATH = "/nigohfamily"
 
 
 def load_env_file(path: Path) -> None:
@@ -26,11 +26,11 @@ def load_env_file(path: Path) -> None:
 
 load_env_file(PROJECT_ROOT / ".env.deploy")
 
-REMOTE_USER = os.environ.get("NIGOH_DEPLOY_USER", "dev")
-REMOTE_HOST = os.environ.get("NIGOH_DEPLOY_HOST", "37.27.245.216")
+REMOTE_USER = os.environ.get("NIGOH_DEPLOY_USER", "root")
+REMOTE_HOST = os.environ.get("NIGOH_DEPLOY_HOST", "161.97.138.84")
 REMOTE_PASS = os.environ.get("NIGOH_DEPLOY_PASSWORD", "")
 ANDROID_PROJECT = Path(os.environ.get("NIGOH_ANDROID_PROJECT", str(PROJECT_ROOT / "mobile")))
-APK_FILENAME = os.environ.get("NIGOH_APK_FILENAME", "NIGOH_Family_Android_v2.26.0.apk")
+APK_FILENAME = os.environ.get("NIGOH_APK_FILENAME", "NIGOH_Family_Android_v2.27.0.apk")
 DOWNLOADS = PROJECT_ROOT / "app" / "static" / "downloads"
 # ServerAlive: пайвасти суст ҳангоми фиристодани APK-и калон худ аз худ канда нашавад.
 SSH_OPTS = ("ssh -F /dev/null -o StrictHostKeyChecking=accept-new "
@@ -173,7 +173,8 @@ def deploy() -> None:
         run(f'rsync -az -e "{SSH_OPTS}" requirements.txt TECH_STACK.md {target}:{REMOTE_PATH}/', env)
         run(f'rsync -az -e "{SSH_OPTS}" deploy/ {target}:{REMOTE_PATH}/deploy/', env)
         run(f'{SSH_OPTS} {target} "{REMOTE_PATH}/venv/bin/pip install -q -r {REMOTE_PATH}/requirements.txt"', env)
-        run(f'{SSH_OPTS} {target} "bash {REMOTE_PATH}/restart.sh"', env)
+        # Сервис зери корбари nigoh кор мекунад (systemd: nigohfamily.service).
+        run(f'{SSH_OPTS} {target} "chown -R nigoh:nigoh {REMOTE_PATH} && systemctl restart nigohfamily"', env)
     finally:
         os.unlink(env["SSH_ASKPASS"])
     print("Deployment completed.")
