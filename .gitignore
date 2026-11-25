@@ -16,3 +16,4 @@ __pycache__/
 
 # Server access for deploys (never commit)
 .env.deploy
+.server
