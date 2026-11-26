@@ -111,13 +111,13 @@
   }
 }[lang | default('tg')] %}
 {% set X = {
-  'tg': {'place': 'Мактаби №24', 'now': 'ҳозир', 'battery': 'Батарея', 'safe': 'Ҳимоя фаъол', 'today': 'имрӯз',
+  'tg': {'photo_alt': 'Модар ва духтар дар ошхона барномаи NIGOH Family-ро дар телефон мебинанд', 'city_label': 'ДУШАНБЕ · ТОҶИКИСТОН', 'city_heading': 'Аз Душанбе —\nбарои ҳар оилаи тоҷик.', 'city_text': 'NIGOH Family дар Тоҷикистон сохта шудааст: бо забони тоҷикӣ ва барои реҷаи рӯзи оилаҳои мо — мактаб, роҳи хона ва вақти хоб.', 'city_stats': [['3', 'забон: тоҷикӣ, русӣ, англисӣ'], ['0', 'реклама ва пардохт'], ['8.0+', 'версияи Android']], 'credit': 'Сурат: Стелаи Истиқлолият, Душанбе — Kirill Talalaev / Unsplash', 'place': 'Мактаби №24', 'now': 'ҳозир', 'battery': 'Батарея', 'safe': 'Ҳимоя фаъол', 'today': 'имрӯз',
          'time_value': '2с 14д', 'msg1': 'Ман ба мактаб расидам 👋', 'msg2': 'Офарин! Баъди дарс занг зан', 'route': 'Хона → Мактаб',
          'marquee': ['Ройгон ва бе реклама', 'Бо забони тоҷикӣ, русӣ ва англисӣ', 'Ҷойгиршавии зинда', 'Вақти экран ва лимитҳо', 'Чати оилавӣ ва SOS', 'PIN ва ҳимояи дуқабата', 'Маълумот танҳо барои оилаи шумо']},
-  'ru': {'place': 'Школа №24', 'now': 'сейчас', 'battery': 'Батарея', 'safe': 'Защита включена', 'today': 'сегодня',
+  'ru': {'photo_alt': 'Мама и дочь на кухне смотрят приложение NIGOH Family в телефоне', 'city_label': 'ДУШАНБЕ · ТАДЖИКИСТАН', 'city_heading': 'Из Душанбе —\nдля каждой семьи.', 'city_text': 'NIGOH Family создан в Таджикистане: на таджикском языке и под распорядок наших семей — школа, дорога домой и время сна.', 'city_stats': [['3', 'языка: таджикский, русский, английский'], ['0', 'рекламы и платежей'], ['8.0+', 'версия Android']], 'credit': 'Фото: Стела Независимости, Душанбе — Kirill Talalaev / Unsplash', 'place': 'Школа №24', 'now': 'сейчас', 'battery': 'Батарея', 'safe': 'Защита включена', 'today': 'сегодня',
          'time_value': '2ч 14м', 'msg1': 'Я пришёл в школу 👋', 'msg2': 'Молодец! После уроков позвони', 'route': 'Дом → Школа',
          'marquee': ['Бесплатно и без рекламы', 'На таджикском, русском и английском', 'Живая геолокация', 'Экранное время и лимиты', 'Семейный чат и SOS', 'PIN и двухфакторная защита', 'Данные только для вашей семьи']},
-  'en': {'place': 'School #24', 'now': 'now', 'battery': 'Battery', 'safe': 'Protection on', 'today': 'today',
+  'en': {'photo_alt': 'A mother and daughter in the kitchen looking at the NIGOH Family app on a phone', 'city_label': 'DUSHANBE · TAJIKISTAN', 'city_heading': 'From Dushanbe,\nfor every family.', 'city_text': 'NIGOH Family is made in Tajikistan: in Tajik and around the daily rhythm of our families — school, the way home and bedtime.', 'city_stats': [['3', 'languages: Tajik, Russian, English'], ['0', 'ads and payments'], ['8.0+', 'Android version']], 'credit': 'Photo: Independence Stele, Dushanbe — Kirill Talalaev / Unsplash', 'place': 'School #24', 'now': 'now', 'battery': 'Battery', 'safe': 'Protection on', 'today': 'today',
          'time_value': '2h 14m', 'msg1': 'I’m at school 👋', 'msg2': 'Great! Call me after class', 'route': 'Home → School',
          'marquee': ['Free and ad-free', 'In Tajik, Russian and English', 'Live location', 'Screen time and limits', 'Family chat and SOS', 'PIN and two-factor protection', 'Data only for your family']}
 }[lang | default('tg')] %}
@@ -125,8 +125,8 @@
 {% block title %}{{ H.title }}{% endblock %}
 {% block description %}{{ H.description }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="/static/css/home.css?v={{ app_version }}-3">
-<link rel="stylesheet" href="/static/css/home-motion.css?v={{ app_version }}-1">
-<script src="/static/js/home-motion.js?v={{ app_version }}-1" defer></script>{% endblock %}
+<link rel="stylesheet" href="/static/css/home-motion.css?v={{ app_version }}-2">
+<script src="/static/js/home-motion.js?v={{ app_version }}-2" defer></script>{% endblock %}
 {% block content %}
 <div class="family-home">
   <section class="family-hero hx">
@@ -147,7 +147,7 @@
         <span class="hx-ring"></span><span class="hx-ring hx-ring-2"></span>
         <div class="hx-tilt"><img class="hx-phone" src="/static/images/app-home-screen.webp" width="404" height="589" alt="" fetchpriority="high"></div>
         <div class="hx-chip hx-chip-place"><span class="hx-pulse"></span><div><b>{{ X.place }}</b><small>{{ X.now }}</small></div></div>
-        <div class="hx-chip hx-chip-battery">{{ icon('phone') }}<div><b>88%</b><small>{{ X.battery }}</small></div></div>
+        <div class="hx-chip hx-chip-battery">{{ icon('battery') }}<div><b>88%</b><small>{{ X.battery }}</small></div></div>
         <div class="hx-chip hx-chip-safe">{{ icon('shield') }}<b>{{ X.safe }}</b></div>
       </div>
     </div>
@@ -184,12 +184,27 @@
 
   <section class="family-section family-showcase">
     <div class="wrap family-showcase-grid">
-      <figure class="family-showcase-shot"><img src="/static/images/page-faq.webp" width="625" height="488" loading="lazy" decoding="async" alt="{{ H.show_alt }}"></figure>
+      <figure class="family-showcase-shot ph-frame">
+        <img class="ph-photo" src="/static/images/photos/family-kitchen.webp" width="1200" height="900" loading="lazy" decoding="async" alt="{{ X.photo_alt }}">
+        <div class="hx-chip ph-chip ph-chip-a" aria-hidden="true"><span class="hx-pulse"></span><div><b>{{ X.place }}</b><small>{{ X.now }}</small></div></div>
+        <div class="hx-chip ph-chip ph-chip-b" aria-hidden="true">{{ icon('time') }}<div><b>{{ X.time_value }}</b><small>{{ X.today }}</small></div></div>
+      </figure>
       <div>
         <p class="family-kicker">{{ H.show_label }}</p><h2>{{ H.show_heading }}</h2><p class="lead">{{ H.show_text }}</p>
         <ul class="family-showcase-points">{% for point in H.show_points %}<li><span class="family-feature-icon">{{ icon(point[0]) }}</span><div><h3>{{ point[1] }}</h3><p>{{ point[2] }}</p></div></li>{% endfor %}</ul>
       </div>
     </div>
+  </section>
+
+  <section class="family-city" aria-labelledby="city-heading">
+    <div class="city-photo" aria-hidden="true"><img src="/static/images/photos/dushanbe-stele.webp" width="1600" height="900" loading="lazy" decoding="async" alt=""></div>
+    <div class="wrap city-inner">
+      <p class="family-kicker">{{ icon('location') }}{{ X.city_label }}</p>
+      <h2 id="city-heading">{{ X.city_heading }}</h2>
+      <p class="city-text">{{ X.city_text }}</p>
+      <dl class="city-stats">{% for stat in X.city_stats %}<div><dt>{{ stat[0] }}</dt><dd>{{ stat[1] }}</dd></div>{% endfor %}</dl>
+    </div>
+    <p class="city-credit">{{ X.credit }}</p>
   </section>
 
   <section class="family-section family-setup">

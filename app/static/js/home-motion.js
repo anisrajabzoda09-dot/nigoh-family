@@ -56,7 +56,7 @@
     var groups = [
       '.family-section-head > *', '.family-feature', '.family-showcase-grid > *', '.family-showcase-points li',
       '.family-setup-grid > div', '.family-steps li', '.family-privacy-grid > *', '.family-update-inner',
-      '.family-review', '.hx-final > :not(.hx-aurora)'
+      '.family-review', '.hx-final > :not(.hx-aurora)', '.city-inner > *', '.city-stats > div'
     ];
     var items = [];
     groups.forEach(function (selector) {
@@ -76,6 +76,25 @@
     }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
     items.forEach(function (el) { io.observe(el); });
     visuals.forEach(function (el) { io.observe(el); });
+
+    /* Parallax-и акси Душанбе: акс аз матн оҳистатар ҳаракат мекунад. */
+    var city = document.querySelector('.family-city');
+    var cityPhoto = city && city.querySelector('.city-photo');
+    if (cityPhoto) {
+      var cityQueued = false;
+      var paintCity = function () {
+        var r = city.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < innerHeight) {
+          var offset = (r.top + r.height / 2 - innerHeight / 2) * -0.12;
+          cityPhoto.style.setProperty('--py', offset.toFixed(1) + 'px');
+        }
+        cityQueued = false;
+      };
+      addEventListener('scroll', function () {
+        if (!cityQueued) { cityQueued = true; requestAnimationFrame(paintCity); }
+      }, { passive: true });
+      paintCity();
+    }
 
     /* Хати қадамҳо ҳангоми scroll пур мешавад. */
     var steps = document.querySelector('.family-steps');

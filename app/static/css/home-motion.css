@@ -162,6 +162,53 @@
 /* харитаи бахши «Барнома дар амал» */
 .family-showcase-shot img { width: min(100%, 540px) !important; max-width: none !important; }
 
+
+/* ================= АКСҲОИ ВОҚЕӢ =================
+   Аксҳо: Unsplash License (истифодаи ройгон). Оила — Vitaly Gariev; Душанбе — Kirill Talalaev. */
+.ph-frame { position: relative; margin: 0; padding: 18px; }
+.ph-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 28px;
+  box-shadow: 0 40px 80px -30px rgba(15, 23, 42, .45), 0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent); }
+.ph-frame::before { content: ""; position: absolute; inset: 0 30px -10px 50px; z-index: -1; border-radius: 40px;
+  background: linear-gradient(135deg, var(--c1), var(--c4) 60%, var(--c2)); opacity: .35; filter: blur(40px); }
+.ph-chip { position: absolute; }
+.ph-chip-a { left: -14px; top: 12%; animation: hx-bob 6s ease-in-out infinite; }
+.ph-chip-b { right: -10px; bottom: 14%; animation: hx-bob 7s ease-in-out infinite 1.2s; }
+.ph-chip-b svg { color: var(--c2); }
+.family-showcase-shot.ph-frame img { width: 100% !important; max-width: none !important; filter: none !important; }
+
+/* ---- Душанбе: акси пурра бо зуми кинематографӣ ва parallax ---- */
+.family-city { position: relative; overflow: hidden; isolation: isolate; color: #fff; min-height: 620px; display: grid; align-items: center; }
+.city-photo { position: absolute; inset: -12% 0; z-index: -2; transform: translateY(var(--py, 0px)); will-change: transform; }
+.city-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; animation: city-zoom 32s ease-in-out infinite alternate; transform-origin: 35% 40%; }
+@keyframes city-zoom { from { transform: scale(1.02); } to { transform: scale(1.16); } }
+.family-city::after { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(270deg, rgba(6, 14, 30, .88) 0%, rgba(6, 14, 30, .62) 40%, rgba(6, 14, 30, .08) 72%),
+              linear-gradient(0deg, rgba(6, 14, 30, .55), transparent 40%); }
+.city-inner { padding-block: 110px; }
+@media (min-width: 761px) { .city-inner > * { margin-left: auto !important; margin-right: 0 !important; width: min(580px, 100%); max-width: none !important; } }
+.family-city .family-kicker { color: #9fd8ff !important; }
+.family-city .family-kicker svg { width: 15px; height: 15px; }
+.family-city h2 { color: #fff; max-width: 640px; text-shadow: 0 2px 30px rgba(0, 0, 0, .35); }
+.city-text { margin-top: 20px; max-width: 520px; color: rgba(255, 255, 255, .86); font-size: 1.05rem; line-height: 1.75; }
+.city-stats { display: flex; flex-wrap: wrap; gap: 14px; margin: 34px 0 0; }
+.city-stats div { padding: 14px 18px; min-width: 150px; border-radius: 16px; background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .2); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.city-stats dt { font-size: 1.9rem; font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+.city-stats dd { margin: 6px 0 0; font-size: .78rem; color: rgba(255, 255, 255, .78); }
+.city-stats div:nth-child(1) dt { color: #9fc2ff; } .city-stats div:nth-child(2) dt { color: #7ee7bf; } .city-stats div:nth-child(3) dt { color: #ffc98a; }
+.city-credit { position: absolute; left: 16px; bottom: 10px; margin: 0; font-size: .66rem; color: rgba(255, 255, 255, .6); }
+@media (max-width: 760px) {
+  .family-city { min-height: 560px; }
+  .family-city::after { background: linear-gradient(0deg, rgba(6, 14, 30, .9) 20%, rgba(6, 14, 30, .45) 70%, rgba(6, 14, 30, .25)); }
+  .city-inner { padding-block: 70px 90px; align-self: end; }
+  .city-stats div { min-width: 0; flex: 1 1 140px; }
+  .ph-chip-a { left: 0; } .ph-chip-b { right: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .city-photo img, .ph-chip-a, .ph-chip-b { animation: none !important; }
+  .city-photo { transform: none !important; }
+}
+
 /* ================= Даъвати охир ================= */
 .family-final-inner.hx-final { position: relative; overflow: hidden; isolation: isolate; display: grid !important; grid-template-columns: 1fr minmax(300px, 380px); grid-template-rows: auto auto;
   align-items: center; gap: 22px 56px !important; background: #0f1f2e !important; }
