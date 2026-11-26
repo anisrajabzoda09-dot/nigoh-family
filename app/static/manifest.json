@@ -1,8 +1,8 @@
 {
   "name": "НИГОҲ Family",
   "short_name": "Нигоҳ",
-  "start_url": "https://nigohfamily.qobus.tj/",
-  "scope": "https://nigohfamily.qobus.tj/",
+  "start_url": "https://nigoh.family.tj/",
+  "scope": "https://nigoh.family.tj/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#ffffff",

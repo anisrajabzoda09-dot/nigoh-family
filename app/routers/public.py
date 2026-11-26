@@ -41,13 +41,13 @@ Allow: /
 User-agent: Bingbot
 Allow: /
 
-Sitemap: https://nigohfamily.qobus.tj/sitemap.xml
-Host: https://nigohfamily.qobus.tj
+Sitemap: https://nigoh.family.tj/sitemap.xml
+Host: https://nigoh.family.tj
 """
     return Response(content=content, media_type="text/plain; charset=utf-8")
 
 SITE_LANGS = ("tg", "ru", "en")
-_SITE = "https://nigohfamily.qobus.tj"
+_SITE = "https://nigoh.family.tj"
 
 # Саҳифаҳои сайт, ки бо се забон ҳастанд: (роҳ, афзалият, басомади тағйир).
 _SITEMAP_PAGES = (

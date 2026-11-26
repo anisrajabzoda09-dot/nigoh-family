@@ -40,7 +40,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}NIGOH Family{% endblock %}</title>
   <meta name="description" content="{% block description %}{{ L.default_desc }}{% endblock %}">
-  <link rel="canonical" href="https://nigohfamily.qobus.tj{{ page_path }}">
+  <link rel="canonical" href="https://nigoh.family.tj{{ page_path }}">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="google-site-verification" content="ee0fc42c18bef62a">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -50,17 +50,17 @@
   <meta property="og:site_name" content="NIGOH Family">
   <meta property="og:title" content="{{ self.title() }}">
   <meta property="og:description" content="{{ self.description() }}">
-  <meta property="og:url" content="https://nigohfamily.qobus.tj{{ page_path }}">
-  <meta property="og:image" content="https://nigohfamily.qobus.tj/static/images/nigoh_family_icon.png">
+  <meta property="og:url" content="https://nigoh.family.tj{{ page_path }}">
+  <meta property="og:image" content="https://nigoh.family.tj/static/images/nigoh_family_icon.png">
   <meta property="og:image:alt" content="{{ L.social_image_alt }}">
   <meta property="og:locale" content="{{ L.locale }}">
   {%- set bp = base_path | default(page_path) %}
-  <link rel="alternate" hreflang="tg" href="https://nigohfamily.qobus.tj{{ bp }}">
-  <link rel="alternate" hreflang="ru" href="https://nigohfamily.qobus.tj/ru{{ '' if bp == '/' else bp }}">
-  <link rel="alternate" hreflang="en" href="https://nigohfamily.qobus.tj/en{{ '' if bp == '/' else bp }}">
-  <link rel="alternate" hreflang="x-default" href="https://nigohfamily.qobus.tj{{ bp }}">
+  <link rel="alternate" hreflang="tg" href="https://nigoh.family.tj{{ bp }}">
+  <link rel="alternate" hreflang="ru" href="https://nigoh.family.tj/ru{{ '' if bp == '/' else bp }}">
+  <link rel="alternate" hreflang="en" href="https://nigoh.family.tj/en{{ '' if bp == '/' else bp }}">
+  <link rel="alternate" hreflang="x-default" href="https://nigoh.family.tj{{ bp }}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://nigohfamily.qobus.tj/static/images/nigoh_family_icon.png">
+  <meta name="twitter:image" content="https://nigoh.family.tj/static/images/nigoh_family_icon.png">
   <meta name="twitter:image:alt" content="{{ L.social_image_alt }}">
 
   <link rel="manifest" href="/static/manifest.json?v={{ app_version }}">
