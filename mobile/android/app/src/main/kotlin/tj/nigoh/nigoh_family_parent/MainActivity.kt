@@ -143,6 +143,11 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "getInstalledApps" -> getInstalledAppsAsync(result)
                     "getUsageStats" -> result.success(runCatching { todayUsageStats() }.getOrDefault(emptyList()))
+                    "takeWebVisits" -> result.success(runCatching { WebVisitStore.take(this) }.getOrDefault(emptyList()))
+                    "restoreWebVisits" -> {
+                        WebVisitStore.restore(this, call.argument<List<Any?>>("visits") ?: emptyList<Any?>())
+                        result.success(true)
+                    }
                     "isAccessibilityEnabled" -> {
                         val enabled = AppBlockMonitorService.isAccessibilityEnabled(this)
                         if (enabled) startProtectionService()
@@ -404,11 +409,22 @@ class MainActivity : FlutterActivity() {
                     "appName" to it.loadLabel(packageManager).toString(),
                     "system" to ((appInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0),
                     "isSystemApp" to ((appInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0),
-                    "iconBase64" to drawableToBase64(appInfo.loadIcon(packageManager))
+                    "iconBase64" to drawableToBase64(appInfo.loadIcon(packageManager)),
+                    "installedAt" to firstInstallTime(it.activityInfo.packageName)
                 )
             }
             .sortedBy { (it["name"] as String).lowercase() }
     }
+
+    /** Вақти насби аввали барномаро (ms) медиҳад; агар хонда нашавад — 0. */
+    private fun firstInstallTime(target: String): Long = runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            packageManager.getPackageInfo(target, android.content.pm.PackageManager.PackageInfoFlags.of(0))
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.getPackageInfo(target, 0)
+        }.firstInstallTime
+    }.getOrDefault(0L)
 
     /** Icon-и барномаро ба PNG-и 48 px ва Base64 табдил медиҳад. */
     private fun drawableToBase64(drawable: Drawable): String {
