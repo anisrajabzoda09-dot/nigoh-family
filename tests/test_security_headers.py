@@ -59,7 +59,7 @@ def run_checks() -> None:
     check("foreign origin form -> 403", r.status_code == 403)
     r = c.delete("/api/mobile/v2/children/1", headers={"Origin": "https://evil.example"})
     check("foreign origin delete -> 403", r.status_code == 403)
-    r = c.post("/api/auth/login", json=body, headers={"Origin": "https://nigohfamily.qobus.tj"})
+    r = c.post("/api/auth/login", json=body, headers={"Origin": "https://nigoh.family.tj"})
     check("official origin passes to the handler", r.status_code == 400, str(r.status_code))
     r = c.post("/api/auth/login", json=body, headers={"Origin": "http://testserver"})
     check("same host origin passes", r.status_code == 400, str(r.status_code))

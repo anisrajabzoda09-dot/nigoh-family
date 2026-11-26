@@ -52,7 +52,7 @@ def run_checks() -> None:
             titles[(page, lang)] = title
             for code in LANGS:
                 check(f"{path} hreflang {code}", f'hreflang="{code}"' in html, path)
-            check(f"{path} canonical", f'<link rel="canonical" href="https://nigohfamily.qobus.tj{path}">' in html, path)
+            check(f"{path} canonical", f'<link rel="canonical" href="https://nigoh.family.tj{path}">' in html, path)
             for footer in ("/privacy", "/terms", "/contact", "/tips", "/compare", "/changelog"):
                 check(f"{path} footer {footer}", f'href="{LANGS[lang]}{footer}"' in html, f"{path} {footer}")
             check(f"{path} one h1", html.count("<h1") == 1, f"{path} {html.count('<h1')}")
@@ -95,7 +95,7 @@ def run_checks() -> None:
 
     # sitemap: ҳамаи суроғаҳо кор мекунанд ва ҳамаи саҳифаҳо дар он ҳастанд.
     xml = c.get("/sitemap.xml").text
-    locs = re.findall(r"<loc>https://nigohfamily\.qobus\.tj(.*?)</loc>", xml)
+    locs = re.findall(r"<loc>https://nigoh\.family\.tj(.*?)</loc>", xml)
     check("sitemap has all pages x3 + extras", len(locs) == len(PAGES) * 3 + 2, str(len(locs)))
     for loc in locs:
         path = loc or "/"
