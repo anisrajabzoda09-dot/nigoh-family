@@ -1,6 +1,6 @@
 ---
 name: nigoh-site-design
-description: Design and rebuild pages of the NIGOH Family website (nigohfamily.qobus.tj / 161.97.138.84) and its admin panel — modern, clean, one topic per page, TJ/RU/EN, light+dark. Use when the user asks to make the site or admin panel nicer, add or split pages, or change the look. Includes screenshots of the current site as the reference baseline.
+description: Design and rebuild pages of the NIGOH Family website (https://nigoh.family.tj, server 161.97.138.84) and its admin panel — modern, clean, one topic per page, TJ/RU/EN, light+dark. Use when the user asks to make the site or admin panel nicer, add or split pages, or change the look. Includes screenshots of the current site as the reference baseline.
 ---
 
 # NIGOH Family — site & admin design
