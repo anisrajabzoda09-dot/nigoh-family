@@ -110,34 +110,49 @@
     'show_points': [['location', 'Live location', 'Map and address with the time of the last update.'], ['time', 'Screen time', 'How many hours and in which apps, in clear numbers.'], ['chat', 'Family chat', 'Messages, voice and calls without third-party apps.']]
   }
 }[lang | default('tg')] %}
+{% set X = {
+  'tg': {'place': 'Мактаби №24', 'now': 'ҳозир', 'battery': 'Батарея', 'safe': 'Ҳимоя фаъол', 'today': 'имрӯз',
+         'time_value': '2с 14д', 'msg1': 'Ман ба мактаб расидам 👋', 'msg2': 'Офарин! Баъди дарс занг зан', 'route': 'Хона → Мактаб',
+         'marquee': ['Ройгон ва бе реклама', 'Бо забони тоҷикӣ, русӣ ва англисӣ', 'Ҷойгиршавии зинда', 'Вақти экран ва лимитҳо', 'Чати оилавӣ ва SOS', 'PIN ва ҳимояи дуқабата', 'Маълумот танҳо барои оилаи шумо']},
+  'ru': {'place': 'Школа №24', 'now': 'сейчас', 'battery': 'Батарея', 'safe': 'Защита включена', 'today': 'сегодня',
+         'time_value': '2ч 14м', 'msg1': 'Я пришёл в школу 👋', 'msg2': 'Молодец! После уроков позвони', 'route': 'Дом → Школа',
+         'marquee': ['Бесплатно и без рекламы', 'На таджикском, русском и английском', 'Живая геолокация', 'Экранное время и лимиты', 'Семейный чат и SOS', 'PIN и двухфакторная защита', 'Данные только для вашей семьи']},
+  'en': {'place': 'School #24', 'now': 'now', 'battery': 'Battery', 'safe': 'Protection on', 'today': 'today',
+         'time_value': '2h 14m', 'msg1': 'I’m at school 👋', 'msg2': 'Great! Call me after class', 'route': 'Home → School',
+         'marquee': ['Free and ad-free', 'In Tajik, Russian and English', 'Live location', 'Screen time and limits', 'Family chat and SOS', 'PIN and two-factor protection', 'Data only for your family']}
+}[lang | default('tg')] %}
 {% from "site/_icons.html" import icon %}
 {% block title %}{{ H.title }}{% endblock %}
 {% block description %}{{ H.description }}{% endblock %}
-{% block head %}<link rel="stylesheet" href="/static/css/home.css?v={{ app_version }}-3">{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/css/home.css?v={{ app_version }}-3">
+<link rel="stylesheet" href="/static/css/home-motion.css?v={{ app_version }}-1">
+<script src="/static/js/home-motion.js?v={{ app_version }}-1" defer></script>{% endblock %}
 {% block content %}
 <div class="family-home">
-  <section class="family-hero">
+  <section class="family-hero hx">
+    <div class="hx-aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="hx-grid" aria-hidden="true"></div>
     <div class="wrap family-hero-grid">
       <div class="family-intro">
         <p class="family-kicker"><span aria-hidden="true"></span>{{ H.eyebrow }}</p>
-        <h1>{{ H.heading }} <span>{{ H.heading_accent }}</span></h1>
+        <h1>{{ H.heading }} <span class="hx-gradient">{{ H.heading_accent }}</span></h1>
         <p class="lead">{{ H.intro }}</p>
         <div class="btn-row">
-          <a class="btn btn-primary" href="{{ P }}/get">{{ icon('download') }}{{ H.download }}</a>
+          <a class="btn btn-primary hx-cta" href="{{ P }}/get">{{ icon('download') }}{{ H.download }}</a>
           <a class="family-text-link" href="{{ P }}/how-it-works">{{ H.how }}<span aria-hidden="true">↗</span></a>
         </div>
-        <p class="family-free">{{ icon('check') }}{{ H.free }}<span>Android 8.0+</span></p>
+        <p class="family-free">{{ icon('check') }}{{ H.free }}<span>Android 8.0+</span>{% if apk and apk.available %}<span>v{{ apk.version }} · {{ apk.size_label }}</span>{% endif %}</p>
       </div>
-      <aside class="release-card" aria-label="{{ H.release }}">
-        <div class="release-card-head"><span>{{ H.release }}</span><span>APK</span></div>
-        <div class="release-identity"><img src="/static/images/nigoh_logo-128.png" width="64" height="64" alt=""><div><strong>NIGOH <span>Family</span></strong><p>{{ H.one_app }}</p></div></div>
-        <div class="release-qr"><img src="/api/qr/download" width="180" height="180" alt="{{ H.qr_alt }}"><div><strong>{{ H.qr }}</strong><p>{{ H.scan_note }}</p></div></div>
-        <dl class="release-facts"><div><dt>{{ H.version }}</dt><dd>{{ (apk.version or '—') if apk and apk.available else '—' }}</dd></div><div><dt>{{ H.size }}</dt><dd>{{ apk.size_label if apk and apk.available else '—' }}</dd></div><div><dt>Android</dt><dd>8.0+</dd></div></dl>
-        {% if apk and apk.available %}<a class="release-download" href="/download/android">{{ H.download }}{{ icon('download') }}</a>{% else %}<p class="release-unavailable">{{ H.unavailable }}</p>{% endif %}
-        <a class="release-guide" href="{{ P }}/get">{{ H.install }}<span aria-hidden="true">↗</span></a>
-      </aside>
+      <div class="hx-stage" aria-hidden="true">
+        <span class="hx-ring"></span><span class="hx-ring hx-ring-2"></span>
+        <div class="hx-tilt"><img class="hx-phone" src="/static/images/app-home-screen.webp" width="404" height="589" alt="" fetchpriority="high"></div>
+        <div class="hx-chip hx-chip-place"><span class="hx-pulse"></span><div><b>{{ X.place }}</b><small>{{ X.now }}</small></div></div>
+        <div class="hx-chip hx-chip-battery">{{ icon('phone') }}<div><b>88%</b><small>{{ X.battery }}</small></div></div>
+        <div class="hx-chip hx-chip-safe">{{ icon('shield') }}<b>{{ X.safe }}</b></div>
+      </div>
     </div>
-    <div class="wrap family-principles">{% for principle in H.principles %}<span>{{ icon('check') }}{{ principle }}</span>{% endfor %}</div>
+    <div class="hx-marquee" aria-hidden="true"><div class="hx-marquee-track">{% for _ in range(2) %}{% for item in X.marquee %}<span>{{ icon('check') }}{{ item }}</span>{% endfor %}{% endfor %}</div></div>
+    <ul class="sr-only">{% for principle in H.principles %}<li>{{ principle }}</li>{% endfor %}</ul>
   </section>
 
   <section class="family-section family-features">
@@ -147,6 +162,19 @@
         {% for feature in H.features %}
         <a class="family-feature family-feature-{{ feature[0] }}" href="{{ P }}/features#{{ {'location':'location', 'time':'apps', 'chat':'chat', 'shield':'protection'}[feature[0]] }}">
           <div class="family-feature-top"><span class="family-feature-icon">{{ icon(feature[0]) }}</span><span>{{ feature[1] }}</span><span class="family-feature-arrow" aria-hidden="true">↗</span></div>
+          <div class="bx-visual bx-{{ feature[0] }}" aria-hidden="true">
+            {%- if feature[0] == 'location' -%}
+            <svg viewBox="0 0 320 150"><path class="bx-road" d="M-10 120 C60 100 90 40 170 60 S280 110 330 30"/><path class="bx-road" d="M40 -10 L90 160"/><path class="bx-road" d="M230 -10 C220 60 250 100 240 160"/><path class="bx-route" d="M30 118 C80 104 110 52 170 62 S250 92 276 46"/><circle class="bx-home" cx="30" cy="118" r="7"/><g class="bx-pin" transform="translate(276 46)"><circle class="bx-wave" r="10"/><circle class="bx-wave bx-wave-2" r="10"/><circle class="bx-dot" r="8"/></g></svg>
+            <span class="bx-label">{{ X.route }}</span>
+            {%- elif feature[0] == 'time' -%}
+            <div class="bx-ring"><b>{{ X.time_value }}</b><small>{{ X.today }}</small></div>
+            <div class="bx-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            {%- elif feature[0] == 'chat' -%}
+            <div class="bx-msg bx-in">{{ X.msg1 }}</div><div class="bx-msg bx-out">{{ X.msg2 }}</div><div class="bx-msg bx-in bx-typing"><i></i><i></i><i></i></div>
+            {%- else -%}
+            <div class="bx-shield-art">{{ icon('shield') }}<span class="bx-lock">PIN • • • •</span></div>
+            {%- endif %}
+          </div>
           <h3>{{ feature[2] }}</h3><p>{{ feature[3] }}</p><span class="family-feature-more">{{ H.more }}<span aria-hidden="true">→</span></span>
         </a>
         {% endfor %}
@@ -156,7 +184,7 @@
 
   <section class="family-section family-showcase">
     <div class="wrap family-showcase-grid">
-      <figure class="family-showcase-shot"><img src="/static/images/app-home-screen.webp" width="404" height="589" loading="lazy" decoding="async" alt="{{ H.show_alt }}"></figure>
+      <figure class="family-showcase-shot"><img src="/static/images/page-faq.webp" width="625" height="488" loading="lazy" decoding="async" alt="{{ H.show_alt }}"></figure>
       <div>
         <p class="family-kicker">{{ H.show_label }}</p><h2>{{ H.show_heading }}</h2><p class="lead">{{ H.show_text }}</p>
         <ul class="family-showcase-points">{% for point in H.show_points %}<li><span class="family-feature-icon">{{ icon(point[0]) }}</span><div><h3>{{ point[1] }}</h3><p>{{ point[2] }}</p></div></li>{% endfor %}</ul>
@@ -183,6 +211,15 @@
   <section class="family-section"><div class="wrap"><div class="family-section-head"><div><p class="family-kicker">{{ H.review_label }}</p><h2>{{ H.review_heading }}</h2></div></div><div class="grid-3">{% for review in reviews[:3] %}<figure class="family-review"><blockquote>{{ review.comment }}</blockquote><figcaption>{{ review.author_name }}{% if review.role_title %}<span>{{ review.role_title }}</span>{% endif %}</figcaption></figure>{% endfor %}</div></div></section>
   {% endif %}
 
-  <section class="family-section family-final"><div class="wrap"><div class="family-final-inner"><div><p class="family-kicker">NIGOH FAMILY / ANDROID</p><h2>{{ H.cta_heading }}</h2><p>{{ H.cta_text }}</p></div><div class="family-final-actions"><a class="btn btn-primary" href="{{ P }}/get">{{ icon('download') }}{{ H.download }}</a><a href="{{ P }}/contact">{{ H.contact }}<span aria-hidden="true">↗</span></a></div></div></div></section>
+  <section class="family-section family-final"><div class="wrap"><div class="family-final-inner hx-final"><div class="hx-aurora hx-aurora-soft" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><p class="family-kicker">NIGOH FAMILY / ANDROID</p><h2>{{ H.cta_heading }}</h2><p>{{ H.cta_text }}</p></div><div class="family-final-actions"><a class="btn btn-primary" href="{{ P }}/get">{{ icon('download') }}{{ H.download }}</a><a href="{{ P }}/contact">{{ H.contact }}<span aria-hidden="true">↗</span></a></div>
+      <aside class="release-card" aria-label="{{ H.release }}">
+        <div class="release-card-head"><span>{{ H.release }}</span><span>APK</span></div>
+        <div class="release-identity"><img src="/static/images/nigoh_logo-128.png" width="64" height="64" alt=""><div><strong>NIGOH <span>Family</span></strong><p>{{ H.one_app }}</p></div></div>
+        <div class="release-qr"><img src="/api/qr/download" width="180" height="180" alt="{{ H.qr_alt }}"><div><strong>{{ H.qr }}</strong><p>{{ H.scan_note }}</p></div></div>
+        <dl class="release-facts"><div><dt>{{ H.version }}</dt><dd>{{ (apk.version or '—') if apk and apk.available else '—' }}</dd></div><div><dt>{{ H.size }}</dt><dd>{{ apk.size_label if apk and apk.available else '—' }}</dd></div><div><dt>Android</dt><dd>8.0+</dd></div></dl>
+        {% if apk and apk.available %}<a class="release-download" href="/download/android">{{ H.download }}{{ icon('download') }}</a>{% else %}<p class="release-unavailable">{{ H.unavailable }}</p>{% endif %}
+        <a class="release-guide" href="{{ P }}/get">{{ H.install }}<span aria-hidden="true">↗</span></a>
+      </aside>
+    </div></div></section>
 </div>
 {% endblock %}
