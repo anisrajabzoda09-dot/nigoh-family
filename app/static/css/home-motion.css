@@ -71,6 +71,53 @@
 .hx-pulse::after { animation-delay: 1.1s; }
 @keyframes hx-ping { to { transform: scale(3.2); opacity: 0; } }
 
+
+/* ================= ТЕЛЕФОНИ ВОҚЕӢ (393×852) бо экрани ҳақиқии барнома =================
+   Экран: скриншоти ParentHome аз mobile/test_screens/app_screenshot_test.dart. */
+.device { position: relative; width: min(290px, 66vw); padding: 9px; border-radius: 52px;
+  background: linear-gradient(145deg, #2c3240, #0c0f15 40%, #1d222c);
+  box-shadow: inset 0 0 0 1.5px #4a5162, inset 0 0 0 4px #10131a, 0 50px 90px -30px rgba(15, 23, 42, .55), 0 18px 40px -18px rgba(15, 23, 42, .4);
+  animation: hx-float 7s ease-in-out infinite; }
+.device::before, .device::after { content: ""; position: absolute; width: 3px; border-radius: 2px; background: #2a2f3a; }
+.device::before { left: -2px; top: 120px; height: 56px; box-shadow: 0 72px 0 #2a2f3a; }
+.device::after { right: -2px; top: 150px; height: 84px; }
+.device-screen { position: relative; overflow: hidden; border-radius: 43px; aspect-ratio: 393 / 852; background: #f3f4fa; }
+:root[data-theme="dark"] .device-screen { background: #0b0d16; }
+.device-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.device-shot-dark { display: none; }
+:root[data-theme="dark"] .device-shot-light { display: none; }
+:root[data-theme="dark"] .device-shot-dark { display: block; }
+.device-status { position: absolute; z-index: 2; top: 0; left: 0; right: 0; height: 5.5%; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 7% 0 9%; color: #10131a; font: 600 13px/1 -apple-system, "Inter", system-ui, sans-serif; letter-spacing: -.01em; }
+:root[data-theme="dark"] .device-status { color: #f1f3f8; }
+.device-island { position: absolute; left: 50%; top: 22%; width: 31%; height: 56%; transform: translateX(-50%); border-radius: 20px; background: #000; }
+.device-icons { display: inline-flex; align-items: center; gap: 5px; }
+.device-icons svg { width: 15px; height: 10px; fill: currentColor; }
+.device-battery { position: relative; width: 22px; height: 11px; border-radius: 3.5px; border: 1.2px solid currentColor; opacity: .9; }
+.device-battery::after { content: ""; position: absolute; right: -3.5px; top: 3px; width: 2px; height: 4px; border-radius: 0 2px 2px 0; background: currentColor; }
+.device-battery i { position: absolute; inset: 1.5px; right: 3.5px; border-radius: 1.5px; background: currentColor; }
+.device-home { position: absolute; z-index: 2; left: 50%; bottom: 1.1%; width: 36%; height: 5px; transform: translateX(-50%); border-radius: 3px; background: rgba(16, 19, 26, .82); }
+:root[data-theme="dark"] .device-home { background: rgba(241, 243, 248, .8); }
+
+/* акси оила дар паси телефон */
+.hx-photo { position: absolute; z-index: 1; left: -4%; top: 50%; width: 62%; margin: 0; transform: translateY(-50%) rotate(-5deg); }
+.hx-photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 30px;
+  box-shadow: 0 40px 70px -30px rgba(15, 23, 42, .5), 0 0 0 6px color-mix(in srgb, var(--surface) 80%, transparent); }
+.hx-stage .hx-tilt { margin-left: 34%; }
+.hx-chip-place { left: 1% !important; top: 16% !important; }
+.hx-chip-battery { right: -3% !important; top: 60% !important; }
+.hx-chip-safe { left: 0 !important; bottom: 6% !important; }
+@media (max-width: 760px) {
+  .hx-stage .hx-tilt { margin-left: 30%; }
+  .device { width: min(230px, 58vw); border-radius: 42px; padding: 7px; }
+  .device-screen { border-radius: 35px; }
+  .device-status { font-size: 10.5px; }
+  .device-icons svg { width: 12px; height: 8px; } .device-battery { width: 18px; height: 9px; }
+  .hx-photo { width: 58%; left: 0; }
+  .hx-chip-place { left: 18% !important; top: 2% !important; }
+}
+@media (prefers-reduced-motion: reduce) { .device { animation: none !important; } }
+
 /* ---- тасмаи marquee ---- */
 .hx-marquee { margin-top: 48px; border-block: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
   background: color-mix(in srgb, var(--surface) 55%, transparent); backdrop-filter: blur(8px); overflow: hidden;

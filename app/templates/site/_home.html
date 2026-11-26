@@ -125,7 +125,7 @@
 {% block title %}{{ H.title }}{% endblock %}
 {% block description %}{{ H.description }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="/static/css/home.css?v={{ app_version }}-3">
-<link rel="stylesheet" href="/static/css/home-motion.css?v={{ app_version }}-2">
+<link rel="stylesheet" href="/static/css/home-motion.css?v={{ app_version }}-3">
 <script src="/static/js/home-motion.js?v={{ app_version }}-2" defer></script>{% endblock %}
 {% block content %}
 <div class="family-home">
@@ -145,7 +145,17 @@
       </div>
       <div class="hx-stage" aria-hidden="true">
         <span class="hx-ring"></span><span class="hx-ring hx-ring-2"></span>
-        <div class="hx-tilt"><img class="hx-phone" src="/static/images/app-home-screen.webp" width="404" height="589" alt="" fetchpriority="high"></div>
+        <figure class="hx-photo"><img src="/static/images/photos/hero-family.webp" width="720" height="900" alt="" fetchpriority="high"></figure>
+        <div class="hx-tilt">
+          <div class="device">
+            <div class="device-screen">
+              <div class="device-status"><span class="device-time">9:41</span><span class="device-island"></span><span class="device-icons"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0Z"/><path d="M3.4 6.8a6.5 6.5 0 0 1 9.2 0l-1.5 1.5a4.4 4.4 0 0 0-6.2 0Z"/><path d="M1.2 4.6a9.6 9.6 0 0 1 13.6 0l-1.5 1.5a7.5 7.5 0 0 0-10.6 0Z"/></svg><span class="device-battery"><i></i></span></span></div>
+              <img class="device-shot device-shot-light" src="/static/images/app/parent-home-light.webp" width="786" height="1704" alt="" fetchpriority="high">
+              <img class="device-shot device-shot-dark" src="/static/images/app/parent-home-dark.webp" width="786" height="1704" alt="" loading="lazy">
+              <span class="device-home"></span>
+            </div>
+          </div>
+        </div>
         <div class="hx-chip hx-chip-place"><span class="hx-pulse"></span><div><b>{{ X.place }}</b><small>{{ X.now }}</small></div></div>
         <div class="hx-chip hx-chip-battery">{{ icon('battery') }}<div><b>88%</b><small>{{ X.battery }}</small></div></div>
         <div class="hx-chip hx-chip-safe">{{ icon('shield') }}<b>{{ X.safe }}</b></div>
