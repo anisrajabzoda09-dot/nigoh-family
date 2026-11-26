@@ -68,7 +68,9 @@ class NotifyStrings(val lang: String) {
 
     /** Сарлавҳаи огоҳии батареяи пастро бо фоиз месозад. */
     fun lowBatteryTitle(child: String, battery: Int) = t(
-        "$child: батарея $battery%", "$child: батарея $battery%", "$child: battery $battery%")
+        "Диққат! Батареяи $child — $battery%",
+        "Внимание! У $child осталось $battery% заряда",
+        "Attention! $child's phone has $battery% battery left")
     val lowBatteryBody get() = t(
         "Телефони фарзанд ба зудӣ хомӯш мешавад.",
         "Телефон ребёнка скоро выключится.",

@@ -472,6 +472,14 @@ class NigohApi {
     timeout: const Duration(seconds: 30),
   );
 
+  /// Савол, ҳолати зинда ва фармони барномаро ба агенти ягонаи NIGOH мефиристад.
+  Future<Map<String, dynamic>> aiAgent(int childId, String question) => _send(
+    'POST',
+    '/api/mobile/v2/children/$childId/ai/agent',
+    body: {'question': question},
+    timeout: const Duration(seconds: 65),
+  );
+
   /// Категорияҳои барномаҳои насбшударо аз AI ҳамчун preview мегирад.
   Future<Map<String, dynamic>> previewAiCategories(int childId) => _send(
     'POST',

@@ -25,11 +25,12 @@ void main() {
         if (request.url.path.endsWith('/places')) {
           return jsonResponse({'places': []});
         }
-        if (request.url.path.endsWith('/ai/rules/preview')) {
-          return jsonResponse({
-            'status': 'success',
-            'proposal': {
-              'summary': 'Roblox баста мешавад.',
+        if (request.url.path.endsWith('/ai/agent')) {
+          final question = jsonDecode(request.body)['question']?.toString() ?? '';
+          if (question.contains('Roblox')) {
+            return jsonResponse({
+              'status': 'success',
+              'answer': 'Roblox баста мешавад.',
               'actions': [
                 {
                   'package_name': 'com.roblox.client',
@@ -37,12 +38,12 @@ void main() {
                   'reason': 'Дархости волидайн',
                 },
               ],
-            },
-          });
-        }
-        if (request.url.path.endsWith('/ai/help')) {
+              'requires_confirmation': true,
+            });
+          }
           return jsonResponse({
             'answer': 'Ман метавонам қоидаҳоро шарҳ диҳам.',
+            'actions': [],
           });
         }
         if (request.method == 'PUT') return jsonResponse({'status': 'success'});
@@ -116,7 +117,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Ман метавонам қоидаҳоро шарҳ диҳам.'), findsOneWidget);
     expect(
-      calls.any((request) => request.url.path.endsWith('/ai/help')),
+      calls.any((request) => request.url.path.endsWith('/ai/agent')),
       isTrue,
     );
   });

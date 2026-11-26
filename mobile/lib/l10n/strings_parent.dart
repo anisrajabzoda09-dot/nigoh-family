@@ -769,6 +769,18 @@ const Map<String, List<String>> parentStrings = {
     'Задавайте вопросы или управляйте приложениями',
     'Ask questions or manage apps',
   ],
+  '{name} ҳоло дар куҷост?': [
+    'Где сейчас {name}?',
+    'Where is {name} now?',
+  ],
+  'Батарея ва ҳолати телефон': [
+    'Батарея и состояние телефона',
+    'Battery and phone status',
+  ],
+  'Батарея ва ҳолати телефони фарзанд': [
+    'Батарея и состояние телефона ребёнка',
+    'Child phone battery and status',
+  ],
   'TikTok-ро банд кун': ['Заблокируй TikTok', 'Block TikTok'],
   'YouTube-ро 1 соат мон': [
     'Оставь YouTube на 1 час',

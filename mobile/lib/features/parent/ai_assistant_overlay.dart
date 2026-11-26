@@ -317,26 +317,6 @@ class _AiAssistantChatState extends State<AiAssistantChat> {
     super.dispose();
   }
 
-  bool _isRuleRequest(String text) {
-    final value = text.toLowerCase();
-    const words = [
-      'банд',
-      'маҳкам',
-      'кушо',
-      'гузор',
-      ' мон',
-      'маҳдуд кун',
-      'block',
-      'unblock',
-      'set limit',
-      'limit to',
-      'заблок',
-      'разблок',
-      'ограничь',
-    ];
-    return words.any(value.contains);
-  }
-
   void _scrollToEnd() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scroll.hasClients) return;
@@ -358,38 +338,20 @@ class _AiAssistantChatState extends State<AiAssistantChat> {
     });
     _scrollToEnd();
     try {
-      if (_isRuleRequest(text)) {
-        final response = await widget.controller.api.previewAiRules(
-          _childId,
-          text,
+      final response = await widget.controller.api.aiAgent(_childId, text);
+      final actions = (response['actions'] as List? ?? const [])
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+      final answer = response['answer']?.toString().trim() ?? '';
+      setState(() {
+        _messages.add(
+          _AssistantMessage(
+            text: answer.isEmpty ? tr('Ҷавоб гирифта нашуд.') : answer,
+            actions: actions,
+          ),
         );
-        final raw = response['proposal'];
-        if (raw is! Map) throw const FormatException('proposal');
-        final proposal = Map<String, dynamic>.from(raw);
-        final actions = (proposal['actions'] as List? ?? const [])
-            .whereType<Map>()
-            .map((item) => Map<String, dynamic>.from(item))
-            .toList();
-        final summary = proposal['summary']?.toString().trim() ?? '';
-        setState(() {
-          _messages.add(
-            _AssistantMessage(
-              text: summary.isEmpty ? tr('Фармон тайёр аст.') : summary,
-              actions: actions,
-            ),
-          );
-        });
-      } else {
-        final response = await widget.controller.api.aiHelp(_childId, text);
-        final answer = response['answer']?.toString().trim() ?? '';
-        setState(() {
-          _messages.add(
-            _AssistantMessage(
-              text: answer.isEmpty ? tr('Ҷавоб гирифта нашуд.') : answer,
-            ),
-          );
-        });
-      }
+      });
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -568,6 +530,22 @@ class _AiAssistantChatState extends State<AiAssistantChat> {
                     spacing: 8,
                     runSpacing: 6,
                     children: [
+                      ActionChip(
+                        label: Text(tr('{name} ҳоло дар куҷост?', {'name': _child.name})),
+                        onPressed: _loading
+                            ? null
+                            : () => _send(
+                                tr('{name} ҳоло дар куҷост?', {'name': _child.name}),
+                              ),
+                      ),
+                      ActionChip(
+                        label: Text(tr('Батарея ва ҳолати телефон')),
+                        onPressed: _loading
+                            ? null
+                            : () => _send(
+                                tr('Батарея ва ҳолати телефони фарзанд'),
+                              ),
+                      ),
                       ActionChip(
                         label: Text(tr('TikTok-ро банд кун')),
                         onPressed: _loading
