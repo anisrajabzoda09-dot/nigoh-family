@@ -45,7 +45,7 @@ body[data-page] .page-hero .wrap::after {
 body[data-page="features"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/photos/girl-phone-breakfast.webp"); }
 body[data-page="how"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/photos/mother-son.webp"); }
 body[data-page="security"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/photos/mother-daughter-phone.webp"); }
-body[data-page="faq"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/photos/family-bed-phone.webp"); }
+body[data-page="faq"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/photos/family-selfie.webp"); }
 body[data-page="get"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/photos/dushanbe-stele-square.webp"); }
 body[data-page] .page-hero .wrap::after { background-size: cover !important; background-position: center;
   border-radius: 36px; box-shadow: 0 40px 80px -30px rgba(15, 23, 42, .45), 0 0 0 6px color-mix(in srgb, var(--surface) 70%, transparent); }
