@@ -71,6 +71,12 @@
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         entry.target.classList.add(entry.target.classList.contains('bx-visual') ? 'bx-in-view' : 'hm-in');
+        /* Харита: Алиҷон аз хона бо масири воқеӣ ба сӯи мактаб меравад. */
+        var walk = entry.target.querySelector && entry.target.querySelector('#bx-kid-walk');
+        if (walk && walk.beginElement) {
+          walk.parentNode.removeAttribute('transform');
+          walk.beginElement();
+        }
         io.unobserve(entry.target);
       });
     }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
