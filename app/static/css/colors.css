@@ -41,14 +41,24 @@ body[data-page] .page-hero .wrap::after {
   width: min(44%, 480px); aspect-ratio: 1 / 1; border-radius: 32px;
   background-repeat: no-repeat; background-position: center; background-size: 86% auto;
 }
-body[data-page="features"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/page-features.webp"), radial-gradient(closest-side, var(--c1-soft), transparent); background-size: 86% auto, 100% 100%; }
-body[data-page="how"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/page-how.webp"), radial-gradient(closest-side, var(--c2-soft), transparent); background-size: 90% auto, 100% 100%; }
-body[data-page="security"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/page-security.webp"), radial-gradient(closest-side, var(--c3-soft), transparent); background-size: 84% auto, 100% 100%; }
-body[data-page="faq"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/page-faq.webp"), radial-gradient(closest-side, var(--c4-soft), transparent); background-size: 92% auto, 100% 100%; }
-body[data-page="get"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/page-get.webp"), radial-gradient(closest-side, var(--c1-soft), transparent); background-size: 90% auto, 100% 100%; }
+/* Аксҳои воқеӣ (Unsplash License): оилаҳо — Vitaly Gariev; Душанбе — Kirill Talalaev. */
+body[data-page="features"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/photos/girl-phone-breakfast.webp"); }
+body[data-page="how"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/photos/mother-son.webp"); }
+body[data-page="security"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/photos/mother-daughter-phone.webp"); }
+body[data-page="faq"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/photos/family-bed-phone.webp"); }
+body[data-page="get"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/photos/dushanbe-stele-square.webp"); }
+body[data-page] .page-hero .wrap::after { background-size: cover !important; background-position: center;
+  border-radius: 36px; box-shadow: 0 40px 80px -30px rgba(15, 23, 42, .45), 0 0 0 6px color-mix(in srgb, var(--surface) 70%, transparent); }
+body[data-page] .page-hero .wrap::before { content: none; }
+body[data-page="features"] .page-hero .wrap::before, body[data-page="how"] .page-hero .wrap::before,
+body[data-page="security"] .page-hero .wrap::before, body[data-page="faq"] .page-hero .wrap::before,
+body[data-page="get"] .page-hero .wrap::before {
+  content: ""; position: absolute; right: -2%; top: 50%; width: min(44%, 480px); aspect-ratio: 1; transform: translateY(-46%) rotate(6deg);
+  border-radius: 40px; background: linear-gradient(135deg, var(--c1), var(--c4) 55%, var(--c2)); opacity: .28; filter: blur(2px); }
 @media (max-width: 860px) {
   body[data-page] .page-hero .wrap { padding-right: var(--gutter) !important; min-height: 0 !important; }
   body[data-page] .page-hero .wrap::after { position: static; display: block; transform: none; width: 100%; max-width: 380px; margin: 28px auto 0; }
+  body[data-page] .page-hero .wrap::before { display: none; }
 }
 
 /* ---------- Сарлавҳаҳои хурд (eyebrow/kicker) бо навбат дар 4 ранг ---------- */
