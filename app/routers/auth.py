@@ -4,7 +4,7 @@ import json
 import secrets
 import time
 from typing import Any, Dict, Optional
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 import httpx
 from fastapi import APIRouter, Request, Response, HTTPException, Depends, Form
@@ -253,10 +253,25 @@ def api_google_auth(payload: GoogleAuthRequest, request: Request, response: Resp
     return {"status": "success", "user": user_dict, "redirect": "/get"}
 
 
+def _oauth_host_redirect(request: Request, redirect_uri: str) -> Optional[RedirectResponse]:
+    """Агар сайт аз домени дигар кушода шуда бошад, воридшавии OAuth-ро ба домени callback мегузаронад.
+
+    Cookie-и state танҳо дар ҳамон домен дида мешавад, ки callback ба он бармегардад; бе ин
+    воридшавӣ аз домени дуюм (масалан nigoh.family.tj) бо хатои state қатъ мешуд.
+    """
+    target = urlsplit(redirect_uri)
+    if not target.hostname or request.url.hostname in (target.hostname, "127.0.0.1", "localhost", "testserver"):
+        return None
+    query = f"?{request.url.query}" if request.url.query else ""
+    return RedirectResponse(f"{target.scheme}://{target.netloc}{request.url.path}{query}", status_code=303)
+
+
 @router.get("/auth/google/login")
 def google_login(request: Request, next: str = "/"):
     """Дархости `GET /auth/google/login`-ро барои Google login коркард мекунад."""
 
+    if (moved := _oauth_host_redirect(request, settings.GOOGLE_REDIRECT_URI)):
+        return moved
     if not _google_configured():
         return RedirectResponse("/auth?google=not_configured", status_code=303)
 
@@ -331,6 +346,8 @@ def _apple_auth_page(lang: str, status: str) -> str:
 @router.get("/auth/apple/login")
 def apple_login(request: Request, next: str = "/", lang: str = "tg"):
     """Дархости `GET /auth/apple/login`-ро барои Apple login коркард мекунад."""
+    if (moved := _oauth_host_redirect(request, settings.APPLE_REDIRECT_URI)):
+        return moved
     if not apple_auth.apple_configured():
         return RedirectResponse(_apple_auth_page(lang, "not_configured"), status_code=303)
     _prune_oauth_states()
@@ -427,6 +444,8 @@ def _app_return(query: str) -> RedirectResponse:
 @router.get("/auth/github/login")
 def github_login(request: Request, next: str = "/", lang: str = "tg"):
     """Дархости `GET /auth/github/login`-ро барои GitHub login коркард мекунад."""
+    if (moved := _oauth_host_redirect(request, settings.GITHUB_REDIRECT_URI)):
+        return moved
     if not github_auth.github_configured():
         return RedirectResponse(_github_auth_page(lang, "not_configured"), status_code=303)
     return _github_redirect(request, {"next": _safe_next_path(next), "lang": lang, "mobile": False})
