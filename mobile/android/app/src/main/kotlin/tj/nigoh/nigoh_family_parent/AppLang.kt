@@ -74,60 +74,63 @@ object UiStrings {
     /** Номи channel-и муҳофизати NIGOH-ро медиҳад. */
     fun protectionChannel(c: Context) = t(c, "Муҳофизати NIGOH", "Защита NIGOH", "NIGOH protection")
 
-    // Матнҳои BlockedActivity.
-    /** Сарлавҳаи экрани қулфро медиҳад. */
-    fun lockTitle(c: Context) = t(c, "🛡  Emergency Lock", "🛡  Экстренная блокировка", "🛡  Emergency Lock")
-    /** Имзои NIGOH SHIELD-ро медиҳад. */
-    fun shieldCaption(c: Context) = t(c,
-        "NIGOH SHIELD • НАЗОРАТИ ВОЛИДАЙН",
-        "NIGOH SHIELD • РОДИТЕЛЬСКИЙ КОНТРОЛЬ",
-        "NIGOH SHIELD • PARENTAL CONTROL")
-    /** Шарҳи кӯтоҳи маҳдудияти дастрасиро медиҳад. */
-    fun restrictedSubtitle(c: Context) = t(c,
-        "This application is restricted by parental controls",
-        "Доступ ограничен родительским контролем",
-        "Access is restricted by parental controls")
-    /** Номи категорияи фароғатро медиҳад. */
-    fun categoryEntertainment(c: Context) = t(c, "Фароғат ва наворҳо", "Развлечения и видео", "Entertainment & video")
+    // Матнҳои умумии экрани маҳкам.
     /** Нишони ҳолати басташударо медиҳад. */
     fun blockedBadge(c: Context) = t(c, "МАҲКАМ", "ЗАБЛОКИРОВАНО", "BLOCKED")
-    /** Сатри лимити пуршудаи рӯзонаро медиҳад. */
-    fun dailyLimitLine(c: Context) = t(c,
-        "●  Лимити рӯзона пур шуд  |  1 соат 30 дақ / 1 соат 30 дақ",
-        "●  Дневной лимит исчерпан  |  1 ч 30 мин / 1 ч 30 мин",
-        "●  Daily limit reached  |  1 h 30 min / 1 h 30 min")
-    /** Сатри фаъол будани ҳолати дарсиро медиҳад. */
-    fun studyLine(c: Context) = t(c,
-        "●  Ҳолати дарсӣ фаъол аст  |  16:00 — 18:00",
-        "●  Учебный режим включён  |  16:00 — 18:00",
-        "●  Study mode is on  |  16:00 — 18:00")
-    /** Нишони вақти то кушодашавиро медиҳад. */
-    fun nextUnlock(c: Context) = t(c, "Кушодашавии навбатӣ пас аз:", "Разблокировка через:", "Unlocks in:")
-    /** Вақти намунавии кушодашавиро медиҳад. */
-    fun tomorrowAt8(c: Context) = t(c, "Пагоҳ соати 08:00", "Завтра в 08:00", "Tomorrow at 08:00")
-    /** Матни тугмаи бозгашт ба Home-ро медиҳад. */
-    fun backHome(c: Context) = t(c,
-        "⌂  Бозгашт ба экрани асосӣ", "⌂  На главный экран", "⌂  Back to home screen")
-    /** Матни дархости 15 дақиқаи иловагиро медиҳад. */
-    fun askExtraTime(c: Context) = t(c,
-        "Дархости вақти иловагӣ (+15 дақ)",
-        "Попросить дополнительное время (+15 мин)",
-        "Ask for extra time (+15 min)")
-    /** Ба фарзанд мефаҳмонад, ки дархост ба волидайн меравад. */
-    fun requestGoesToParent(c: Context) = t(c,
-        "Пайём барои тасдиқ ба волидайн фиристода мешавад",
-        "Запрос будет отправлен родителю на подтверждение",
-        "The request will be sent to your parent for approval")
     /** Дастрас будани зангҳои таъҷилиро нишон медиҳад. */
     fun emergencyCalls(c: Context) = t(c,
         "☎  Зангҳои таъҷилӣ ҳамеша дастрасанд (SOS)",
         "☎  Экстренные звонки всегда доступны (SOS)",
         "☎  Emergency calls are always available (SOS)")
-    /** Истиснои 112 ва занг ба волидайнро шарҳ медиҳад. */
-    fun emergencyCallsNote(c: Context) = t(c,
-        "Хидмати 112 ё занг ба падар ва модар маҳдуд намешавад",
-        "Звонки в 112 и родителям не ограничиваются",
-        "Calls to 112 and to your parents are never restricted")
+
+    // Экрани нави NIGOH барои барномаи маҳкам (BlockedActivity, версияи 3).
+    /** Сарлавҳаи экрани маҳкам аз рӯйи сабаб. */
+    fun blockTitle(c: Context, kind: String) = when (kind) {
+        BlockedActivity.KIND_STUDY -> t(c, "Ҳозир вақти дарс аст", "Сейчас время учёбы", "It's study time")
+        BlockedActivity.KIND_BEDTIME -> t(c, "Вақти хоб аст", "Пора спать", "It's bedtime")
+        BlockedActivity.KIND_LIMIT -> t(c, "Вақти бозӣ тамом шуд", "Время на игры закончилось", "Play time is over")
+        BlockedActivity.KIND_SCHEDULE -> t(c, "Ин барнома ҳозир маҳкам аст", "Сейчас приложение закрыто", "This app is closed right now")
+        BlockedActivity.KIND_PLACE -> t(c, "Дар ин ҷо маҳкам аст", "Здесь приложение закрыто", "Closed in this place")
+        else -> t(c, "Волидайн ин барномаро маҳкам кардаанд", "Родители закрыли это приложение", "Your parent closed this app")
+    }
+    /** Шарҳи сабаби маҳкамшавӣ. */
+    fun blockBody(c: Context, kind: String, label: String) = when (kind) {
+        BlockedActivity.KIND_STUDY -> t(c,
+            "Ҳолати дарсӣ фаъол аст. «$label» то охири дарс маҳкам мемонад — аввал дарсҳоро тайёр кун.",
+            "Включён учебный режим. «$label» закрыто до конца занятий — сначала уроки.",
+            "Study mode is on. “$label” stays closed until study time ends — homework first.")
+        BlockedActivity.KIND_BEDTIME -> t(c,
+            "Волидайн вақти хобро фаъол кардаанд. «$label» то субҳ маҳкам аст. Шаби хуш!",
+            "Родители включили режим сна. «$label» закрыто до утра. Спокойной ночи!",
+            "Your parent turned on bedtime. “$label” is closed until morning. Good night!")
+        BlockedActivity.KIND_LIMIT -> t(c,
+            "Вақти имрӯзаи «$label», ки волидайн иҷозат дода буданд, тамом шуд. Пагоҳ боз кушода мешавад.",
+            "Время на «$label», которое разрешили родители, на сегодня закончилось. Завтра снова откроется.",
+            "Today's time for “$label” that your parent allowed is used up. It opens again tomorrow.")
+        BlockedActivity.KIND_SCHEDULE -> t(c,
+            "Волидайн «$label»-ро барои ин соатҳо маҳкам кардаанд.",
+            "Родители закрыли «$label» на эти часы.",
+            "Your parent closed “$label” for these hours.")
+        BlockedActivity.KIND_PLACE -> t(c,
+            "Дар ин ҷой (масалан, мактаб) волидайн «$label»-ро маҳкам кардаанд.",
+            "В этом месте (например, в школе) родители закрыли «$label».",
+            "Your parent closed “$label” in this place (for example, at school).")
+        else -> t(c,
+            "«$label» аз тарафи волидайн маҳкам шудааст. Агар лозим бошад, аз онҳо пурс.",
+            "«$label» закрыто родителями. Если нужно — попроси у них.",
+            "“$label” was closed by your parent. If you need it, ask them.")
+    }
+    /** Сатри истифодаи имрӯза бар зидди лимит. */
+    fun usedOfLimit(c: Context, used: Int, limit: Int) = t(c,
+        "Имрӯз: $used дақ аз $limit дақ", "Сегодня: $used мин из $limit мин", "Today: $used of $limit min")
+    /** Сатри то кай маҳкам будан. */
+    fun closedUntil(c: Context, time: String) = t(c, "Маҳкам то $time", "Закрыто до $time", "Closed until $time")
+    /** Тугмаи кушодани NIGOH барои дархости вақт. */
+    fun askParent(c: Context) = t(c, "Аз волидайн вақт пурсидан", "Попросить время у родителей", "Ask your parent for time")
+    /** Тугмаи бозгашт ба экрани асосӣ. */
+    fun goHomeButton(c: Context) = t(c, "Ба экрани асосӣ", "На главный экран", "Go to home screen")
+    /** Имзои поёни экран. */
+    fun guardedBy(c: Context) = t(c, "Муҳофизат аз ҷониби NIGOH Family", "Под защитой NIGOH Family", "Protected by NIGOH Family")
 
     // Матнҳои PinVerificationActivity ва device admin.
     /** Сарлавҳаи санҷиши волидайнро медиҳад. */
