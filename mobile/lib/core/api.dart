@@ -13,7 +13,7 @@ import '../l10n/l10n.dart';
 /// Қимати nigohApiBaseUrl-ро барои муштарии REST-и NIGOH барои воридшавӣ, оила, қоидаҳо, chat, ҷойгиршавӣ ва зангҳо нигоҳ медорад.
 const nigohApiBaseUrl = String.fromEnvironment(
   'NIGOH_API_BASE_URL',
-  defaultValue: 'https://nigohfamily.qobus.tj',
+  defaultValue: 'https://nigoh.family.tj',
 );
 
 /// ApiException додаҳо ва рафтори API ва session-ро ифода мекунад.

@@ -29,7 +29,7 @@ class Settings:
     DB_PATH: str = os.path.join(BASE_DIR, "nigoh.db")
     DATABASE_URL: str = f"sqlite:///{DB_PATH}"
 
-    OFFICIAL_DOMAIN: str = "https://nigohfamily.qobus.tj"
+    OFFICIAL_DOMAIN: str = "https://nigoh.family.tj"
     SESSION_COOKIE_NAME: str = "session_token"
     SESSION_MAX_AGE: int = 30 * 24 * 3600  # 30 days
 
@@ -37,7 +37,9 @@ class Settings:
     GOOGLE_CLIENT_SECRET: str = os.getenv("GOOGLE_CLIENT_SECRET", "")
     GOOGLE_REDIRECT_URI: str = os.getenv(
         "GOOGLE_REDIRECT_URI",
-        f"{OFFICIAL_DOMAIN}/auth/google/callback",
+        # Callback-ҳои OAuth дар домени кӯҳна мемонанд, то онҳо дар Google/GitHub/Apple
+        # сабт шаванд; баъд дар .env GOOGLE_/GITHUB_/APPLE_REDIRECT_URI-ро иваз кунед.
+        "https://nigohfamily.qobus.tj/auth/google/callback",
     )
     GOOGLE_AUTHORIZATION_ENDPOINT: str = "https://accounts.google.com/o/oauth2/v2/auth"
     GOOGLE_TOKEN_ENDPOINT: str = "https://oauth2.googleapis.com/token"
