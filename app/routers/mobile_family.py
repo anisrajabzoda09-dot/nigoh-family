@@ -1,6 +1,7 @@
 """Файл: history, дархости вақт, bonus, bedtime ва safe place-ҳои оила."""
 
 import json
+import re
 from datetime import date, datetime, timedelta, timezone
 from typing import List, Literal, Optional
 from zoneinfo import ZoneInfo
@@ -22,6 +23,7 @@ from app.models.chat import ChatMessage
 from app.models.child import Child
 from app.models.extension_request import AppExtensionRequest
 from app.models.family_extras import LocationPoint, SafePlace, SafeRoute
+from app.models.web_visit import WebVisitDaily
 from app.core import safe_routes
 
 router = APIRouter(prefix="/api/mobile/v2/children/{child_id}", tags=["Mobile family"])
@@ -593,6 +595,173 @@ def usage_history(
             ],
         })
     return {"status": "success", "days": result}
+
+
+# ---------- Per-app details & browser sites ----------
+
+_DOMAIN_RE = re.compile(r"^(?=.{3,253}$)(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))+$")
+BROWSER_PACKAGES = {
+    "com.android.chrome", "com.chrome.beta", "com.sec.android.app.sbrowser",
+    "org.mozilla.firefox", "org.mozilla.focus", "com.opera.browser", "com.opera.mini.native",
+    "com.microsoft.emmx", "com.yandex.browser", "ru.yandex.searchplugin", "com.brave.browser",
+    "com.mi.globalbrowser", "com.google.android.googlequicksearchbox", "com.UCMobile.intl",
+    "com.duckduckgo.mobile.android", "com.vivaldi.browser", "com.kiwibrowser.browser",
+}
+
+
+def _clean_domain(raw: str) -> Optional[str]:
+    """Доменро ба шакли кӯтоҳ (бе www., бе порт) меорад; суроғаи нодурустро рад мекунад."""
+
+    value = (raw or "").strip().lower().rstrip(".")
+    if value.startswith("www."):
+        value = value[4:]
+    value = value.split(":", 1)[0]
+    return value if _DOMAIN_RE.match(value) else None
+
+
+class WebVisitItem(BaseModel):
+    """Як домен, ки фарзанд дар браузер кушодааст."""
+
+    package_name: str = Field(..., min_length=1, max_length=255)
+    domain: str = Field(..., min_length=3, max_length=253)
+    visits: int = Field(default=1, ge=1, le=10_000)
+    last_visit_at: datetime
+
+
+class WebVisitBatch(BaseModel):
+    """Бастаи сайтҳо аз телефони фарзанд."""
+
+    visits: List[WebVisitItem] = Field(default_factory=list, max_length=500)
+
+
+@router.post("/web-visits")
+def report_web_visits(child_id: int, payload: WebVisitBatch, request: Request, db: Session = Depends(get_db)):
+    """Дархости `POST /web-visits`: телефони фарзанд сайтҳои кушодаро (танҳо домен) мефиристад."""
+
+    user = require_mobile_user(request, db)
+    _child_only(user)
+    child = _child(db, user, child_id)
+    saved = 0
+    for item in payload.visits:
+        domain = _clean_domain(item.domain)
+        if domain is None:
+            continue
+        stamp = item.last_visit_at
+        stamp = (stamp.astimezone(timezone.utc) if stamp.tzinfo else stamp).replace(tzinfo=None)
+        day = stamp.replace(tzinfo=timezone.utc).astimezone(_DUSHANBE).date()
+        row = db.query(WebVisitDaily).filter(
+            WebVisitDaily.child_id == child.id,
+            WebVisitDaily.package_name == item.package_name,
+            WebVisitDaily.domain == domain,
+            WebVisitDaily.visit_date == day,
+        ).first()
+        if row is None:
+            row = WebVisitDaily(child_id=child.id, package_name=item.package_name, domain=domain,
+                                visit_date=day, visits=0)
+            db.add(row)
+            db.flush()
+        row.visits = min(1_000_000, (row.visits or 0) + item.visits)
+        if row.last_visit_at is None or stamp > row.last_visit_at:
+            row.last_visit_at = stamp
+        saved += 1
+    db.commit()
+    return {"status": "success", "saved": saved}
+
+
+@router.get("/apps/{package_name}/info")
+def app_info(
+    child_id: int,
+    package_name: str,
+    request: Request,
+    db: Session = Depends(get_db),
+    days: int = Query(default=7, ge=1, le=31),
+):
+    """Дархости `GET /apps/{package}/info`: ҳама маълумот дар бораи як барнома барои волидайн."""
+
+    user = require_mobile_user(request, db)
+    _parent_only(user)
+    child = _child(db, user, child_id)
+    rule = db.query(AppRule).filter(AppRule.child_id == child.id, AppRule.package_name == package_name).first()
+    if rule is None:
+        raise HTTPException(status_code=404, detail="Барнома ёфт нашуд")
+    today = date.today()
+    start = today - timedelta(days=days - 1)
+    usage_rows = db.query(AppUsageDaily).filter(
+        AppUsageDaily.child_id == child.id,
+        AppUsageDaily.package_name == package_name,
+        AppUsageDaily.usage_date >= start,
+    ).all()
+    by_day = {row.usage_date: row for row in usage_rows}
+
+    def minutes_on(day: date) -> int:
+        row = by_day.get(day)
+        return (row.minutes or 0) if row else 0
+
+    series = [
+        {"date": (start + timedelta(days=i)).isoformat(), "minutes": minutes_on(start + timedelta(days=i))}
+        for i in range(days)
+    ]
+    last_used = max((row.last_used_at for row in usage_rows if row.last_used_at), default=None)
+    total = sum(item["minutes"] for item in series)
+    active_days = sum(1 for item in series if item["minutes"] > 0)
+
+    site_rows = db.query(
+        WebVisitDaily.domain,
+        func.sum(WebVisitDaily.visits),
+        func.max(WebVisitDaily.last_visit_at),
+    ).filter(
+        WebVisitDaily.child_id == child.id,
+        WebVisitDaily.package_name == package_name,
+        WebVisitDaily.visit_date >= start,
+    ).group_by(WebVisitDaily.domain).all()
+    sites = sorted(
+        ({"domain": domain, "visits": int(count or 0), "last_visit_at": last.isoformat() if last else None}
+         for domain, count, last in site_rows),
+        key=lambda item: (item["last_visit_at"] or "", item["visits"]),
+        reverse=True,
+    )[:60]
+    today_sites = db.query(func.count(WebVisitDaily.id)).filter(
+        WebVisitDaily.child_id == child.id,
+        WebVisitDaily.package_name == package_name,
+        WebVisitDaily.visit_date == today,
+    ).scalar() or 0
+    schedule = None
+    if rule.schedule_json:
+        try:
+            schedule = json.loads(rule.schedule_json)
+        except (TypeError, json.JSONDecodeError):
+            schedule = None
+    today_iso = today.isoformat()
+    return {
+        "status": "success",
+        "app": {
+            "package_name": rule.package_name,
+            "app_name": rule.app_name,
+            "app_icon": rule.app_icon,
+            "category": rule.category,
+            "is_blocked": bool(rule.is_blocked),
+            "is_installed": bool(rule.is_installed),
+            "daily_limit_minutes": rule.daily_limit_minutes or 0,
+            "always_allowed": bool(rule.always_allowed),
+            "bonus_minutes_today": (rule.bonus_minutes or 0) if rule.bonus_date == today_iso else 0,
+            "schedule": schedule,
+            "first_seen_at": rule.first_seen_at.isoformat() if rule.first_seen_at else None,
+            "installed_at": rule.installed_at.isoformat() if rule.installed_at else None,
+            "last_synced_at": rule.last_synced_at.isoformat() if rule.last_synced_at else None,
+        },
+        "usage": {
+            "today": minutes_on(today),
+            "yesterday": minutes_on(today - timedelta(days=1)),
+            "total": total,
+            "average": round(total / days) if days else 0,
+            "active_days": active_days,
+            "last_used_at": last_used.isoformat() if last_used else None,
+            "days": series,
+        },
+        "is_browser": package_name in BROWSER_PACKAGES or bool(sites),
+        "sites": sites,
+        "sites_today": int(today_sites),
+    }
 
 
 # ---------- Extra-time requests ----------
