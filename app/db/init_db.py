@@ -12,6 +12,7 @@ from app.models.review import Review
 from app.models.chat import ChatMessage
 from app.models.analytics import SiteAnalytics
 from app.models.app_usage import AppUsageDaily
+from app.models.web_visit import WebVisitDaily  # noqa: F401  (create_all)
 from app.models.extension_request import AppExtensionRequest
 from app.models.app_bundle import AppBundle
 from app.models.contact import ContactMessage  # noqa: F401  (create_all)
@@ -81,6 +82,7 @@ def init_db():
             ("always_allowed", "INTEGER DEFAULT 0"),
             ("bonus_minutes", "INTEGER DEFAULT 0"),
             ("bonus_date", "TEXT"),
+            ("installed_at", "DATETIME"),
         ):
             if column not in app_rule_cols:
                 conn.execute(text(f"ALTER TABLE app_rules ADD COLUMN {column} {ddl}"))
