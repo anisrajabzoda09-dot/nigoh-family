@@ -96,10 +96,15 @@ class ChildApp {
   );
 
   /// toNativeRule мантиқи зарурии model-ҳои додаҳои фарзанд, қоидаҳо, chat ва ҷойгиршавӣро иҷро мекунад.
+  ///
+  /// `reason` ба экрани маҳкам дар Android мегӯяд, ки чаро барнома баста аст
+  /// (`blocked`, `bedtime`, `study`, `place`); `until` — то кай (HH:mm), агар маълум бошад.
   Map<String, dynamic> toNativeRule({
     bool bedtimeActive = false,
     bool studyActive = false,
     PlaceAppRule? placeRule,
+    String? bedtimeEnd,
+    String? studyEnd,
   }) {
     // «Ҳамеша кушода» дар ҷой мисли «Ҳамеша иҷозат» кор мекунад.
     if (alwaysAllowed || placeRule?.mode == PlaceAppRule.allow) {
@@ -122,15 +127,23 @@ class ChildApp {
       final placeLimit = placeRule!.minutes + bonusMinutesToday;
       limit = limit <= 0 ? placeLimit : math.min(limit, placeLimit);
     }
+    final bedtimeBlocks = bedtimeActive && !essential;
+    final (reason, until) = blocked
+        ? ('blocked', null)
+        : bedtimeBlocks
+        ? ('bedtime', bedtimeEnd)
+        : studyBlocks
+        ? ('study', studyEnd)
+        : placeBlocks
+        ? ('place', null)
+        : (null, null);
     return {
       'packageName': packageName,
-      'blocked':
-          blocked ||
-          (bedtimeActive && !essential) ||
-          studyBlocks ||
-          placeBlocks,
+      'blocked': blocked || bedtimeBlocks || studyBlocks || placeBlocks,
       'dailyLimitMinutes': limit,
       'schedule': schedule.enabled ? schedule.toJson() : null,
+      'reason': ?reason,
+      if (until != null && until.isNotEmpty) 'until': until,
     };
   }
 }

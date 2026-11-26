@@ -39,4 +39,25 @@ void main() {
     expect(game.toNativeRule(bedtimeActive: true)['blocked'], isTrue);
     expect(isEssentialApp('com.android.dialer'), isTrue);
   });
+
+  test('native rule tells the block screen why the app is closed', () {
+    const game = ChildApp(packageName: 'com.roblox.client', name: 'Roblox');
+    final study = game.toNativeRule(studyActive: true, studyEnd: '18:00');
+    expect(study['reason'], 'study');
+    expect(study['until'], '18:00');
+    final night = game.toNativeRule(bedtimeActive: true, bedtimeEnd: '07:00');
+    expect(night['reason'], 'bedtime');
+    expect(night['until'], '07:00');
+    expect(
+      game.toNativeRule(placeRule: const PlaceAppRule('block'))['reason'],
+      'place',
+    );
+    const closed = ChildApp(
+      packageName: 'com.roblox.client',
+      name: 'Roblox',
+      blocked: true,
+    );
+    expect(closed.toNativeRule(bedtimeActive: true)['reason'], 'blocked');
+    expect(game.toNativeRule().containsKey('reason'), isFalse);
+  });
 }

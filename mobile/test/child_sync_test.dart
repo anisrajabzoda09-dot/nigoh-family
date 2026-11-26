@@ -159,6 +159,7 @@ void main() {
         'blocked': true,
         'dailyLimitMinutes': 0,
         'schedule': null,
+        'reason': 'blocked',
       },
       {
         'packageName': 'com.video',
