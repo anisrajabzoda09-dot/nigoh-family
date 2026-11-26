@@ -1,0 +1,158 @@
+/* Файл: палитраи чорранга ва аксҳои саҳифаҳо (сайт ва панели админ).
+   Ҳолати равшан — чор ранги равшан: кабуд, сабз, норанҷӣ, бунафш.
+   Ҳолати торик — чор ранги торик (заминаҳои амиқ, матни равшан).
+   Ранги матн дар ҳарду ҳолат контрасти ≥ 4.5:1 дорад. */
+:root {
+  --c1: #2563eb; --c1-soft: #e8f0ff; --c1-line: #c9dafd;   /* кабуд   */
+  --c2: #0a8a5f; --c2-soft: #e3f7ee; --c2-line: #bfe9d6;   /* сабз    */
+  --c3: #c05600; --c3-soft: #fff1df; --c3-line: #fbd9ad;   /* норанҷӣ */
+  --c4: #7c3aed; --c4-soft: #f1ebff; --c4-line: #dccdfd;   /* бунафш  */
+  --glow-1: rgba(37, 99, 235, .22); --glow-2: rgba(16, 185, 129, .20);
+  --glow-3: rgba(245, 158, 11, .20); --glow-4: rgba(139, 92, 246, .20);
+}
+:root[data-theme="dark"] {
+  --c1: #82a8ff; --c1-soft: #121c36; --c1-line: #23345e;
+  --c2: #4fd8a5; --c2-soft: #0d241d; --c2-line: #1b4537;
+  --c3: #ffb85c; --c3-soft: #26190b; --c3-line: #4a3216;
+  --c4: #b9a0ff; --c4-soft: #1d1635; --c4-line: #382a63;
+  --glow-1: rgba(96, 140, 255, .24); --glow-2: rgba(52, 211, 153, .16);
+  --glow-3: rgba(251, 176, 72, .14); --glow-4: rgba(167, 139, 250, .22);
+}
+
+/* ---------- Заминаи рангаи сарҳо ---------- */
+.page-hero, .family-hero {
+  background:
+    radial-gradient(520px 320px at 8% 0%, var(--glow-1), transparent 70%),
+    radial-gradient(460px 300px at 92% 12%, var(--glow-4), transparent 70%),
+    radial-gradient(520px 320px at 70% 100%, var(--glow-2), transparent 70%),
+    var(--soft);
+}
+.family-hero { background-color: var(--family-paper); }
+
+/* ---------- Акси мувофиқ дар сари ҳар саҳифа ---------- */
+.page-hero .wrap { position: relative; }
+body[data-page="features"] .page-hero .wrap,
+body[data-page="how"] .page-hero .wrap,
+body[data-page="security"] .page-hero .wrap,
+body[data-page="faq"] .page-hero .wrap,
+body[data-page="get"] .page-hero .wrap { padding-right: min(46%, 500px); min-height: 400px; }
+body[data-page] .page-hero .wrap::after {
+  content: none; position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  width: min(44%, 480px); aspect-ratio: 1 / 1; border-radius: 32px;
+  background-repeat: no-repeat; background-position: center; background-size: 86% auto;
+}
+body[data-page="features"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/page-features.webp"), radial-gradient(closest-side, var(--c1-soft), transparent); background-size: 86% auto, 100% 100%; }
+body[data-page="how"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/page-how.webp"), radial-gradient(closest-side, var(--c2-soft), transparent); background-size: 90% auto, 100% 100%; }
+body[data-page="security"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/page-security.webp"), radial-gradient(closest-side, var(--c3-soft), transparent); background-size: 84% auto, 100% 100%; }
+body[data-page="faq"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/page-faq.webp"), radial-gradient(closest-side, var(--c4-soft), transparent); background-size: 92% auto, 100% 100%; }
+body[data-page="get"] .page-hero .wrap::after { content: ""; background-image: url("/static/images/page-get.webp"), radial-gradient(closest-side, var(--c1-soft), transparent); background-size: 90% auto, 100% 100%; }
+@media (max-width: 860px) {
+  body[data-page] .page-hero .wrap { padding-right: var(--gutter) !important; min-height: 0 !important; }
+  body[data-page] .page-hero .wrap::after { position: static; display: block; transform: none; width: 100%; max-width: 380px; margin: 28px auto 0; }
+}
+
+/* ---------- Сарлавҳаҳои хурд (eyebrow/kicker) бо навбат дар 4 ранг ---------- */
+.section:nth-of-type(4n+1) .eyebrow, .family-section:nth-of-type(4n+1) .family-kicker { color: var(--c1); }
+.section:nth-of-type(4n+2) .eyebrow, .family-section:nth-of-type(4n+2) .family-kicker { color: var(--c2); }
+.section:nth-of-type(4n+3) .eyebrow, .family-section:nth-of-type(4n+3) .family-kicker { color: var(--c3); }
+.section:nth-of-type(4n+4) .eyebrow, .family-section:nth-of-type(4n+4) .family-kicker { color: var(--c4); }
+
+/* ---------- Саҳифаи асосӣ ---------- */
+.family-feature { --tone: var(--c1); --tone-soft: var(--c1-soft); --tone-line: var(--c1-line); }
+.family-feature-time { --tone: var(--c2); --tone-soft: var(--c2-soft); --tone-line: var(--c2-line); }
+.family-feature-chat { --tone: var(--c3); --tone-soft: var(--c3-soft); --tone-line: var(--c3-line); }
+.family-feature-shield { --tone: var(--c4); --tone-soft: var(--c4-soft); --tone-line: var(--c4-line); }
+.family-feature { border-top: 3px solid var(--tone) !important; background: linear-gradient(180deg, var(--tone-soft), var(--surface) 46%) !important; }
+.family-feature:hover { border-color: var(--tone-line) !important; border-top-color: var(--tone) !important; box-shadow: 0 14px 34px var(--glow-1); }
+.family-feature .family-feature-icon { color: var(--tone); background: var(--surface); box-shadow: inset 0 0 0 1px var(--tone-line); }
+.family-feature .family-feature-arrow, .family-feature .family-feature-more { color: var(--tone); }
+
+.family-principles > span:nth-child(1) svg { color: var(--c1); }
+.family-principles > span:nth-child(2) svg { color: var(--c2); }
+.family-principles > span:nth-child(3) svg { color: var(--c4); }
+
+.family-showcase { background:
+  radial-gradient(420px 300px at 15% 40%, var(--glow-1), transparent 70%),
+  radial-gradient(420px 300px at 90% 80%, var(--glow-4), transparent 70%), var(--soft); }
+.family-showcase-points li:nth-child(1) .family-feature-icon { color: var(--c1); background: var(--c1-soft); }
+.family-showcase-points li:nth-child(2) .family-feature-icon { color: var(--c2); background: var(--c2-soft); }
+.family-showcase-points li:nth-child(3) .family-feature-icon { color: var(--c3); background: var(--c3-soft); }
+.family-showcase-points li:nth-child(1) { border-left: 3px solid var(--c1); }
+.family-showcase-points li:nth-child(2) { border-left: 3px solid var(--c2); }
+.family-showcase-points li:nth-child(3) { border-left: 3px solid var(--c3); }
+
+.family-steps li:nth-child(4n+1) .family-step-number { color: var(--c1); }
+.family-steps li:nth-child(4n+2) .family-step-number { color: var(--c2); }
+.family-steps li:nth-child(4n+3) .family-step-number { color: var(--c3); }
+.family-steps li:nth-child(4n+4) .family-step-number { color: var(--c4); }
+
+.family-final-inner { background:
+  radial-gradient(400px 260px at 0% 0%, var(--glow-1), transparent 70%),
+  radial-gradient(400px 260px at 100% 100%, var(--glow-2), transparent 70%), var(--surface) !important; }
+
+/* ---------- Саҳифаҳои дохилӣ ---------- */
+.card { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.grid-3 > .card:nth-child(4n+1), .grid-2 > .card:nth-child(4n+1), .steps > *:nth-child(4n+1) { border-top: 3px solid var(--c1); }
+.grid-3 > .card:nth-child(4n+2), .grid-2 > .card:nth-child(4n+2), .steps > *:nth-child(4n+2) { border-top: 3px solid var(--c2); }
+.grid-3 > .card:nth-child(4n+3), .grid-2 > .card:nth-child(4n+3), .steps > *:nth-child(4n+3) { border-top: 3px solid var(--c3); }
+.grid-3 > .card:nth-child(4n+4), .grid-2 > .card:nth-child(4n+4), .steps > *:nth-child(4n+4) { border-top: 3px solid var(--c4); }
+.grid-3 > .card:nth-child(4n+1) .icon, .grid-2 > .card:nth-child(4n+1) .icon { color: var(--c1); background: var(--c1-soft); }
+.grid-3 > .card:nth-child(4n+2) .icon, .grid-2 > .card:nth-child(4n+2) .icon { color: var(--c2); background: var(--c2-soft); }
+.grid-3 > .card:nth-child(4n+3) .icon, .grid-2 > .card:nth-child(4n+3) .icon { color: var(--c3); background: var(--c3-soft); }
+.grid-3 > .card:nth-child(4n+4) .icon, .grid-2 > .card:nth-child(4n+4) .icon { color: var(--c4); background: var(--c4-soft); }
+
+.feature-chips .tag:nth-child(4n+1):hover, .feature-chips .tag:nth-child(4n+1)[aria-current="true"] { color: var(--c1); border-color: var(--c1); background: var(--c1-soft); }
+.feature-chips .tag:nth-child(4n+2):hover, .feature-chips .tag:nth-child(4n+2)[aria-current="true"] { color: var(--c2); border-color: var(--c2); background: var(--c2-soft); }
+.feature-chips .tag:nth-child(4n+3):hover, .feature-chips .tag:nth-child(4n+3)[aria-current="true"] { color: var(--c3); border-color: var(--c3); background: var(--c3-soft); }
+.feature-chips .tag:nth-child(4n+4):hover, .feature-chips .tag:nth-child(4n+4)[aria-current="true"] { color: var(--c4); border-color: var(--c4); background: var(--c4-soft); }
+
+.faq details:nth-of-type(4n+1)[open] { border-left: 3px solid var(--c1); }
+.faq details:nth-of-type(4n+2)[open] { border-left: 3px solid var(--c2); }
+.faq details:nth-of-type(4n+3)[open] { border-left: 3px solid var(--c3); }
+.faq details:nth-of-type(4n+4)[open] { border-left: 3px solid var(--c4); }
+
+.section.soft { background:
+  radial-gradient(480px 300px at 100% 0%, var(--glow-4), transparent 70%),
+  radial-gradient(480px 300px at 0% 100%, var(--glow-2), transparent 70%), var(--soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .card:hover { transition: none; transform: none; }
+}
+
+/* ---------- Панели админ ---------- */
+.admin .a-main { background:
+  radial-gradient(560px 320px at 100% 0%, var(--glow-4), transparent 70%),
+  radial-gradient(560px 320px at 0% 30%, var(--glow-1), transparent 70%); }
+.admin .kpis > .kpi { --tone: var(--c1); --tone-soft: var(--c1-soft); border-top: 3px solid var(--tone); }
+.admin .kpis > .kpi:nth-child(2) { --tone: var(--c2); --tone-soft: var(--c2-soft); }
+.admin .kpis > .kpi:nth-child(3) { --tone: var(--c3); --tone-soft: var(--c3-soft); }
+.admin .kpis > .kpi:nth-child(4) { --tone: var(--c4); --tone-soft: var(--c4-soft); }
+.admin .kpis > .kpi { background: linear-gradient(180deg, var(--tone-soft), var(--surface) 62%) !important; }
+.admin .kpis > .kpi .icon { color: var(--tone); background: var(--surface); border-radius: 10px; }
+.admin .kpis > .kpi .kpi-label { color: var(--tone); font-weight: 600; }
+
+.admin .operations-strip > :nth-child(4n+1) .operation-icon, .admin .quick-views a:nth-child(4n+1) .operation-icon { color: var(--c1); background: var(--c1-soft); }
+.admin .operations-strip > :nth-child(4n+2) .operation-icon, .admin .quick-views a:nth-child(4n+2) .operation-icon { color: var(--c2); background: var(--c2-soft); }
+.admin .operations-strip > :nth-child(4n+3) .operation-icon, .admin .quick-views a:nth-child(4n+3) .operation-icon { color: var(--c3); background: var(--c3-soft); }
+.admin .operations-strip > :nth-child(4n+4) .operation-icon, .admin .quick-views a:nth-child(4n+4) .operation-icon { color: var(--c4); background: var(--c4-soft); }
+.admin .quick-views a:nth-child(4n+1):hover { border-color: var(--c1); }
+.admin .quick-views a:nth-child(4n+2):hover { border-color: var(--c2); }
+.admin .quick-views a:nth-child(4n+3):hover { border-color: var(--c3); }
+.admin .quick-views a:nth-child(4n+4):hover { border-color: var(--c4); }
+
+.admin .a-nav li:nth-child(4n+1) svg { color: var(--c1); }
+.admin .a-nav li:nth-child(4n+2) svg { color: var(--c2); }
+.admin .a-nav li:nth-child(4n+3) svg { color: var(--c3); }
+.admin .a-nav li:nth-child(4n+4) svg { color: var(--c4); }
+/* Менюи паҳлӯ ҳамеша торик аст — рангҳои ҳолати торик. */
+.admin .a-side { --c1: #82a8ff; --c2: #4fd8a5; --c3: #ffb85c; --c4: #b9a0ff; }
+
+.admin .panel { border-radius: 16px; }
+.admin .insight-grid > .panel:nth-child(1) { border-top: 3px solid var(--c1); }
+.admin .insight-grid > .panel:nth-child(2) { border-top: 3px solid var(--c3); }
+.admin .insight-grid > .panel:nth-child(3) { border-top: 3px solid var(--c4); }
+.admin .bar { background: var(--c1); }
+.admin .bar.dl { background: var(--c2); }
+.admin .chart-legend span::before { background: var(--c1); }
+.admin .chart-legend span.dl::before { background: var(--c2); }
