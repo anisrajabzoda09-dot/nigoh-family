@@ -20,6 +20,7 @@ class AppRule(Base):
     last_synced_at = Column(DateTime, nullable=True)
     is_installed = Column(Integer, nullable=False, default=0, server_default=text("0"))
     first_seen_at = Column(DateTime, nullable=True)
+    installed_at = Column(DateTime, nullable=True)  # PackageInfo.firstInstallTime-и телефони фарзанд
     always_allowed = Column(Integer, default=0)
     bonus_minutes = Column(Integer, default=0)
     bonus_date = Column(String, nullable=True)  # ISO date the bonus applies to

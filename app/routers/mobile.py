@@ -151,6 +151,7 @@ def _rule_payload(rule: AppRule, usage: Optional[AppUsageDaily] = None) -> dict:
         "always_allowed": bool(rule.always_allowed),
         "bonus_minutes_today": (rule.bonus_minutes or 0) if rule.bonus_date == today_iso else 0,
         "first_seen_at": rule.first_seen_at.isoformat() if rule.first_seen_at else None,
+        "installed_at": rule.installed_at.isoformat() if getattr(rule, "installed_at", None) else None,
         "usage_minutes_today": minutes,
         "usage_percent": min(100, round(minutes * 100 / limit)) if limit else 0,
         "is_limit_exceeded": bool(limit and minutes >= limit),
@@ -606,6 +607,9 @@ def sync_mobile_apps_v2(
         rule.app_icon = item.icon_base64 or rule.app_icon
         rule.last_synced_at = synced_at
         rule.is_installed = 1
+        if item.installed_at is not None:
+            stamp = item.installed_at
+            rule.installed_at = (stamp.astimezone(timezone.utc) if stamp.tzinfo else stamp).replace(tzinfo=None)
         reported_name = item.app_name or item.package_name
         if not was_installed and rule.first_seen_at is not None and reported_name not in new_names:
             new_names.append(reported_name)

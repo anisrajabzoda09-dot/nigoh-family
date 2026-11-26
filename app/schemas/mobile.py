@@ -150,6 +150,7 @@ class InstalledAppReportItem(BaseModel):
     is_system_app: bool = False
     usage_minutes: int = Field(default=0, ge=0, le=1440)
     last_used_at: Optional[datetime] = None
+    installed_at: Optional[datetime] = None
 
 
 class InstalledAppsSyncRequest(BaseModel):
