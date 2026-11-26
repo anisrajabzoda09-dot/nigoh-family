@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'strings_child.dart';
 import 'strings_core.dart';
 import 'strings_parent.dart';
+import 'strings_v3.dart';
 
 /// Додаҳо ва рафтори марбут ба интихоби забон ва тарҷумаи матнҳоро ифода мекунад.
 class AppLanguage extends ValueNotifier<String> {
@@ -42,6 +43,7 @@ final Map<String, List<String>> _dictionary = {
   ...coreStrings,
   ...parentStrings,
   ...childStrings,
+  ...v3Strings,
 };
 
 /// tr мантиқи зарурии интихоби забон ва тарҷумаи матнҳоро иҷро мекунад.
