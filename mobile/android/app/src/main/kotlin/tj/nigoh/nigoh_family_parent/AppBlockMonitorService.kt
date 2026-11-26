@@ -195,10 +195,24 @@ class AppBlockMonitorService : Service() {
         val limitExceeded = rule?.optInt("dailyLimitMinutes", 0)?.let {
             it > 0 && todayUsageMillis(prefs, openedPackage) >= it * 60_000L
         } == true
+        // Барнома кушода намешавад: ба ҷояш экрани пурраи NIGOH бо сабаб меояд.
+        // Overlay танҳо вақте истифода мешавад, ки Android кушодани экранро манъ кунад.
         when {
-            isBlocked -> showOverlay(openedPackage, UiStrings.reasonBlocked(this))
-            scheduleActive -> showOverlay(openedPackage, UiStrings.reasonSchedule(this))
-            limitExceeded -> showOverlay(openedPackage, UiStrings.reasonLimit(this))
+            isBlocked -> blockScreen(
+                openedPackage,
+                BlockedActivity.kindForBlockedRule(rule?.optString("reason")),
+                UiStrings.reasonBlocked(this),
+                until = rule?.optString("until")?.takeIf { it.isNotBlank() },
+            )
+            scheduleActive -> blockScreen(
+                openedPackage, BlockedActivity.KIND_SCHEDULE, UiStrings.reasonSchedule(this),
+                until = rule?.optJSONObject("schedule")?.optString("end"),
+            )
+            limitExceeded -> blockScreen(
+                openedPackage, BlockedActivity.KIND_LIMIT, UiStrings.reasonLimit(this),
+                usedMinutes = (todayUsageMillis(prefs, openedPackage) / 60_000L).toInt(),
+                limitMinutes = rule?.optInt("dailyLimitMinutes", 0) ?: 0,
+            )
             else -> removeOverlay()
         }
     }
@@ -315,6 +329,24 @@ class AppBlockMonitorService : Service() {
         nowElapsedRealtime = SystemClock.elapsedRealtime(),
         isActive = activePackage == packageName,
     )
+
+    /** Экрани NIGOH-ро ба ҷои барномаи маҳкам мекушояд; агар нашуд, overlay нишон медиҳад. */
+    private fun blockScreen(
+        blockedPackage: String,
+        kind: String,
+        fallbackReason: String,
+        usedMinutes: Int = -1,
+        limitMinutes: Int = 0,
+        until: String? = null,
+    ) {
+        flushActiveUsage()
+        finishActiveSession()
+        if (BlockedActivity.show(this, blockedPackage, kind, usedMinutes, limitMinutes, until)) {
+            removeOverlay()
+        } else {
+            showOverlay(blockedPackage, fallbackReason)
+        }
+    }
 
     /** Корбарро ба экрани Home-и Android мебарад. */
     private fun goHome() {
