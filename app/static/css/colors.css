@@ -156,3 +156,9 @@ body[data-page="get"] .page-hero .wrap::after { content: ""; background-image: u
 .admin .bar.dl { background: var(--c2); }
 .admin .chart-legend span::before { background: var(--c1); }
 .admin .chart-legend span.dl::before { background: var(--c2); }
+
+/* Акси сари саҳифаҳо оҳиста шино мекунад (танҳо дар экрани калон ва бо иҷозати ҳаракат). */
+@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  body[data-page] .page-hero .wrap::after { animation: page-art-float 7s ease-in-out infinite; }
+}
+@keyframes page-art-float { 50% { transform: translateY(calc(-50% - 12px)); } }
