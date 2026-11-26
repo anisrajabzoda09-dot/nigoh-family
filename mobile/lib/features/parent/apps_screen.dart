@@ -8,6 +8,7 @@ import '../../ui/nigoh_design.dart';
 import '../../ui/widgets.dart';
 import 'family_controller.dart';
 import 'ai_rules_sheet.dart';
+import 'app_info_sheet.dart';
 import 'parent_logic.dart';
 import 'parent_sheets.dart';
 import 'study_sheet.dart';
@@ -519,6 +520,12 @@ class _AppsScreenState extends State<AppsScreen> {
       onSchedule: () => _editSchedule(child, app),
       onOptions: () => _openOptions(child, app),
       onBonus: (m) => _bonus(child, app, m),
+      onInfo: () => showAppInfoSheet(
+        context,
+        api: controller.api,
+        childId: child.id,
+        app: app,
+      ),
     );
   }
 
@@ -1243,7 +1250,11 @@ class AppRuleCard extends StatelessWidget {
     required this.onSchedule,
     this.onOptions,
     this.onBonus,
+    this.onInfo,
   });
+
+  /// Равзанаи «Маълумот дар бораи барнома»-ро мекушояд (дирӯз, насб, сайтҳо).
+  final VoidCallback? onInfo;
 
   /// Қимати onOptions-ро барои рӯйхат, филтр ва қоидаҳои барномаҳои фарзанд нигоҳ медорад.
   final VoidCallback? onOptions;
@@ -1301,62 +1312,87 @@ class AppRuleCard extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            app.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onInfo,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              app.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
-                        ),
-                        if (app.isNew) ...[
-                          const SizedBox(width: 6),
-                          Pill(tr('Нав'), color: scheme.primary),
+                          if (app.isNew) ...[
+                            const SizedBox(width: 6),
+                            Pill(tr('Нав'), color: scheme.primary),
+                          ],
                         ],
-                      ],
-                    ),
-                    if (app.alwaysAllowed) ...[
-                      const SizedBox(height: 3),
-                      Pill(
-                        tr('Ҳамеша иҷозат'),
-                        color: scheme.primary,
-                        icon: Icons.verified_user_rounded,
+                      ),
+                      const SizedBox(height: 4),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          AnimatedSwitcher(
+                            duration: Duration(
+                              milliseconds: reducedMotion(context) ? 0 : 200,
+                            ),
+                            child: Pill(
+                              key: ValueKey(blocked),
+                              blocked ? tr('Баста') : tr('Кушода'),
+                              color: blocked ? scheme.error : scheme.primary,
+                              icon: blocked
+                                  ? Icons.lock_rounded
+                                  : Icons.lock_open_rounded,
+                            ),
+                          ),
+                          if (app.alwaysAllowed)
+                            Pill(
+                              tr('Ҳамеша иҷозат'),
+                              color: scheme.primary,
+                              icon: Icons.verified_user_rounded,
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        minutes > 0
+                            ? tr('Имрӯз {time}', {
+                                'time': formatMinutes(minutes),
+                              })
+                            : tr('Имрӯз истифода нашудааст'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
-                    const SizedBox(height: 2),
-                    Text(
-                      minutes > 0
-                          ? tr('Имрӯз {time}', {'time': formatMinutes(minutes)})
-                          : tr('Имрӯз истифода нашудааст'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-              AnimatedSwitcher(
-                duration: Duration(
-                  milliseconds: reducedMotion(context) ? 0 : 200,
+              if (onInfo != null)
+                IconButton(
+                  key: ValueKey('info-${app.packageName}'),
+                  onPressed: onInfo,
+                  tooltip: tr('Маълумот дар бораи барнома'),
+                  visualDensity: VisualDensity.compact,
+                  style: IconButton.styleFrom(
+                    backgroundColor: scheme.primary.withValues(alpha: .10),
+                    foregroundColor: scheme.primary,
+                  ),
+                  icon: const Icon(Icons.info_outline_rounded, size: 20),
                 ),
-                child: Pill(
-                  key: ValueKey(blocked),
-                  blocked ? tr('Баста') : tr('Кушода'),
-                  color: blocked ? scheme.error : scheme.primary,
-                  icon: blocked ? Icons.lock_rounded : Icons.lock_open_rounded,
-                ),
-              ),
               Switch(
                 key: ValueKey('block-${app.packageName}'),
                 value: blocked,
