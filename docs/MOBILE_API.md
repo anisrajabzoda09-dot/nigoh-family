@@ -29,6 +29,8 @@ Every authenticated request sends:
 | POST | `/children/{id}/location` | child | `{latitude, longitude, accuracy?, battery_level?}` |
 | GET | `/children/{id}/locations?hours=24` | both | location history |
 | GET | `/children/{id}/usage?days=7` | both | screen time per day + top apps |
+| GET | `/children/{id}/apps/{package}/info?days=7` | parent | one app: install time, today/yesterday/7-day minutes, last use, browser sites |
+| POST | `/children/{id}/web-visits` | child | browser domains seen by Accessibility (domain only, no paths) |
 | GET / POST | `/children/{id}/chat` | both | messages; POST `{content, message_type: text\|urgent}` (`urgent` = SOS) |
 | POST | `/children/{id}/chat/read` | both | mark the other side's messages read |
 | POST | `/children/{id}/requests` | child | `{package_name, minutes, reason?}` extra-time request |
