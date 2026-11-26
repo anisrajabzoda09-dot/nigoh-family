@@ -1,6 +1,7 @@
 // Файл: ҳамоҳангсозии заминавии барномаҳо, ҷойгиршавӣ ва event-ҳо.
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -397,6 +398,8 @@ class ChildSync extends ChangeNotifier {
                 bedtimeActive: bedtimeActive,
                 studyActive: studyActive,
                 placeRule: placeRules[a.packageName],
+                bedtimeEnd: bedtime.end,
+                studyEnd: study.end,
               ),
             )
             .toList(),
@@ -530,6 +533,7 @@ class ChildSync extends ChangeNotifier {
     try {
       final apps = await buildAppsPayload();
       await api.syncApps(id, apps);
+      unawaited(uploadWebVisits());
       appsCount = apps.length;
       lastAppsSync = DateTime.now();
       _appsDirty = false;
@@ -578,6 +582,7 @@ class ChildSync extends ChangeNotifier {
       var icon = raw['iconBase64']?.toString() ?? '';
       if (icon.length > 300000) icon = '';
       final lastUsed = (usage[pkg]?['lastUsedAt'] as num?)?.toInt() ?? 0;
+      final installedAt = (raw['installedAt'] as num?)?.toInt() ?? 0;
       result.add({
         'package_name': pkg,
         'app_name': name,
@@ -589,9 +594,61 @@ class ChildSync extends ChangeNotifier {
             : DateTime.fromMillisecondsSinceEpoch(lastUsed)
                   .toUtc()
                   .toIso8601String(),
+        if (installedAt > 0)
+          'installed_at': DateTime.fromMillisecondsSinceEpoch(
+            installedAt,
+          ).toUtc().toIso8601String(),
       });
     }
     return result;
+  }
+
+  /// Доменҳои браузерро, ки Accessibility дар телефон ҷамъ кардааст, ба сервер мефиристад.
+  /// Агар фиристодан нашавад, сабтҳо ба Android баргардонида мешаванд.
+  Future<void> uploadWebVisits() async {
+    final id = childId;
+    if (id == null) return;
+    List<Object?> raw;
+    try {
+      raw =
+          await device.invokeListMethod<Object?>('takeWebVisits') ??
+          const <Object?>[];
+    } on MissingPluginException {
+      return;
+    } catch (e) {
+      debugPrint('takeWebVisits: $e');
+      return;
+    }
+    final visits = <Map<String, dynamic>>[];
+    for (final item in raw) {
+      if (item is! Map) continue;
+      final last = (item['lastVisitAt'] as num?)?.toInt() ?? 0;
+      final pkg = item['packageName']?.toString() ?? '';
+      final domain = item['domain']?.toString() ?? '';
+      if (last <= 0 || pkg.isEmpty || domain.isEmpty) continue;
+      visits.add({
+        'package_name': pkg,
+        'domain': domain,
+        'visits': ((item['visits'] as num?)?.toInt() ?? 1).clamp(1, 10000),
+        'last_visit_at': DateTime.fromMillisecondsSinceEpoch(
+          last,
+        ).toUtc().toIso8601String(),
+      });
+    }
+    if (visits.isEmpty) return;
+    try {
+      for (var i = 0; i < visits.length; i += 500) {
+        await api.postWebVisits(
+          id,
+          visits.sublist(i, math.min(i + 500, visits.length)),
+        );
+      }
+    } catch (e) {
+      debugPrint('postWebVisits: $e');
+      try {
+        await device.invokeMethod<void>('restoreWebVisits', {'visits': raw});
+      } catch (_) {}
+    }
   }
 
   // Матнҳои хатои GPS ва иҷозати ҷойгиршавиро барои фарзанд таъмин мекунад.
