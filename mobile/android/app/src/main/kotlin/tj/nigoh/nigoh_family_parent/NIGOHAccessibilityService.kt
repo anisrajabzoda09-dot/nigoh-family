@@ -1,5 +1,5 @@
 // Файл: барномаи foreground-ро тавассути Accessibility зуд муайян мекунад
-// ва барои барномаи манъшуда overlay-и басташавиро дархост менамояд.
+// ва ба ҷои барномаи манъшуда экрани NIGOH-ро мекушояд; дар браузерҳо доменро сабт мекунад.
 
 package tj.nigoh.nigoh_family_parent
 
@@ -14,6 +14,7 @@ import org.json.JSONObject
 class NIGOHAccessibilityService : AccessibilityService() {
     private var lastPackage: String? = null
     private var lastDecisionAt = 0L
+    private var lastCaptureAt = 0L
 
     /**
      * Ҳангоми иваз шудани равзана қоида, ҷадвал ва лимити барномаи фаъолро месанҷад;
@@ -21,12 +22,16 @@ class NIGOHAccessibilityService : AccessibilityService() {
      */
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null) return
+        val target = event.packageName?.toString() ?: return
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+            captureBrowserSite(target)
+            return
+        }
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
             event.eventType != AccessibilityEvent.TYPE_WINDOWS_CHANGED
         ) return
-
-        val target = event.packageName?.toString() ?: return
         if (target == packageName || target in SAFE_PACKAGES) return
+        captureBrowserSite(target)
 
         val now = SystemClock.elapsedRealtime()
         if (target == lastPackage && now - lastDecisionAt < DECISION_DEBOUNCE_MS) return
@@ -37,19 +42,44 @@ class NIGOHAccessibilityService : AccessibilityService() {
         val rule = findRule(prefs.getString(AppBlockMonitorService.RULES_KEY, null), target)
         val blocked = rule?.optBoolean("blocked", false) == true ||
             target in (prefs.getStringSet(AppBlockMonitorService.BLOCKED_KEY, emptySet()) ?: emptySet())
-        val scheduleActive = rule?.optJSONObject("schedule")?.let(::isScheduleActive) == true
+        val schedule = rule?.optJSONObject("schedule")
+        val scheduleActive = schedule?.let(::isScheduleActive) == true
         val limit = rule?.optInt("dailyLimitMinutes", 0) ?: 0
         val usedSeconds = prefs.getLong("usage_seconds:$target", 0L)
         val limitExceeded = limit > 0 && usedSeconds >= limit * 60L
 
-        val reason = when {
-            blocked -> UiStrings.reasonBlocked(this)
-            scheduleActive -> UiStrings.reasonSchedule(this)
-            limitExceeded -> UiStrings.reasonLimit(this)
-            else -> null
-        } ?: return
+        val shown = when {
+            blocked -> BlockedActivity.show(
+                this, target, BlockedActivity.kindForBlockedRule(rule?.optString("reason")),
+                until = rule?.optString("until")?.takeIf { it.isNotBlank() },
+            )
+            scheduleActive -> BlockedActivity.show(
+                this, target, BlockedActivity.KIND_SCHEDULE, until = schedule?.optString("end"),
+            )
+            limitExceeded -> BlockedActivity.show(
+                this, target, BlockedActivity.KIND_LIMIT,
+                usedMinutes = (usedSeconds / 60L).toInt(), limitMinutes = limit,
+            )
+            else -> return
+        }
+        if (!shown) {
+            // Агар Android кушодани экранро нагузорад, overlay-и кӯҳна ҳамчун захира.
+            val reason = when {
+                blocked -> UiStrings.reasonBlocked(this)
+                scheduleActive -> UiStrings.reasonSchedule(this)
+                else -> UiStrings.reasonLimit(this)
+            }
+            AppBlockMonitorService.requestOverlayFromAccessibility(this, target, reason)
+        }
+    }
 
-        AppBlockMonitorService.requestOverlayFromAccessibility(this, target, reason)
+    /** Агар [target] браузер бошад, домени сатри суроғаро сабт мекунад (на зудтар аз 1 с). */
+    private fun captureBrowserSite(target: String) {
+        if (target !in WebVisitStore.URL_BAR_IDS) return
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastCaptureAt < CAPTURE_GAP_MS) return
+        lastCaptureAt = now
+        runCatching { WebVisitStore.captureFrom(this, target, rootInActiveWindow) }
     }
 
     /** Қатъи Accessibility-ро қабул мекунад; ҳолати иловагӣ барои тоза кардан надорад. */
@@ -95,6 +125,7 @@ class NIGOHAccessibilityService : AccessibilityService() {
     /** Қиматҳои debounce ва package-ҳои системавии аз назорат озодро нигоҳ медорад. */
     companion object {
         private const val DECISION_DEBOUNCE_MS = 250L
+        private const val CAPTURE_GAP_MS = 1_000L
         private val SAFE_PACKAGES = setOf(
             "com.android.systemui",
             "com.android.settings",

@@ -1,5 +1,5 @@
 <resources>
     <string name="app_name">NIGOH Family</string>
-    <string name="app_block_service_description">Барномаҳои аз тарафи волидайн маҳкамшударо ошкоро бозмедорад.</string>
+    <string name="app_block_service_description">NIGOH Family ба ҷои барномаҳои аз тарафи волидайн маҳкамшуда экрани худро нишон медиҳад ва номи сайтҳои дар браузер кушодашударо (танҳо домен) ба волидайн мефиристад.</string>
     <string name="device_admin_description">Муҳофизати NIGOH Family аз тағйироти ғайри иҷозатии кӯдак</string>
 </resources>
