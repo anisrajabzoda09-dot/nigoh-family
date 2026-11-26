@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.27.0 — 2026-10-14
+- NIGOH AI now acts as a live family agent: it answers from the child's real last location, battery, screen time, top apps and protection state instead of returning generic help.
+- A single message can combine a status question with a request to block, unblock or limit an installed app. Every control change remains a preview until the parent explicitly confirms it.
+- At 10% battery, the parent receives one automatic warning in the selected Tajik, Russian or English language; another warning is allowed only after charge recovers above 20%.
+- Exact location and other private child facts are formatted locally on the self-hosted server and are never sent to Gemini.
+
 ## 2.26.0 — 2026-10-13
 - Added Safe Routes between real family places, with configurable weekdays, departure/arrival times and a 100–1000 m safety corridor; no demo routes are created.
 - Route deviation requires two accurate GPS fixes to avoid false alerts. Parents are also notified when the child returns to the route or reaches the destination.
