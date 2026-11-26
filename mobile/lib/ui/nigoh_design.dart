@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 /// Қадами дохилии рангҳо ва widget-ҳои системаи тарроҳии NIGOH.
 abstract final class NigohDesign {
   static const navy = Color(0xFF111827);
-  static const blue = Color(0xFF2563EB);
+  static const blue = Color(0xFF4357E0);
   static const sky = Color(0xFF38A5FF);
   static const mint = Color(0xFF19B88A);
   static const coral = Color(0xFFEF5350);

@@ -2,48 +2,85 @@
 
 import 'package:flutter/material.dart';
 
-import 'nigoh_design.dart';
+
+/// Палитраи NIGOH 3: чор ранги торики ҳамоҳанг ва ҳамтоёни равшани онҳо.
+///
+/// Торик: Abyss → Midnight → Dusk → Indigo — ҳар қабат каме равшантар, то
+/// кортҳо бе сояи вазнин аз замина ҷудо шаванд. Равшан ҳамон тартибро бо
+/// оҳангҳои мулоими кабуду хокистарӣ такрор мекунад.
+abstract final class NigohPalette {
+  // Торик.
+  static const abyss = Color(0xFF080B14);
+  static const midnight = Color(0xFF0F1424);
+  static const dusk = Color(0xFF171E35);
+  static const indigo = Color(0xFF242C4B);
+  static const darkPrimary = Color(0xFF8E9DFF);
+  static const darkTeal = Color(0xFF52D6C4);
+  static const darkText = Color(0xFFE8EBF7);
+  static const darkMuted = Color(0xFF98A0BC);
+
+  // Равшан.
+  static const mist = Color(0xFFF3F5FB);
+  static const paper = Color(0xFFFFFFFF);
+  static const cloud = Color(0xFFE9EDF8);
+  static const haze = Color(0xFFD9DFEE);
+  static const lightPrimary = Color(0xFF4357E0);
+  static const lightTeal = Color(0xFF0C9F94);
+  static const lightText = Color(0xFF0E1428);
+  static const lightMuted = Color(0xFF5B6380);
+}
 
 /// Қадами дохилии theme-ҳои равшан ва торики Material 3.
 abstract final class NigohTheme {
-  static const ink = Color(0xFF0B1220);
-  static const muted = Color(0xFF5D6676);
-  static const line = Color(0xFFE6E8EC);
-  static const soft = Color(0xFFF6F7F9);
-  static const blue = Color(0xFF1F63E0);
+  static const ink = NigohPalette.lightText;
+  static const muted = NigohPalette.lightMuted;
+  static const line = NigohPalette.haze;
+  static const soft = NigohPalette.mist;
+  static const blue = NigohPalette.lightPrimary;
 
   /// light мантиқи зарурии theme-ҳои равшан ва торики Material 3-ро иҷро мекунад.
   static ThemeData light() => _build(
     ColorScheme.fromSeed(
-      seedColor: blue,
-      primary: blue,
-      surface: Colors.white,
-      onSurface: ink,
-      error: NigohDesign.coral,
+      seedColor: NigohPalette.lightPrimary,
+      primary: NigohPalette.lightPrimary,
+      secondary: NigohPalette.lightTeal,
+      surface: NigohPalette.paper,
+      onSurface: NigohPalette.lightText,
+      error: const Color(0xFFE5484D),
     ).copyWith(
-      surfaceContainerLowest: Colors.white,
-      surfaceContainerLow: soft,
-      surfaceContainer: soft,
-      outlineVariant: line,
-      onSurfaceVariant: muted,
+      surfaceContainerLowest: NigohPalette.paper,
+      surfaceContainerLow: NigohPalette.mist,
+      surfaceContainer: NigohPalette.cloud,
+      surfaceContainerHigh: NigohPalette.cloud,
+      surfaceContainerHighest: NigohPalette.haze,
+      outlineVariant: NigohPalette.haze,
+      onSurfaceVariant: NigohPalette.lightMuted,
     ),
-    scaffold: soft,
+    scaffold: NigohPalette.mist,
   );
 
   /// dark мантиқи зарурии theme-ҳои равшан ва торики Material 3-ро иҷро мекунад.
   static ThemeData dark() => _build(
     ColorScheme.fromSeed(
-      seedColor: blue,
+      seedColor: NigohPalette.darkPrimary,
       brightness: Brightness.dark,
-      primary: const Color(0xFF7FA8FF),
-      surface: const Color(0xFF151A23),
-      error: const Color(0xFFFF8A80),
+      primary: NigohPalette.darkPrimary,
+      onPrimary: NigohPalette.abyss,
+      secondary: NigohPalette.darkTeal,
+      onSecondary: NigohPalette.abyss,
+      surface: NigohPalette.midnight,
+      onSurface: NigohPalette.darkText,
+      error: const Color(0xFFFF7A85),
     ).copyWith(
-      surfaceContainerLowest: const Color(0xFF0E1218),
-      surfaceContainerLow: const Color(0xFF11161E),
-      outlineVariant: const Color(0xFF262D3A),
+      surfaceContainerLowest: NigohPalette.abyss,
+      surfaceContainerLow: NigohPalette.midnight,
+      surfaceContainer: NigohPalette.dusk,
+      surfaceContainerHigh: NigohPalette.dusk,
+      surfaceContainerHighest: NigohPalette.indigo,
+      outlineVariant: NigohPalette.indigo,
+      onSurfaceVariant: NigohPalette.darkMuted,
     ),
-    scaffold: const Color(0xFF0E1218),
+    scaffold: NigohPalette.abyss,
   );
 
   /// Widget-и -ро барои мавзӯъ ва рангҳои барнома месозад.
@@ -104,6 +141,22 @@ abstract final class NigohTheme {
           shape: RoundedRectangleBorder(borderRadius: radius),
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
+      ),
+      switchTheme: SwitchThemeData(
+        trackOutlineColor: WidgetStatePropertyAll(scheme.outlineVariant),
+      ),
+      dividerTheme: DividerThemeData(color: scheme.outlineVariant, space: 1),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
