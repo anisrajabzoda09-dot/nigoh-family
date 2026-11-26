@@ -364,6 +364,27 @@ class NigohApi {
     body: {'apps': apps, 'snapshot_complete': true},
   );
 
+  /// Ҳама маълумот дар бораи як барномаи фарзанд: насб, истифодаи дирӯз ва ҳафта, сайтҳо.
+  Future<Map<String, dynamic>> appInfo(
+    int childId,
+    String packageName, {
+    int days = 7,
+  }) => _send(
+    'GET',
+    '/api/mobile/v2/children/$childId/apps/${Uri.encodeComponent(packageName)}/info',
+    query: {'days': '$days'},
+  );
+
+  /// Доменҳои дар браузер кушодашударо аз телефони фарзанд мефиристад.
+  Future<Map<String, dynamic>> postWebVisits(
+    int childId,
+    List<Map<String, dynamic>> visits,
+  ) => _send(
+    'POST',
+    '/api/mobile/v2/children/$childId/web-visits',
+    body: {'visits': visits},
+  );
+
   /// updateRule ҳолатро тағйир дода, интерфейс ё server-ро нав мекунад.
   Future<Map<String, dynamic>> updateRule(
     int childId,
