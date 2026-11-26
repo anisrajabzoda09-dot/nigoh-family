@@ -302,7 +302,7 @@ def get_app_version(request: Request, current_version_code: int = 0):
     """Дархости `GET /api/mobile/version`-ро барои get app version коркард мекунад; тағйиротро дар пойгоҳи додаҳо сабт мекунад."""
     latest_version_code = settings.APP_VERSION_CODE
     base_str = str(request.base_url).rstrip("/")
-    download_url = f"{settings.OFFICIAL_DOMAIN}/download/android" if ("qobus.tj" in base_str or "nigohfamily" in base_str) else f"{base_str}/download/android"
+    download_url = f"{settings.OFFICIAL_DOMAIN}/download/android" if ("qobus.tj" in base_str or "nigohfamily" in base_str or "nigoh.family.tj" in base_str) else f"{base_str}/download/android"
 
     return {
         "version": settings.APP_VERSION,

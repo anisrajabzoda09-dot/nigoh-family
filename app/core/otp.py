@@ -435,7 +435,7 @@ def send_email(to: str, code: str) -> None:
         f"Рамзи воридшавӣ: {code}\nОн {minutes} дақиқа эътибор дорад. Агар шумо дархост накарда бошед, ин мактубро нодида гиред.\n\n"
         f"Код для входа: {code}\nОн действует {minutes} минут. Если вы не запрашивали код, просто проигнорируйте письмо.\n\n"
         f"Your sign-in code: {code}\nIt is valid for {minutes} minutes. If you did not ask for it, ignore this email.\n\n"
-        "NIGOH Family · https://nigohfamily.qobus.tj"
+        "NIGOH Family · https://nigoh.family.tj"
     )
     if settings.SMTP_SSL:
         server = smtplib.SMTP_SSL(settings.SMTP_HOST, settings.SMTP_PORT, timeout=15)
