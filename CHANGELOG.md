@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.0 — 2026-11-26
+- A closed app no longer opens on the child's phone. Accessibility (or the usage monitor as a fallback) replaces it with a full NIGOH screen that names the reason: parent block, study mode, bedtime, place rule, schedule (with end time) or used-up daily limit (minutes used vs. allowed). The screen takes audio focus so game or video sound stops, and Back goes to the home screen, never back into the app.
+- Parents get an info button on every app card: today, yesterday, 7-day total and average, a 7-day bar chart, install date (from Android), first seen by NIGOH, last use and, for browsers, the domains opened (no paths or search text).
+- New `GET /children/{id}/apps/{package}/info` and `POST /children/{id}/web-visits` endpoints; the app sync now accepts `installed_at`.
+- New four-tone dark palette (Abyss, Midnight, Dusk, Indigo) with matching light tones, and a floating glass bottom bar with a sliding highlight.
+
 ## 2.27.0 — 2026-10-14
 - NIGOH AI now acts as a live family agent: it answers from the child's real last location, battery, screen time, top apps and protection state instead of returning generic help.
 - A single message can combine a status question with a request to block, unblock or limit an installed app. Every control change remains a preview until the parent explicitly confirms it.
