@@ -196,7 +196,7 @@ void main() {
     final avatar = tester.widget<AvatarView>(
       find.descendant(of: marker, matching: find.byType(AvatarView)),
     );
-    expect(avatar.url, 'https://nigohfamily.qobus.tj/static/avatars/7.jpg');
+    expect(avatar.url, 'https://nigoh.family.tj/static/avatars/7.jpg');
     await tester.pumpWidget(const SizedBox());
   });
 }
