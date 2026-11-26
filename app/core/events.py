@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.models.child import Child
 from app.models.family_extras import FamilyEvent
 
-LOW_BATTERY = 15
+LOW_BATTERY = 10
 BATTERY_RESET = 20
 OFFLINE_AFTER = timedelta(minutes=20)
 
@@ -37,13 +37,13 @@ def emit(
 
 
 def on_battery(db: Session, child: Child, level: Optional[int]) -> None:
-    """Ҳангоми аз 15% паст шудани батарея як бор волидро огоҳ мекунад."""
+    """Ҳангоми ба 10% расидани батарея як бор волидро огоҳ мекунад."""
     if level is None:
         return
-    if level < LOW_BATTERY and not child.low_battery_notified:
+    if level <= LOW_BATTERY and not child.low_battery_notified:
         child.low_battery_notified = 1
-        emit(db, child, "parent", "low_battery", f"{child.name}: батарея {level}%",
-             "Телефони фарзанд ба зудӣ хомӯш мешавад.", {"battery": level})
+        emit(db, child, "parent", "low_battery", f"Диққат! Батареяи {child.name} — {level}%",
+             "Телефони фарзанд ба зудӣ хомӯш мешавад.", {"battery": level, "threshold": LOW_BATTERY})
     elif level >= BATTERY_RESET and child.low_battery_notified:
         child.low_battery_notified = 0
 

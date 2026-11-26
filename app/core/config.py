@@ -13,15 +13,15 @@ class Settings:
 
     PROJECT_NAME: str = "Нигоҳ — Сомонаи расмии муаррифӣ ва боргирии барнома"
     PROJECT_DESCRIPTION: str = "NIGOH Family Parental Control Platform"
-    APP_VERSION: str = "2.26.0"
-    APP_VERSION_CODE: int = 54
+    APP_VERSION: str = "2.27.0"
+    APP_VERSION_CODE: int = 55
     APP_RELEASE_NOTES: str = (
-        "«Роҳи бехатар» байни ҷойҳои воқеии оила; "
-        "огоҳии тасдиқшудаи дуршавӣ, дер расидан ва ба масир баргаштан; "
-        "check-in-и фарзанд бо ҷавобҳои тайёр, занг ва SOS."
+        "NIGOH AI акнун ҳолати воқеии фарзанд, макони охирин, батарея, вақти экран ва барномаҳоро мефаҳмонад; "
+        "бастан, кушодан ва лимит гузоштанро танҳо баъд аз тасдиқи волид иҷро мекунад; "
+        "ҳангоми 10% шудани батарея огоҳии худкор бо забони интихобшуда меояд."
     )
     # Санаи охирини навсозии матни сайт (барои <lastmod> дар sitemap.xml).
-    SITE_UPDATED: str = "2026-10-13"
+    SITE_UPDATED: str = "2026-10-14"
 
     BASE_DIR: str = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     STATIC_DIR: str = os.path.join(BASE_DIR, "static")
@@ -115,11 +115,11 @@ class Settings:
 
     # Gemini танҳо аз server истифода мешавад; калид ҳеҷ гоҳ ба APK ё ҷавоби API намеравад.
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
-    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
     GEMINI_API_URL: str = os.getenv(
         "GEMINI_API_URL", "https://generativelanguage.googleapis.com/v1beta"
     )
-    GEMINI_TIMEOUT_SECONDS: float = float(os.getenv("GEMINI_TIMEOUT_SECONDS", "20") or 20)
+    GEMINI_TIMEOUT_SECONDS: float = float(os.getenv("GEMINI_TIMEOUT_SECONDS", "60") or 60)
 
     DEFAULT_APPS = [
         {"package_name": "com.zhiliaoapp.musically", "app_name": "TikTok", "app_icon": "🎵", "category": "Шабакаҳои иҷтимоӣ", "is_blocked": 1},
@@ -135,6 +135,7 @@ class Settings:
     ]
 
     APK_CANDIDATES = [
+        "NIGOH_Family_Android_v2.27.0.apk",
         "NIGOH_Family_Android_v2.26.0.apk",
         "NIGOH_Family_Android_v2.25.0.apk",
         "NIGOH_Family_Android_v2.24.0.apk",

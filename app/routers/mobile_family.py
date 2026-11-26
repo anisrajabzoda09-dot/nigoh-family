@@ -3,6 +3,7 @@
 import json
 from datetime import date, datetime, timedelta, timezone
 from typing import List, Literal, Optional
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field, ValidationError, model_validator
@@ -11,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core import events as family_events
 from app.core import gemini_ai, place_rules, web_filter
+from app.core.i18n import request_lang
 from app.core.mobile_auth import require_mobile_user
 from app.core.security import check_rate_limit
 from app.db.session import get_db
@@ -25,6 +27,20 @@ from app.core import safe_routes
 router = APIRouter(prefix="/api/mobile/v2/children/{child_id}", tags=["Mobile family"])
 
 _TIME = r"^([01]\d|2[0-3]):[0-5]\d$"
+_DUSHANBE = ZoneInfo("Asia/Dushanbe")
+_LANGUAGE_NAMES = {"tg": "Tajik", "ru": "Russian", "en": "English"}
+_STATUS_TERMS = (
+    "куҷо", "кучо", "ҷой", "макон", "батар", "заряд", "охирин", "онлайн",
+    "маълумот", "малумот", "ҳолат", "писар", "фарзанд", "вақти экран",
+    "кадом барнома", "где", "послед", "информац", "состояни", "ребён", "ребен",
+    "экран", "какие прилож", "where", "location", "battery", "last seen", "online",
+    "child status", "screen time", "which apps",
+)
+_RULE_TERMS = (
+    "банд кун", "маҳкам кун", "махкам кун", "кушо", "лимит гузор", "соат мон",
+    "дақиқа мон", "заблокируй", "разблокируй", "ограничь", "поставь лимит",
+    "закрой приложение", "block ", "unblock", "set limit", "limit to",
+)
 
 
 def _child(db: Session, user: dict, child_id: int) -> Child:
@@ -159,14 +175,14 @@ def _ai_call(prompt: str, schema: dict) -> dict:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
-@router.post("/ai/rules/preview")
-def preview_ai_rules(child_id: int, payload: AiInstruction, request: Request, db: Session = Depends(get_db)):
-    """Аз забони оддӣ preview-и қоида месозад; ягон тағйиротро татбиқ намекунад."""
+def _reply_language(request: Request) -> tuple[str, str]:
+    lang = request_lang(request.headers)
+    return lang, _LANGUAGE_NAMES[lang]
 
-    check_rate_limit(request, "gemini_rules", max_requests=12, window_seconds=3600)
-    user = require_mobile_user(request, db)
-    _parent_only(user)
-    child = _child(db, user, child_id)
+
+def _rule_proposal(db: Session, child: Child, instruction: str, language: str) -> AiRuleProposal:
+    """Фармони волидайнро ба preview-и санҷидашудаи қоида табдил медиҳад."""
+
     apps = db.query(AppRule).filter(AppRule.child_id == child.id, AppRule.is_installed == 1).all()
     if not apps:
         raise HTTPException(status_code=400, detail="Рӯйхати барномаҳо ҳоло холӣ аст")
@@ -183,8 +199,9 @@ def preview_ai_rules(child_id: int, payload: AiInstruction, request: Request, db
     prompt = (
         "You are NIGOH Family's parental-control rule planner. Return JSON only in the requested schema. "
         "Never add packages outside the catalog. Do not block dialer, phone, SMS, settings, system UI, "
-        "or this parental-control app. Use 0 for no daily limit. Explain briefly in Tajik. "
-        f"Child age: {child.age}. Parent instruction: {payload.instruction.strip()}\n"
+        "or this parental-control app. Use 0 for no daily limit. "
+        f"Write the summary and reasons in {language}. "
+        f"Child age: {child.age}. Parent instruction: {instruction.strip()}\n"
         f"Installed app catalog: {json.dumps(catalog, ensure_ascii=False)}"
     )
     raw = _ai_call(prompt, _AI_PROPOSAL_SCHEMA)
@@ -193,17 +210,191 @@ def preview_ai_rules(child_id: int, payload: AiInstruction, request: Request, db
     except ValidationError as exc:
         raise HTTPException(status_code=502, detail="AI пешниҳоди нодуруст баргардонд") from exc
     by_package = {app.package_name: app for app in apps}
-    safe_actions = []
     protected_tokens = ("dialer", "telecom", "phone", "messaging", "settings", "systemui", "nigoh")
+    safe_actions = []
     for action in proposal.actions:
-        app = by_package.get(action.package_name)
-        if app is None:
+        if action.package_name not in by_package:
             continue
         if action.is_blocked and any(token in action.package_name.lower() for token in protected_tokens):
             action.is_blocked = False
         safe_actions.append(action)
     proposal.actions = safe_actions
+    return proposal
+
+
+def _agent_facts(db: Session, child: Child) -> dict:
+    """Маълумоти зиндаи кӯдакро бе фиристодан ба Gemini ҷамъ мекунад."""
+
+    now = datetime.now(timezone.utc)
+    updated_at = child.location_updated_at
+    if updated_at is not None and updated_at.tzinfo is None:
+        updated_at = updated_at.replace(tzinfo=timezone.utc)
+    online = bool(child.is_online and updated_at and now - updated_at <= timedelta(minutes=15))
+    apps = db.query(AppRule).filter(
+        AppRule.child_id == child.id,
+        AppRule.is_installed == 1,
+    ).order_by(AppRule.app_name.asc()).all()
+    usage_rows = db.query(AppUsageDaily).filter(
+        AppUsageDaily.child_id == child.id,
+        AppUsageDaily.usage_date == date.today(),
+    ).all()
+    usage_by_package = {row.package_name: max(0, row.minutes or 0) for row in usage_rows}
+    names = {app.package_name: app.app_name for app in apps}
+    top_apps = [
+        {"name": names.get(package, "App"), "minutes": minutes}
+        for package, minutes in sorted(usage_by_package.items(), key=lambda item: item[1], reverse=True)
+        if minutes > 0
+    ][:5]
+    current_place = None
+    if child.current_place_id:
+        place = db.query(SafePlace).filter(
+            SafePlace.id == child.current_place_id,
+            SafePlace.child_id == child.id,
+        ).first()
+        current_place = place.name if place else None
+    try:
+        protection = json.loads(child.protection_json) if child.protection_json else {}
+    except (TypeError, ValueError):
+        protection = {}
+    critical = ("usage", "overlay", "accessibility", "location", "notifications")
+    return {
+        "child_name": child.name,
+        "device_name": child.device_name,
+        "online": online,
+        "battery_level": child.battery_level if updated_at else None,
+        "last_seen_at": updated_at.isoformat() if updated_at else None,
+        "location": {
+            "address": child.address or None,
+            "latitude": child.latitude,
+            "longitude": child.longitude,
+            "current_place": current_place,
+        } if updated_at else None,
+        "screen_time_minutes_today": sum(usage_by_package.values()),
+        "top_apps_today": top_apps,
+        "installed_apps": [app.app_name for app in apps],
+        "blocked_apps": [app.app_name for app in apps if app.is_blocked],
+        "protection_missing": [key for key in critical if not protection.get(key, False)],
+    }
+
+
+def _agent_status_answer(facts: dict, lang: str) -> str:
+    """Маълумоти агентро бо забони интихобшуда ва шакли хонданбоб месозад."""
+
+    name = facts["child_name"]
+    updated_at = facts["last_seen_at"]
+    seen = datetime.fromisoformat(updated_at).astimezone(_DUSHANBE).strftime("%d.%m.%Y %H:%M") if updated_at else None
+    location = facts["location"] or {}
+    location_text = location.get("current_place") or location.get("address")
+    if (
+        not location_text
+        and location.get("latitude") is not None
+        and location.get("longitude") is not None
+    ):
+        location_text = f"{location['latitude']:.5f}, {location['longitude']:.5f}"
+    battery = facts["battery_level"]
+    total = facts["screen_time_minutes_today"]
+    hours, minutes = divmod(total, 60)
+    usage = f"{hours}:{minutes:02d}"
+    top = ", ".join(f"{item['name']} ({item['minutes']} min)" for item in facts["top_apps_today"][:3])
+    blocked = ", ".join(facts["blocked_apps"][:6])
+    installed = len(facts["installed_apps"])
+    missing = len(facts["protection_missing"])
+    if lang == "ru":
+        lines = [f"Состояние {name}:"]
+        lines.append(f"• Последнее место: {location_text or 'ещё не получено'}.")
+        lines.append(f"• Последняя связь: {seen or 'ещё не было'} — {'онлайн' if facts['online'] else 'не в сети'}.")
+        lines.append(f"• Батарея: {f'{battery}%' if battery is not None else 'нет данных'}.")
+        lines.append(f"• Экран сегодня: {usage}. Приложений: {installed}, заблокировано: {len(facts['blocked_apps'])}.")
+        if top:
+            lines.append(f"• Больше всего использовались: {top}.")
+        if blocked:
+            lines.append(f"• Заблокированы: {blocked}.")
+        lines.append("• Защита активна полностью." if missing == 0 else f"• Требуют внимания настройки защиты: {missing}.")
+        return "\n".join(lines)
+    if lang == "en":
+        lines = [f"{name}'s current status:"]
+        lines.append(f"• Last location: {location_text or 'not received yet'}.")
+        lines.append(f"• Last contact: {seen or 'not available'} — {'online' if facts['online'] else 'offline'}.")
+        lines.append(f"• Battery: {f'{battery}%' if battery is not None else 'no data'}.")
+        lines.append(f"• Screen time today: {usage}. Apps: {installed}, blocked: {len(facts['blocked_apps'])}.")
+        if top:
+            lines.append(f"• Most used: {top}.")
+        if blocked:
+            lines.append(f"• Blocked: {blocked}.")
+        lines.append("• Protection is fully active." if missing == 0 else f"• Protection settings needing attention: {missing}.")
+        return "\n".join(lines)
+    lines = [f"Ҳолати ҳозираи {name}:"]
+    lines.append(f"• Макони охирин: {location_text or 'ҳоло гирифта нашудааст'}.")
+    lines.append(f"• Алоқаи охирин: {seen or 'ҳоло нест'} — {'онлайн' if facts['online'] else 'офлайн'}.")
+    lines.append(f"• Батарея: {f'{battery}%' if battery is not None else 'маълумот нест'}.")
+    lines.append(f"• Вақти экран имрӯз: {usage}. Барномаҳо: {installed}, баста: {len(facts['blocked_apps'])}.")
+    if top:
+        lines.append(f"• Бештар истифода шуд: {top}.")
+    if blocked:
+        lines.append(f"• Барномаҳои баста: {blocked}.")
+    lines.append("• Муҳофизат пурра фаъол аст." if missing == 0 else f"• Танзимоти муҳофизати диққатталаб: {missing}.")
+    return "\n".join(lines)
+
+
+def _contains_any(text: str, terms: tuple[str, ...]) -> bool:
+    value = text.casefold()
+    return any(term in value for term in terms)
+
+
+@router.post("/ai/rules/preview")
+def preview_ai_rules(child_id: int, payload: AiInstruction, request: Request, db: Session = Depends(get_db)):
+    """Аз забони оддӣ preview-и қоида месозад; ягон тағйиротро татбиқ намекунад."""
+
+    check_rate_limit(request, "gemini_rules", max_requests=12, window_seconds=3600)
+    user = require_mobile_user(request, db)
+    _parent_only(user)
+    child = _child(db, user, child_id)
+    _, language = _reply_language(request)
+    proposal = _rule_proposal(db, child, payload.instruction, language)
     return {"status": "success", "proposal": proposal.model_dump(), "applied": False}
+
+
+@router.post("/ai/agent")
+def ai_agent(child_id: int, payload: AiHelpRequest, request: Request, db: Session = Depends(get_db)):
+    """Агенти ягона: ҳолати зинда, ҷавоби ёрӣ ва preview-и фармонҳои барнома."""
+
+    check_rate_limit(request, "gemini_agent", max_requests=30, window_seconds=3600)
+    user = require_mobile_user(request, db)
+    _parent_only(user)
+    child = _child(db, user, child_id)
+    lang, language = _reply_language(request)
+    question = payload.question.strip()
+    wants_status = _contains_any(question, _STATUS_TERMS)
+    wants_rules = _contains_any(question, _RULE_TERMS)
+    answer_parts = []
+    actions = []
+    facts = {}
+    if wants_status:
+        facts = _agent_facts(db, child)
+        answer_parts.append(_agent_status_answer(facts, lang))
+    if wants_rules:
+        proposal = _rule_proposal(db, child, question, language)
+        answer_parts.append(proposal.summary)
+        actions = [action.model_dump() for action in proposal.actions]
+    if not answer_parts:
+        schema = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
+        raw = _ai_call(
+            f"Answer in {language} as the NIGOH Family agent. Explain parental-control settings, safe places, "
+            "screen-time limits, web filter, permissions, location freshness, and battery alerts. "
+            "Never claim you changed a setting and never invent child data. Question: " + question,
+            schema,
+        )
+        answer = str(raw.get("answer", "")).strip()[:1600]
+        if not answer:
+            raise HTTPException(status_code=502, detail="AI ҷавоби дуруст барнагардонд")
+        answer_parts.append(answer)
+    return {
+        "status": "success",
+        "answer": "\n\n".join(part for part in answer_parts if part)[:3000],
+        "actions": actions,
+        "facts": facts,
+        "requires_confirmation": bool(actions),
+    }
 
 
 @router.post("/ai/weekly-summary")
@@ -214,6 +405,7 @@ def ai_weekly_summary(child_id: int, request: Request, db: Session = Depends(get
     user = require_mobile_user(request, db)
     _parent_only(user)
     child = _child(db, user, child_id)
+    _, language = _reply_language(request)
     start = date.today() - timedelta(days=6)
     rows = db.query(AppUsageDaily).filter(
         AppUsageDaily.child_id == child.id, AppUsageDaily.usage_date >= start
@@ -232,7 +424,7 @@ def ai_weekly_summary(child_id: int, request: Request, db: Session = Depends(get
         "required": ["summary", "tips"],
     }
     raw = _ai_call(
-        "Summarize this 7-day child screen-time aggregate in Tajik. Be supportive, not diagnostic; "
+        f"Summarize this 7-day child screen-time aggregate in {language}. Be supportive, not diagnostic; "
         "give at most 3 concrete tips. No names or assumptions. Data: " + json.dumps(data, ensure_ascii=False),
         schema,
     )
@@ -251,9 +443,10 @@ def ai_help(child_id: int, payload: AiHelpRequest, request: Request, db: Session
     user = require_mobile_user(request, db)
     _parent_only(user)
     _child(db, user, child_id)
+    _, language = _reply_language(request)
     schema = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
     raw = _ai_call(
-        "Answer in Tajik as NIGOH Family help. Explain only parental-control settings, safe places, "
+        f"Answer in {language} as NIGOH Family help. Explain only parental-control settings, safe places, "
         "screen-time limits, web filter, and permissions. Never claim you changed settings. Question: "
         + payload.question.strip(),
         schema,

@@ -5,6 +5,7 @@ Base URL: `https://nigohfamily.qobus.tj`. JSON in and out. Errors: HTTP status +
 Every authenticated request sends:
 - `Authorization: Bearer ngh_…` — token from sign-in (only its SHA-256 is stored on the server)
 - `X-NIGOH-Role: parent | child` — the side this phone acts for (one account may be a parent on one phone and a child on another)
+- `X-NIGOH-Lang: tg | ru | en` — selected UI language for agent replies and notifications
 
 ## Sign-in — `/api/mobile/v3`
 | Method | Path | Body / notes |
@@ -35,11 +36,12 @@ Every authenticated request sends:
 | POST | `/children/{id}/requests/{rid}/decision` | parent | `{approve, minutes?}` |
 | PUT | `/children/{id}/settings` | parent | `{bedtime?: {enabled,start,end}, study?: {enabled,start,end,weekdays}}` |
 | GET / POST / DELETE | `/children/{id}/places[/{pid}]` | parent writes | safe places `{name, latitude, longitude, radius_meters}` |
+| POST | `/children/{id}/ai/agent` | parent | `{question}` → localized live status and/or validated app-rule preview; control changes require explicit confirmation |
 
 ## Realtime — `/api/mobile/v3`
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/events?after_id=N&wait=25` | long-poll notifications; `after_id=0` returns only `latest_id`. Kinds: `message, sos, time_request, time_decision, low_battery, offline, new_app, call, call_end, missed_call` |
+| GET | `/events?after_id=N&wait=25` | long-poll notifications; `after_id=0` returns only `latest_id`. Kinds: `message, sos, time_request, time_decision, low_battery, offline, new_app, call, call_end, missed_call`. `low_battery` is emitted once at 10% and resets above 20%. |
 | GET | `/calls/config` | ICE servers (STUN + optional TURN from env) |
 | POST | `/calls` | `{child_id}` → call (rings the other side) |
 | GET | `/calls/{id}` | status: `ringing, active, ended, declined, missed` (ringing > 45 s → missed) |

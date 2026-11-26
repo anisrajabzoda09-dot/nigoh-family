@@ -102,14 +102,14 @@ def main():
         ev = check("child gets message event", c.get(f"/api/mobile/v3/events?after_id={cpos}&wait=3", headers=H(ct, "child")), 200)
         assert [e["kind"] for e in ev["events"]] == ["message"] and ev["events"][0]["body"] == "Салом писарам", ev
         check("sos 2", c.post(f"/api/mobile/v2/children/{cid}/chat", json={"content": "SOS!", "message_type": "urgent"}, headers=H(ct, "child")), 200)
-        check("low battery", c.post(f"/api/mobile/v2/children/{cid}/location", json={"latitude": 38.5, "longitude": 68.7, "battery_level": 9}, headers=H(ct, "child")), 200)
-        check("low battery again", c.post(f"/api/mobile/v2/children/{cid}/location", json={"latitude": 38.5, "longitude": 68.7, "battery_level": 8}, headers=H(ct, "child")), 200)
+        check("low battery at 10 percent", c.post(f"/api/mobile/v2/children/{cid}/location", json={"latitude": 38.5, "longitude": 68.7, "battery_level": 10}, headers=H(ct, "child")), 200)
+        check("low battery again", c.post(f"/api/mobile/v2/children/{cid}/location", json={"latitude": 38.5, "longitude": 68.7, "battery_level": 9}, headers=H(ct, "child")), 200)
         check("new app installed", c.post(f"/api/mobile/v2/children/{cid}/apps/sync", json={"apps": [{"package_name": "com.whatsapp", "app_name": "WhatsApp"}, {"package_name": "com.roblox.client", "app_name": "Roblox"}]}, headers=H(ct, "child")), 200)
         kinds = [e["kind"] for e in c.get(f"/api/mobile/v3/events?after_id={pos}", headers=H(pt, "parent")).json()["events"]]
         assert kinds == ["sos", "low_battery", "new_app"], kinds
         check("study mode", c.put(f"/api/mobile/v2/children/{cid}/settings", json={"study": {"enabled": True, "start": "08:00", "end": "13:00", "weekdays": [1, 2, 3, 4, 5, 9]}}, headers=H(pt, "parent")), 200)
         kid = next(k for k in c.get("/api/mobile/v2/snapshot", headers=H(pt, "parent")).json()["children"] if k["id"] == cid)
-        assert kid["study"]["weekdays"] == [1, 2, 3, 4, 5] and kid["bedtime"]["enabled"] and kid["battery_level"] == 8, kid
+        assert kid["study"]["weekdays"] == [1, 2, 3, 4, 5] and kid["bedtime"]["enabled"] and kid["battery_level"] == 9, kid
         # --- calls ---
         check("ice config", c.get("/api/mobile/v3/calls/config", headers=H(pt, "parent")), 200)
         cpos = c.get("/api/mobile/v3/events", headers=H(ct, "child")).json()["latest_id"]
