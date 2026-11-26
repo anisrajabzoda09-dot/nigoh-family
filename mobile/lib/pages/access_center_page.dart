@@ -6,6 +6,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart' as ph;
 
 import '../l10n/l10n.dart';
+import '../ui/nigoh_design.dart';
+import '../ui/theme.dart';
 
 /// Экрани AccessCenterPage-ро барои маркази санҷиш ва кушодани иҷозатҳои Android месозад.
 class AccessCenterPage extends StatefulWidget {
@@ -273,7 +275,7 @@ class _AccessCenterPageState extends State<AccessCenterPage>
           Container(
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF2563EB), Color(0xFF0EA5E9)],
+                colors: [NigohPalette.lightPrimary, Color(0xFF2E8FD8)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -368,7 +370,7 @@ class _AccessCenterPageState extends State<AccessCenterPage>
             ),
           if (!loading && widget.childMode && protectionReady)
             Card(
-              color: const Color(0xFFE7F8F3),
+              color: NigohDesign.mint.withValues(alpha: .12),
               child: ListTile(
                 leading: Icon(Icons.check_circle, color: Colors.teal),
                 title: Text(
@@ -416,7 +418,7 @@ class _AccessCenterPageState extends State<AccessCenterPage>
             ),
           if (!loading && widget.childMode && !protectionReady)
             Card(
-              color: const Color(0xFFEFF6FF),
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: .08),
               child: Padding(
                 padding: const EdgeInsets.all(14),
                 child: Column(
@@ -488,7 +490,7 @@ class _AccessCenterPageState extends State<AccessCenterPage>
           ),
           if (widget.childMode && !protectionReady)
             Card(
-              color: const Color(0xFFFFF3DF),
+              color: NigohDesign.amber.withValues(alpha: .14),
               child: Padding(
                 padding: const EdgeInsets.all(14),
                 child: Text(
@@ -542,7 +544,7 @@ class _PermissionStepCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return Card(
       elevation: done ? 0 : 1,
-      color: done ? const Color(0xFFE7F8F3) : null,
+      color: done ? NigohDesign.mint.withValues(alpha: .12) : null,
       child: InkWell(
         onTap: onPressed,
         borderRadius: BorderRadius.circular(16),
