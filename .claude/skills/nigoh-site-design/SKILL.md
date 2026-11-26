@@ -31,6 +31,11 @@ Open the matching screenshots with Read before changing a page, and take new one
   Use `var(--ink)`, `var(--muted)`, `var(--surface)`, `var(--soft)`, `var(--line)`, `var(--blue)`, `var(--teal)`,
   `var(--radius)`, `var(--radius-lg)`, `var(--shadow)`, `var(--wrap)`. Never hard-code colours; every new colour
   gets a light **and** dark value.
+- **Four-colour palette** in `app/static/css/colors.css` (loaded last on site and admin): `--c1` blue, `--c2` green,
+  `--c3` orange, `--c4` violet, each with `-soft` and `-line`, plus `--glow-1..4` for background glows. Light mode uses
+  the light set, dark mode (`:root[data-theme="dark"]`) the dark set. Cycle cards/steps/icons through c1→c4.
+- Page illustrations: `body[data-page]` (from `active`) puts `page-<name>.webp` in the `.page-hero`. They are composed
+  from crops of `hero_poster_clean.png` (phone, status cards, map, QR to https://nigoh.family.tj/get) on a transparent canvas.
 - Hero style: huge tight headline (two lines, the second in brand green), short muted paragraph, one dark
   primary button + one text link, small trust checks underneath. Cards: white surface, 1px `--line`, big radius, soft shadow.
 - Lots of whitespace, max width `--wrap` (1120px), 20px gutter on phones, no horizontal scroll at 390px.
@@ -68,7 +73,8 @@ Target layout:
 - CSP: no inline `<script>`/`style=""` the CSP doesn't allow — put JS in `app/static/js/`, CSS in `app/static/css/`.
 - All three languages updated together; Tajik text uses proper letters (ҳ, ӯ, қ, ғ, ҷ, ӣ).
 - Accessibility: real `<button>`/`<a>`, visible focus ring (`--focus-ring`), labels on inputs, contrast ≥ 4.5:1 in both themes.
-- Tests: `venv/bin/pytest tests/test_site_pages.py tests/test_security_headers.py -q` must pass.
+- Tests are plain scripts (no pytest): `venv/bin/python tests/test_site_pages.py`, `tests/test_security_headers.py`,
+  `tests/test_admin_analytics.py` must all pass. They write to `app/nigoh.db` — back it up and restore it after.
 
 ## 6. Check your work
 
