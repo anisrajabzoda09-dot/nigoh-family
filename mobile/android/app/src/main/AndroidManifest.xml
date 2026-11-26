@@ -34,7 +34,10 @@
             android:name=".BlockedActivity"
             android:exported="false"
             android:excludeFromRecents="true"
-            android:theme="@style/NormalTheme" />
+            android:taskAffinity="tj.nigoh.blocked"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
         <activity
             android:name=".PinVerificationActivity"
             android:exported="false"
