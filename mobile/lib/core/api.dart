@@ -375,6 +375,16 @@ class NigohApi {
     query: {'days': '$days'},
   );
 
+  /// Видеоҳо ва рилсҳои YouTube-ро аз телефони фарзанд мефиристад.
+  Future<Map<String, dynamic>> postMediaViews(
+    int childId,
+    List<Map<String, dynamic>> views,
+  ) => _send(
+    'POST',
+    '/api/mobile/v2/children/$childId/media-views',
+    body: {'views': views},
+  );
+
   /// Доменҳои дар браузер кушодашударо аз телефони фарзанд мефиристад.
   Future<Map<String, dynamic>> postWebVisits(
     int childId,

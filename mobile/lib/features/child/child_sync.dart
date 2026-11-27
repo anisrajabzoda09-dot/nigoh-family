@@ -534,6 +534,7 @@ class ChildSync extends ChangeNotifier {
       final apps = await buildAppsPayload();
       await api.syncApps(id, apps);
       unawaited(uploadWebVisits());
+      unawaited(uploadMediaViews());
       appsCount = apps.length;
       lastAppsSync = DateTime.now();
       _appsDirty = false;
@@ -595,12 +596,57 @@ class ChildSync extends ChangeNotifier {
                   .toUtc()
                   .toIso8601String(),
         if (installedAt > 0)
-          'installed_at': DateTime.fromMillisecondsSinceEpoch(
-            installedAt,
-          ).toUtc().toIso8601String(),
+          'installed_at': DateTime.fromMillisecondsSinceEpoch(installedAt)
+              .toUtc()
+              .toIso8601String(),
       });
     }
     return result;
+  }
+
+  /// Видеоҳо ва рилсҳои YouTube-ро, ки Accessibility сабт кардааст, ба сервер мефиристад.
+  Future<void> uploadMediaViews() async {
+    final id = childId;
+    if (id == null) return;
+    List<Object?> raw;
+    try {
+      raw =
+          await device.invokeListMethod<Object?>('takeMediaViews') ??
+          const <Object?>[];
+    } on MissingPluginException {
+      return;
+    } catch (e) {
+      debugPrint('takeMediaViews: $e');
+      return;
+    }
+    final views = <Map<String, dynamic>>[
+      for (final item in raw)
+        if (item is Map &&
+            ((item['viewedAt'] as num?)?.toInt() ?? 0) > 0 &&
+            (item['title']?.toString().trim().length ?? 0) >= 2)
+          {
+            'package_name': item['packageName']?.toString() ?? '',
+            'title': item['title'].toString().trim(),
+            'kind': item['kind'] == 'short' ? 'short' : 'video',
+            'viewed_at': DateTime.fromMillisecondsSinceEpoch(
+              (item['viewedAt'] as num).toInt(),
+            ).toUtc().toIso8601String(),
+          },
+    ];
+    if (views.isEmpty) return;
+    try {
+      for (var i = 0; i < views.length; i += 300) {
+        await api.postMediaViews(
+          id,
+          views.sublist(i, math.min(i + 300, views.length)),
+        );
+      }
+    } catch (e) {
+      debugPrint('postMediaViews: $e');
+      try {
+        await device.invokeMethod<void>('restoreMediaViews', {'views': raw});
+      } catch (_) {}
+    }
   }
 
   /// Доменҳои браузерро, ки Accessibility дар телефон ҷамъ кардааст, ба сервер мефиристад.
@@ -630,9 +676,9 @@ class ChildSync extends ChangeNotifier {
         'package_name': pkg,
         'domain': domain,
         'visits': ((item['visits'] as num?)?.toInt() ?? 1).clamp(1, 10000),
-        'last_visit_at': DateTime.fromMillisecondsSinceEpoch(
-          last,
-        ).toUtc().toIso8601String(),
+        'last_visit_at': DateTime.fromMillisecondsSinceEpoch(last)
+            .toUtc()
+            .toIso8601String(),
       });
     }
     if (visits.isEmpty) return;
