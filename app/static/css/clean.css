@@ -1,0 +1,136 @@
+/* Файл: қабати «тоза ва содда» барои сайти NIGOH Family (услуби барномаҳои бонкии муосир).
+   Заминаи хокистарии равшан, кортҳои сафед бе хатти канор бо сояи мулоим, кунҷҳои калон,
+   нишонаҳои мудаввар, тугмаҳои кабуди капсулашакл ва як корти торики кабуд барои амали асосӣ.
+   Ин файл охирин бор мешавад ва танҳо намудро иваз мекунад — сохтор ва матн ҳамон мемонанд. */
+
+:root {
+  --bg: #f4f6fb;
+  --soft: #eef1f8;
+  --surface: #ffffff;
+  --line: #e7eaf3;
+  --line-2: #dde2ee;
+  --blue: #4357e0;
+  --blue-ink: #3646c4;
+  --blue-soft: #eceffd;
+  --header-bg: rgba(244, 246, 251, .86);
+  --cta-bg: #4357e0;
+  --focus-ring: #4357e0;
+  --radius: 20px;
+  --radius-lg: 26px;
+  --shadow: 0 1px 2px rgba(27, 37, 89, .04), 0 10px 30px rgba(27, 37, 89, .07);
+  --shadow-hover: 0 2px 4px rgba(27, 37, 89, .05), 0 18px 40px rgba(27, 37, 89, .11);
+  --hero-card: linear-gradient(135deg, #1d2a5c 0%, #0f1736 100%);
+  --hero-card-ink: #ffffff;
+  --hero-card-muted: rgba(255, 255, 255, .72);
+}
+
+:root[data-theme="dark"] {
+  --bg: #0b1020;
+  --soft: #0f1528;
+  --surface: #161d33;
+  --line: #222b45;
+  --line-2: #2c3654;
+  --blue: #8b9bff;
+  --blue-ink: #a7b3ff;
+  --blue-soft: #1b2346;
+  --header-bg: rgba(11, 16, 32, .84);
+  --cta-bg: #5b6cf0;
+  --focus-ring: #8b9bff;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 30px rgba(0, 0, 0, .28);
+  --shadow-hover: 0 2px 4px rgba(0, 0, 0, .35), 0 18px 40px rgba(0, 0, 0, .4);
+  --hero-card: linear-gradient(135deg, #2a3570 0%, #151c3a 100%);
+}
+
+body { background: var(--bg); }
+
+/* ---------- Бахшҳо: бе хатҳои ҷудокунанда, танҳо фосила ---------- */
+.section + .section:not(.soft) { border-top: 0; }
+.section.soft, .section-sm.soft, .family-showcase { background: var(--soft) !important; }
+
+/* ---------- Кортҳо: сафед, бе канор, соя ---------- */
+.card,
+.family-feature,
+.release-card,
+.faq details,
+.family-showcase-points li {
+  background: var(--surface) !important;
+  border: 0 !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow);
+}
+.card.flat { background: var(--surface) !important; }
+.card:hover, .card-link:hover, .family-feature:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover) !important;
+}
+.release-card::before { display: none; }
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .family-feature,
+:root[data-theme="dark"] .release-card,
+:root[data-theme="dark"] .faq details,
+:root[data-theme="dark"] .family-showcase-points li { box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
+
+/* ---------- Нишонаҳо: доираҳои ранга, мисли «амалҳои зуд» ---------- */
+.card .icon,
+.family-feature-icon {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
+}
+.family-feature .family-feature-icon { background: var(--tone-soft) !important; }
+
+/* ---------- Тугмаҳо: капсула, кабуди асосӣ ---------- */
+.btn { border-radius: 999px !important; padding-inline: 22px; }
+.btn-primary,
+.nav-actions .btn-primary {
+  background: var(--blue) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--blue) 30%, transparent);
+}
+.btn-primary:hover, .nav-actions .btn-primary:hover { background: var(--blue-ink) !important; color: #fff !important; }
+:root[data-theme="dark"] .btn-primary,
+:root[data-theme="dark"] .nav-actions .btn-primary { background: var(--cta-bg) !important; }
+.tag { border-radius: 999px; }
+
+/* ---------- Корти торики асосӣ (мисли корти «баланс») ---------- */
+.family-final-inner,
+.cta {
+  background:
+    radial-gradient(420px 240px at 100% 0%, rgba(139, 155, 255, .28), transparent 70%),
+    var(--hero-card) !important;
+  color: var(--hero-card-muted) !important;
+  border: 0 !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: 0 24px 50px -18px rgba(15, 23, 54, .55);
+}
+.family-final h2, .cta h2, .cta h3 { color: var(--hero-card-ink) !important; }
+.family-final .family-kicker { color: #aab6ff !important; }
+.family-final .btn-primary, .cta .btn-primary {
+  background: #fff !important;
+  color: #1d2a5c !important;
+  box-shadow: none;
+}
+.family-final .btn-primary:hover, .cta .btn-primary:hover { background: #e9ecff !important; }
+.cta .btn:not(.btn-primary) { color: #fff !important; border-color: rgba(255, 255, 255, .35) !important; background: transparent !important; }
+.cta p { color: var(--hero-card-muted) !important; }
+
+/* ---------- Сарлавҳа ва сар ---------- */
+.site-header { border-bottom-color: transparent; }
+.page-hero, .family-hero {
+  background:
+    radial-gradient(560px 340px at 6% 0%, color-mix(in srgb, var(--blue) 16%, transparent), transparent 70%),
+    radial-gradient(480px 320px at 94% 10%, var(--glow-4), transparent 70%),
+    var(--bg) !important;
+}
+
+/* ---------- FAQ: рӯйхати тоза ---------- */
+.faq details { padding-inline: 22px; margin-bottom: 12px; }
+.faq details[open] { border-left: 0 !important; box-shadow: var(--shadow-hover); }
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover, .card-link:hover, .family-feature:hover { transform: none; }
+}
+
+/* Нури рангаи «aurora» дар корти торики охирин пинҳон карда мешавад, то корт якранга ва тоза бошад. */
+.family-final-inner .hx-aurora { display: none !important; }
