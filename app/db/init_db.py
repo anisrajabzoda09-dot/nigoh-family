@@ -12,7 +12,7 @@ from app.models.review import Review
 from app.models.chat import ChatMessage
 from app.models.analytics import SiteAnalytics
 from app.models.app_usage import AppUsageDaily
-from app.models.web_visit import WebVisitDaily  # noqa: F401  (create_all)
+from app.models.web_visit import MediaView, WebVisitDaily  # noqa: F401  (create_all)
 from app.models.extension_request import AppExtensionRequest
 from app.models.app_bundle import AppBundle
 from app.models.contact import ContactMessage  # noqa: F401  (create_all)
@@ -83,6 +83,7 @@ def init_db():
             ("bonus_minutes", "INTEGER DEFAULT 0"),
             ("bonus_date", "TEXT"),
             ("installed_at", "DATETIME"),
+            ("removed_at", "DATETIME"),
         ):
             if column not in app_rule_cols:
                 conn.execute(text(f"ALTER TABLE app_rules ADD COLUMN {column} {ddl}"))
@@ -134,6 +135,12 @@ def init_db():
         # 4. Seed the first dynamic configuration bundle. Later bundles are
         # created through the admin-only mobile bundle endpoint.
         ensure_initial_bundle(db)
+
+        # 5. Таърихи сайтҳо ва видеоҳо танҳо 3 рӯз нигоҳ дошта мешавад.
+        from app.routers.mobile_family import purge_old_history
+
+        purge_old_history(db)
+        db.commit()
 
     finally:
         db.close()
