@@ -1,0 +1,242 @@
+/* Файл: саҳифаи асосии «филм»: манзараи 3D, ки бо scroll пеш меравад, харитаи воқеӣ,
+   галереяи уфуқии аксҳо ва видео. Матн кам, тасвир бисёр. Равшан ва торик. */
+
+:root {
+  --st-bg-1: #ebe8f5;
+  --st-bg-2: #f7f5fc;
+  --st-ink: #12185a;
+  --st-muted: #565b86;
+  --st-pink: #ff4f9a;
+  --st-blue: #4357e0;
+  --st-teal: #12a98f;
+  --st-pill: #ffffff;
+  --st-sun: rgba(255, 246, 228, .85);
+}
+:root[data-theme="dark"] {
+  --st-bg-1: #12173a;
+  --st-bg-2: #1b2150;
+  --st-ink: #eef0ff;
+  --st-muted: #aab1de;
+  --st-pink: #ff7ab4;
+  --st-blue: #8b9bff;
+  --st-teal: #4fd8b8;
+  --st-pill: #1f2650;
+  --st-sun: rgba(139, 155, 255, .16);
+}
+
+.story-home h1, .story-home h2 { white-space: pre-line; }
+
+/* ---------- Сарлавҳаи капсулашакл (мисли намуна) ---------- */
+body[data-page="home"] .site-header {
+  position: fixed; inset: 14px 0 auto; background: transparent !important; border: 0 !important;
+  box-shadow: none !important; backdrop-filter: none !important; z-index: 50;
+}
+body[data-page="home"] .site-header .nav {
+  background: color-mix(in srgb, var(--st-pill) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border-radius: 999px; padding-inline: 26px 10px;
+  box-shadow: 0 10px 30px rgba(18, 24, 90, .08);
+}
+
+/* ---------- Манзара (stage) ---------- */
+.st { position: relative; background:
+  radial-gradient(600px 380px at 78% 18%, var(--st-sun), transparent 70%),
+  radial-gradient(500px 340px at 10% 92%, color-mix(in srgb, var(--st-pink) 10%, transparent), transparent 70%),
+  linear-gradient(180deg, var(--st-bg-1), var(--st-bg-2)); }
+.st-stage { position: relative; min-height: 100svh; overflow: hidden; display: grid; align-items: center; }
+.st-poster, .st-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.st-poster { object-fit: cover; object-position: 70% 50%; transition: opacity .6s ease; }
+.st-canvas { opacity: 0; transition: opacity .6s ease; }
+.st.st-ready .st-canvas { opacity: 1; }
+.st.st-ready .st-poster { opacity: 0; }
+.st-copy { position: relative; z-index: 2; width: 100%; padding-top: 110px; padding-bottom: 60px; }
+
+.st-hero, .st-cap { max-width: 540px; }
+.st-eyebrow, .st-kicker {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px;
+  font-size: .72rem; font-weight: 800; letter-spacing: .12em; color: var(--st-blue);
+}
+.st-kicker svg { width: 16px; height: 16px; }
+.st-flag { width: 18px; height: 12px; border-radius: 3px; background: linear-gradient(#d4202a 0 33%, #fff 33% 66%, #138a36 66%); box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+.st h1 {
+  margin: 0; color: var(--st-ink); font-size: clamp(2.7rem, 6.6vw, 5.6rem); line-height: .98;
+  letter-spacing: -.045em; font-weight: 800;
+}
+.st h1 span { display: block; color: var(--st-blue); }
+.st-intro { margin: 22px 0 30px; max-width: 400px; color: var(--st-muted); font-size: 1.15rem; line-height: 1.5; }
+
+/* Капсулаи боргирӣ мисли «My store | …  →». */
+.st-pill {
+  display: inline-flex; align-items: center; gap: 12px; padding: 10px 10px 10px 18px;
+  background: var(--st-pill); color: var(--st-ink); border-radius: 999px; text-decoration: none;
+  box-shadow: 0 18px 40px rgba(18, 24, 90, .12); transition: transform .2s ease, box-shadow .2s ease;
+}
+.st-pill:hover { transform: translateY(-2px); box-shadow: 0 24px 48px rgba(18, 24, 90, .18); color: var(--st-ink); }
+.st-pill img { border-radius: 8px; }
+.st-pill b { font-size: 1rem; }
+.st-pill-sep { width: 1px; height: 22px; background: color-mix(in srgb, var(--st-ink) 18%, transparent); }
+.st-pill-meta { color: var(--st-muted); font-size: .92rem; padding-right: 18px; }
+.st-pill-go {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  background: var(--st-pink); color: #fff; box-shadow: 0 10px 24px color-mix(in srgb, var(--st-pink) 45%, transparent);
+}
+.st-pill-go svg { width: 22px; height: 22px; }
+
+/* Бобҳо. */
+.st-num { display: block; font-size: .9rem; font-weight: 800; color: var(--st-pink); letter-spacing: .08em; margin-bottom: 10px; }
+.st-cap h2 { margin: 0; color: var(--st-ink); font-size: clamp(2.2rem, 4.8vw, 4rem); line-height: 1; letter-spacing: -.04em; font-weight: 800; }
+.st-cap p { margin: 16px 0 22px; color: var(--st-muted); font-size: 1.15rem; max-width: 380px; }
+.st-chip {
+  display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px 10px 12px; border-radius: 999px;
+  background: var(--st-pill); color: var(--st-ink); font-weight: 700; font-size: .95rem;
+  box-shadow: 0 12px 30px rgba(18, 24, 90, .1);
+}
+.st-chip svg { width: 20px; height: 20px; padding: 6px; box-sizing: content-box; border-radius: 50%; color: #fff; background: var(--st-blue); }
+.st-chip-location svg { background: var(--st-pink); }
+.st-chip-time svg { background: #f59e0b; }
+.st-chip-lock svg { background: #ef4459; }
+.st-chip-shield svg { background: var(--st-teal); }
+
+.st-dots, .st-hint { display: none; }
+
+/* ---------- Режими филм: scroll манзараро пеш мебарад ---------- */
+.st.st-js { height: 720vh; }
+.st.st-js .st-stage { position: sticky; top: 0; height: 100svh; }
+.st.st-js .st-copy { display: grid; }
+.st.st-js .st-hero, .st.st-js .st-cap {
+  grid-area: 1 / 1; align-self: center; opacity: 0; transform: translateY(28px);
+  transition: opacity .55s ease, transform .55s cubic-bezier(.2, .8, .2, 1); pointer-events: none;
+}
+.st.st-js .is-on { opacity: 1; transform: none; pointer-events: auto; }
+.st.st-js .st-dots {
+  display: flex; flex-direction: column; gap: 10px; position: absolute; right: 26px; top: 50%;
+  transform: translateY(-50%); z-index: 3;
+}
+.st-dots i { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--st-ink) 18%, transparent); transition: background .3s, height .3s; }
+.st-dots i.is-on { background: var(--st-blue); }
+.st-dots i.is-on:last-of-type, .st[data-chapter="0"] .st-dots i:first-child { height: 22px; border-radius: 6px; }
+.st.st-js .st-hint {
+  display: flex; align-items: center; gap: 10px; position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
+  margin: 0; color: var(--st-muted); font-size: .8rem; font-weight: 600; z-index: 3; transition: opacity .3s;
+}
+.st-hint span { width: 22px; height: 34px; border-radius: 12px; border: 2px solid currentColor; position: relative; }
+.st-hint span::after { content: ""; position: absolute; left: 50%; top: 7px; width: 4px; height: 7px; margin-left: -2px; border-radius: 2px; background: currentColor; animation: st-wheel 1.6s ease-in-out infinite; }
+.st:not([data-chapter="0"]) .st-hint { opacity: 0; }
+@keyframes st-wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(10px); opacity: 0; } 100% { opacity: 0; } }
+
+/* Бе WebGL ё бо ҳаракати кам: ҳама бобҳо ҳамчун кортҳо зери ҳам. */
+.st:not(.st-js) .st-stage { min-height: auto; }
+.st:not(.st-js) .st-poster { position: relative; display: block; height: auto; aspect-ratio: 16 / 10; order: 2; }
+.st:not(.st-js) .st-canvas { display: none; }
+.st:not(.st-js) .st-copy { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; padding-bottom: 20px; }
+.st:not(.st-js) .st-hero { grid-column: 1 / -1; margin-bottom: 20px; }
+.st:not(.st-js) .st-cap { background: var(--st-pill); border-radius: 24px; padding: 24px; box-shadow: 0 12px 30px rgba(18, 24, 90, .08); }
+.st:not(.st-js) .st-cap h2 { font-size: 1.7rem; }
+.st:not(.st-js) .st-cap p { font-size: 1rem; }
+
+/* ---------- Харита ---------- */
+.mp, .vd { padding: 120px 0 60px; background: var(--st-bg-2); }
+.mp-head { margin-bottom: 36px; }
+.mp-head h2, .gl-head h2 { margin: 0; color: var(--st-ink); font-size: clamp(2.2rem, 5vw, 4.2rem); line-height: 1; letter-spacing: -.04em; font-weight: 800; }
+.mp-card {
+  position: relative; margin: 0; border-radius: 32px; overflow: hidden; background: #e8ecf2;
+  box-shadow: 0 40px 80px -30px rgba(18, 24, 90, .35); transform: perspective(1400px) rotateX(var(--tilt, 14deg)) scale(var(--zoom, .94));
+  transform-origin: 50% 0; transition: transform .1s linear;
+}
+.mp-card > img { display: block; width: 100%; height: auto; }
+:root[data-theme="dark"] .mp-card > img { filter: brightness(.78) saturate(.85) hue-rotate(195deg) invert(.88) contrast(.9); }
+.mp-svg { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+.mp-rest { fill: none; stroke: #ffffff; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.mp-done { fill: none; stroke: var(--st-blue); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--route, 0)); }
+.mp-fence { fill: color-mix(in srgb, var(--st-teal) 18%, transparent); stroke: var(--st-teal); stroke-width: 3; stroke-dasharray: 10 8;
+  opacity: var(--arrive, 0); }
+.mp-home circle, .mp-school circle { fill: #fff; stroke: var(--st-blue); stroke-width: 4; }
+.mp-school circle { stroke: var(--st-teal); }
+.mp-home path, .mp-school path { fill: none; stroke: var(--st-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-theme="dark"] .mp-home path, :root[data-theme="dark"] .mp-school path { stroke: #12185a; }
+.mp-kid-dot { fill: var(--st-pink); stroke: #fff; stroke-width: 4; }
+.mp-kid-wave { fill: var(--st-pink); opacity: .3; transform-box: fill-box; transform-origin: center; animation: mp-wave 1.8s ease-out infinite; }
+.mp-kid text { fill: #fff; font: 800 15px Inter, sans-serif; text-anchor: middle; }
+@keyframes mp-wave { from { transform: scale(1); opacity: .45; } to { transform: scale(2.6); opacity: 0; } }
+.mp-tag, .mp-chip { position: absolute; background: var(--st-pill); color: var(--st-ink); border-radius: 999px; box-shadow: 0 12px 30px rgba(18, 24, 90, .16); }
+.mp-tag { padding: 6px 12px; font-size: .78rem; font-weight: 700; }
+.mp-tag-home { left: calc(315.7 / 1110 * 100%); top: calc(484.3 / 584 * 100%); transform: translate(-50%, 34px); }
+.mp-tag-school { left: calc(779.1 / 1110 * 100%); top: calc(79.8 / 584 * 100%); transform: translate(36px, -50%); }
+.mp-chip { display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 14px; font-size: .9rem; }
+.mp-chip b { display: block; }
+.mp-chip small { color: var(--st-muted); }
+.mp-chip-kid { left: 28px; top: 28px; }
+.mp-chip-safe { right: 28px; bottom: 28px; opacity: var(--arrive, 0); transform: translateY(calc((1 - var(--arrive, 0)) * 14px)); }
+.mp-chip-safe svg { width: 22px; height: 22px; color: var(--st-teal); }
+.mp-live { width: 12px; height: 12px; border-radius: 50%; background: var(--st-pink); box-shadow: 0 0 0 5px color-mix(in srgb, var(--st-pink) 22%, transparent); }
+.mp-osm { position: absolute; right: 12px; top: 10px; font-size: .66rem; color: #39405e; background: rgba(255,255,255,.75); padding: 2px 8px; border-radius: 6px; }
+
+/* ---------- Галереяи уфуқӣ ---------- */
+.gl { position: relative; background: var(--st-bg-2); }
+.gl.gl-js { height: 320vh; }
+.gl-sticky { padding: 90px 0 60px; overflow: hidden; }
+.gl.gl-js .gl-sticky { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 80px 0 40px; }
+.gl-head { margin-bottom: 34px; }
+.gl-track { display: flex; gap: 26px; padding-inline: max(var(--gutter), calc((100vw - var(--wrap)) / 2)); will-change: transform; }
+.gl:not(.gl-js) .gl-track { overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 18px; }
+.gl-item {
+  position: relative; flex: none; margin: 0; width: clamp(240px, 30vw, 400px); aspect-ratio: 4 / 5; border-radius: 30px; overflow: hidden;
+  box-shadow: 0 30px 60px -28px rgba(18, 24, 90, .45); scroll-snap-align: center;
+  transform: rotate(var(--r, 0deg)) translateY(var(--y, 0)); transition: transform .3s ease;
+}
+.gl-item:nth-child(odd) { --r: -1.6deg; --y: 18px; }
+.gl-item:nth-child(even) { --r: 1.4deg; }
+.gl-item:hover { --r: 0deg; --y: -6px; }
+.gl-item img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08) translateX(var(--px, 0)); }
+.gl-item figcaption {
+  position: absolute; left: 14px; bottom: 14px; display: flex; align-items: center; gap: 10px;
+  padding: 8px 14px 8px 8px; border-radius: 999px; background: color-mix(in srgb, var(--st-pill) 90%, transparent);
+  backdrop-filter: blur(10px); color: var(--st-ink); font-weight: 700; font-size: .92rem;
+}
+.gl-item figcaption span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--st-blue); color: #fff; font-size: .72rem; }
+
+/* ---------- Видео ---------- */
+.vd { padding-bottom: 110px; }
+.vd-frame { position: relative; margin: 0; border-radius: 32px; overflow: hidden; background: #0f1430; box-shadow: 0 40px 80px -30px rgba(18, 24, 90, .45); }
+.vd-frame video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.vd-frame figcaption { position: absolute; left: 18px; top: 16px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.85); color: #12185a; font-size: .75rem; font-weight: 700; }
+
+/* Корти охирин бо заминаи ҳамон ранг. */
+.story-home .family-final { background: var(--st-bg-2); padding-bottom: 80px; }
+
+/* ---------- Телефон ---------- */
+@media (max-width: 860px) {
+  body[data-page="home"] .site-header { inset: 10px 0 auto; }
+  .st-copy { padding-top: 96px; align-self: start; }
+  .st.st-js .st-hero, .st.st-js .st-cap { align-self: start; }
+  .st h1 { font-size: clamp(2.5rem, 12vw, 3.4rem); }
+  .st-intro { font-size: 1rem; margin: 14px 0 20px; }
+  .st-cap h2 { font-size: 2.2rem; }
+  .st-cap p { font-size: 1rem; margin: 10px 0 14px; }
+  .st-pill { gap: 8px; padding-left: 12px; }
+  .st-pill-meta { display: none; }
+  .st-pill-sep { display: none; }
+  .st-pill b { padding-right: 8px; }
+  .st.st-js .st-dots { right: 12px; }
+  .st:not(.st-js) .st-poster { object-position: 50% 70%; }
+  .mp, .vd { padding-top: 80px; }
+  .mp-card { border-radius: 22px; }
+  .mp-chip-kid { left: 10px; top: 10px; padding: 8px 12px 8px 10px; font-size: .74rem; }
+  .mp-chip-safe { right: 10px; bottom: 10px; padding: 8px 12px; font-size: .74rem; }
+  .mp-tag { display: none; }
+  .gl.gl-js { height: 260vh; }
+  .gl-item { width: 72vw; border-radius: 24px; }
+  .vd-frame { border-radius: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-hint span::after, .mp-kid-wave { animation: none; }
+  .mp-card { transform: none; }
+  .gl-item { transform: none; }
+}
+
+/* Режими сабти видео (?film): танҳо манзара ва матни боб, бе меню ва тугмаҳо. */
+.st-film .site-header, .st-film .st-dots, .st-film .st-hint, .st-film .back-to-top, .st-film [class*="to-top"],
+.st-film .scroll-progress, .st-film-clean .st-copy { display: none !important; }
+.st-film .st-copy { padding-top: 40px; }

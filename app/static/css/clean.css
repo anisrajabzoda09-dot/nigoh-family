@@ -134,3 +134,7 @@ body { background: var(--bg); }
 
 /* Нури рангаи «aurora» дар корти торики охирин пинҳон карда мешавад, то корт якранга ва тоза бошад. */
 .family-final-inner .hx-aurora { display: none !important; }
+
+/* Корти боргирӣ дар дохили корти торик: матни худро нигоҳ медорад. */
+.family-final .release-card { color: var(--ink) !important; }
+.family-final .release-identity strong { color: var(--ink) !important; }
