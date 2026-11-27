@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 
-
 /// Палитраи NIGOH 3: чор ранги торики ҳамоҳанг ва ҳамтоёни равшани онҳо.
 ///
 /// Торик: Abyss → Midnight → Dusk → Indigo — ҳар қабат каме равшантар, то
@@ -106,13 +105,18 @@ abstract final class NigohTheme {
           letterSpacing: -.2,
         ),
       ),
+      // Равшан: кортҳои сафед бо сояи мулоим ва бе хатти канор; торик: канори нозук.
       cardTheme: CardThemeData(
         color: scheme.surface,
-        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        elevation: scheme.brightness == Brightness.light ? 2 : 0,
+        shadowColor: const Color(0xFF1B2559).withValues(alpha: .18),
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: scheme.outlineVariant),
+          borderRadius: BorderRadius.circular(22),
+          side: scheme.brightness == Brightness.light
+              ? BorderSide.none
+              : BorderSide(color: scheme.outlineVariant),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
