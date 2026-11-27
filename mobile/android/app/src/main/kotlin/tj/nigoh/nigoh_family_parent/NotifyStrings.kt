@@ -110,4 +110,8 @@ class NotifyStrings(val lang: String) {
         "$child барномаи нав насб кард",
         "$child: установлено новое приложение",
         "$child installed a new app")
+    fun removedAppTitle(child: String) = t(
+        "$child барномаи маҳкамро нест кард",
+        "$child удалил(а) закрытое приложение",
+        "$child removed a blocked app")
 }
