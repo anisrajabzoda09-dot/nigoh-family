@@ -611,9 +611,6 @@ class _Overview extends StatelessWidget {
       onRefresh: () => controller.refresh(),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-        // Кортҳои фарзандон акнун зери корти асосӣ меоянд; онҳоро пешакӣ
-        // месозем, то ҳангоми ҳаракати ангушт қатъ нашаванд.
-        cacheExtent: 1600,
         children: [
           for (final child in controller.urgentChildren)
             Padding(
