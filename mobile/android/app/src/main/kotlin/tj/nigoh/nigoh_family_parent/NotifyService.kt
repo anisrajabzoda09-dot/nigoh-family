@@ -481,13 +481,6 @@ class NotifyService : Service() {
                 val callId = data.optInt("call_id", -1)
                 if (callId >= 0) main.post { endCallUi(callId) }
             }
-            "removed_app" -> {
-                val apps = data.optJSONArray("apps")
-                if (child == null || apps == null || apps.length() == 0) null else {
-                    val names = (0 until apps.length()).mapNotNull { apps.optString(it).takeIf(String::isNotBlank) }
-                    s.removedAppTitle(child) to (names.take(3).joinToString(", ") + if (names.size > 3) "…" else "")
-                }
-            }
             "missed_call" -> {
                 val callId = data.optInt("call_id", -1)
                 if (callId >= 0) main.post { endCallUi(callId) }
@@ -540,6 +533,13 @@ class NotifyService : Service() {
             "place_leave" -> {
                 val place = data.str("place")
                 if (child == null || place == null) null else s.placeLeaveTitle(child, place) to ""
+            }
+            "removed_app" -> {
+                val apps = data.optJSONArray("apps")
+                if (child == null || apps == null || apps.length() == 0) null else {
+                    val names = (0 until apps.length()).mapNotNull { apps.optString(it).takeIf(String::isNotBlank) }
+                    s.removedAppTitle(child) to (names.take(3).joinToString(", ") + if (names.size > 3) "…" else "")
+                }
             }
             "new_app" -> {
                 val apps = data.optJSONArray("apps")
