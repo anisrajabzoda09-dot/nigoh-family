@@ -23,7 +23,7 @@ from app.models.chat import ChatMessage
 from app.models.child import Child
 from app.models.extension_request import AppExtensionRequest
 from app.models.family_extras import LocationPoint, SafePlace, SafeRoute
-from app.models.web_visit import WebVisitDaily
+from app.models.web_visit import MediaView, WebVisitDaily
 from app.core import safe_routes
 
 router = APIRouter(prefix="/api/mobile/v2/children/{child_id}", tags=["Mobile family"])
@@ -700,6 +700,69 @@ class WebVisitBatch(BaseModel):
     visits: List[WebVisitItem] = Field(default_factory=list, max_length=500)
 
 
+HISTORY_DAYS = 3
+
+
+def purge_old_history(db: Session, child_id: Optional[int] = None) -> int:
+    """Таърихи сайтҳо ва видеоҳои кӯҳнатар аз 3 рӯзро нест мекунад, то сервер пур нашавад."""
+
+    cutoff_day = date.today() - timedelta(days=HISTORY_DAYS - 1)
+    cutoff_time = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=HISTORY_DAYS)
+    web = db.query(WebVisitDaily).filter(WebVisitDaily.visit_date < cutoff_day)
+    media = db.query(MediaView).filter(MediaView.viewed_at < cutoff_time)
+    if child_id is not None:
+        web = web.filter(WebVisitDaily.child_id == child_id)
+        media = media.filter(MediaView.child_id == child_id)
+    removed = web.delete(synchronize_session=False) + media.delete(synchronize_session=False)
+    return removed
+
+
+class MediaViewItem(BaseModel):
+    """Як видео ё рилс аз YouTube-и фарзанд."""
+
+    package_name: str = Field(..., min_length=1, max_length=255)
+    title: str = Field(..., min_length=2, max_length=200)
+    kind: Literal["video", "short"] = "video"
+    viewed_at: datetime
+
+
+class MediaViewBatch(BaseModel):
+    """Бастаи видеоҳо аз телефони фарзанд."""
+
+    views: List[MediaViewItem] = Field(default_factory=list, max_length=300)
+
+
+@router.post("/media-views")
+def report_media_views(child_id: int, payload: MediaViewBatch, request: Request, db: Session = Depends(get_db)):
+    """Дархости `POST /media-views`: видеоҳо ва рилсҳои тамошокардаи фарзанд (3 рӯз нигоҳ дошта мешаванд)."""
+
+    user = require_mobile_user(request, db)
+    _child_only(user)
+    child = _child(db, user, child_id)
+    cutoff = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=HISTORY_DAYS)
+    saved = 0
+    for item in payload.views:
+        stamp = item.viewed_at
+        stamp = (stamp.astimezone(timezone.utc) if stamp.tzinfo else stamp).replace(tzinfo=None, microsecond=0)
+        if stamp < cutoff:
+            continue
+        title = " ".join(item.title.split())[:200]
+        exists = db.query(MediaView.id).filter(
+            MediaView.child_id == child.id,
+            MediaView.package_name == item.package_name,
+            MediaView.title == title,
+            MediaView.viewed_at == stamp,
+        ).first()
+        if exists:
+            continue
+        db.add(MediaView(child_id=child.id, package_name=item.package_name, title=title,
+                         kind=item.kind, viewed_at=stamp))
+        saved += 1
+    purge_old_history(db, child.id)
+    db.commit()
+    return {"status": "success", "saved": saved}
+
+
 @router.post("/web-visits")
 def report_web_visits(child_id: int, payload: WebVisitBatch, request: Request, db: Session = Depends(get_db)):
     """Дархости `POST /web-visits`: телефони фарзанд сайтҳои кушодаро (танҳо домен) мефиристад."""
@@ -730,6 +793,7 @@ def report_web_visits(child_id: int, payload: WebVisitBatch, request: Request, d
         if row.last_visit_at is None or stamp > row.last_visit_at:
             row.last_visit_at = stamp
         saved += 1
+    purge_old_history(db, child.id)
     db.commit()
     return {"status": "success", "saved": saved}
 
@@ -778,7 +842,7 @@ def app_info(
     ).filter(
         WebVisitDaily.child_id == child.id,
         WebVisitDaily.package_name == package_name,
-        WebVisitDaily.visit_date >= start,
+        WebVisitDaily.visit_date >= today - timedelta(days=HISTORY_DAYS - 1),
     ).group_by(WebVisitDaily.domain).all()
     sites = sorted(
         ({"domain": domain, "visits": int(count or 0), "last_visit_at": last.isoformat() if last else None}
@@ -786,6 +850,13 @@ def app_info(
         key=lambda item: (item["last_visit_at"] or "", item["visits"]),
         reverse=True,
     )[:60]
+    videos = [
+        row.to_dict() for row in db.query(MediaView).filter(
+            MediaView.child_id == child.id,
+            MediaView.package_name == package_name,
+            MediaView.viewed_at >= datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=HISTORY_DAYS),
+        ).order_by(MediaView.viewed_at.desc()).limit(100).all()
+    ]
     today_sites = db.query(func.count(WebVisitDaily.id)).filter(
         WebVisitDaily.child_id == child.id,
         WebVisitDaily.package_name == package_name,
@@ -827,6 +898,8 @@ def app_info(
         "is_browser": package_name in BROWSER_PACKAGES or bool(sites),
         "sites": sites,
         "sites_today": int(today_sites),
+        "videos": videos,
+        "history_days": HISTORY_DAYS,
     }
 
 
