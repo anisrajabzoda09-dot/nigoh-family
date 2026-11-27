@@ -620,6 +620,7 @@ class FamilyController extends ChangeNotifier with WidgetsBindingObserver {
     unreadFromParent: c.unreadFromParent,
     pendingRequests: c.pendingRequests,
     lastUrgent: c.lastUrgent,
+    removedApps: c.removedApps,
   );
 
   /// notify listener ё корбарро аз тағйирот огоҳ мекунад.

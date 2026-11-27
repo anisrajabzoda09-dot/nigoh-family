@@ -182,6 +182,31 @@ class ChildLocation {
       DateTime.now().toUtc().difference(updatedAt!.toUtc()).inMinutes < 15;
 }
 
+/// Барномаи маҳкам ё маҳдуд, ки фарзанд аз телефон нест кардааст.
+class RemovedApp {
+  const RemovedApp({
+    required this.packageName,
+    required this.name,
+    this.iconBase64 = '',
+    this.wasBlocked = false,
+    this.removedAt,
+  });
+
+  final String packageName;
+  final String name;
+  final String iconBase64;
+  final bool wasBlocked;
+  final DateTime? removedAt;
+
+  factory RemovedApp.fromJson(Map<String, dynamic> j) => RemovedApp(
+    packageName: j['package_name']?.toString() ?? '',
+    name: j['app_name']?.toString() ?? j['package_name']?.toString() ?? '',
+    iconBase64: j['app_icon']?.toString() ?? '',
+    wasBlocked: j['was_blocked'] == true,
+    removedAt: parseServerTime(j['removed_at']),
+  );
+}
+
 /// FamilyChild додаҳо ва рафтори model-ҳои сервер-ро ифода мекунад.
 class FamilyChild {
   const FamilyChild({
@@ -209,7 +234,11 @@ class FamilyChild {
     this.unreadFromParent = 0,
     this.pendingRequests = 0,
     this.lastUrgent,
+    this.removedApps = const [],
   });
+
+  /// Барномаҳои маҳдудшуда, ки фарзанд дар 30 рӯзи охир аз телефон нест кардааст.
+  final List<RemovedApp> removedApps;
 
   final Bedtime bedtime;
   final StudyMode study;
@@ -284,6 +313,11 @@ class FamilyChild {
             (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
           ),
     location: ChildLocation.fromJson(j['location']),
+    removedApps: (j['removed_apps'] as List? ?? const [])
+        .whereType<Map>()
+        .map((a) => RemovedApp.fromJson(Map<String, dynamic>.from(a)))
+        .where((a) => a.packageName.isNotEmpty)
+        .toList(),
     parentName: j['parent_name']?.toString(),
     bedtime: Bedtime.fromJson(j['bedtime']),
     study: StudyMode.fromJson(j['study']),
