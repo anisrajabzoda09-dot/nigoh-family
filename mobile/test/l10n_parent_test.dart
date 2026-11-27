@@ -118,6 +118,11 @@ void main() {
     expect(find.text('Семья'), findsWidgets);
     expect(find.text('Приложения'), findsWidgets);
     expect(find.text('Настройки'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Офлайн'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Дети'), findsOneWidget);
     expect(find.text('Офлайн'), findsOneWidget);
     expect(find.text('Оила'), findsNothing);
@@ -128,6 +133,11 @@ void main() {
     await pumpHome(tester);
     expect(find.text('Family'), findsWidgets);
     expect(find.text('Map'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text('Offline'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Children'), findsOneWidget);
     expect(find.text('Screen time'), findsOneWidget);
     expect(find.text('Offline'), findsOneWidget);

@@ -82,6 +82,11 @@ void main() {
     );
     expect(parentAvatar.url, endsWith('/static/avatars/1.jpg'));
     expect(find.text('Салом, Модар!'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Фарзандон'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Фарзандон'), findsOneWidget);
 
     final card = find.byKey(const ValueKey('child-7'));

@@ -19,6 +19,7 @@ import 'add_child_screen.dart';
 import 'ai_assistant_overlay.dart';
 import 'apps_screen.dart';
 import 'family_controller.dart';
+import 'overview_widgets.dart';
 import 'map_screen.dart';
 import 'parent_logic.dart';
 import 'parent_sheets.dart';
@@ -610,6 +611,9 @@ class _Overview extends StatelessWidget {
       onRefresh: () => controller.refresh(),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+        // Кортҳои фарзандон акнун зери корти асосӣ меоянд; онҳоро пешакӣ
+        // месозем, то ҳангоми ҳаракати ангушт қатъ нашаванд.
+        cacheExtent: 1600,
         children: [
           for (final child in controller.urgentChildren)
             Padding(
@@ -624,17 +628,20 @@ class _Overview extends StatelessWidget {
           Row(
             key: const ValueKey('greeting'),
             children: [
-              AvatarView(
-                name: parentName.trim().isEmpty ? '?' : parentName,
-                url: controller.api.fileUrl(parentAvatar),
-                size: 48,
-                color: NigohDesign.blue,
-              ),
-              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Text(
+                      tr('Ҳолати имрӯзаи оилаи шумо'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: scheme.onSurfaceVariant,
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
                     Text(
                       name.isEmpty
                           ? tr('Салом!')
@@ -642,23 +649,67 @@ class _Overview extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -.2,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -.4,
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      tr('Ҳолати имрӯзаи оилаи шумо'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: scheme.onSurfaceVariant),
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: 12),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: scheme.primary.withValues(alpha: .35),
+                    width: 2,
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(2),
+                  child: AvatarView(
+                    name: parentName.trim().isEmpty ? '?' : parentName,
+                    url: controller.api.fileUrl(parentAvatar),
+                    size: 46,
+                    color: NigohDesign.blue,
+                  ),
+                ),
+              ),
             ],
           ),
+          if (controller.children.any((c) => c.paired)) ...[
+            const SizedBox(height: 18),
+            FamilyHeroCard(
+              children: sorted,
+              actions: [
+                QuickCircle(
+                  key: const ValueKey('quick-study'),
+                  icon: Icons.school_rounded,
+                  label: tr('Дарс'),
+                  onTap: () => onStudy(sorted.firstWhere((c) => c.paired)),
+                ),
+                QuickCircle(
+                  key: const ValueKey('quick-bedtime'),
+                  icon: Icons.bedtime_rounded,
+                  label: tr('Хоб'),
+                  onTap: () => onBedtime(sorted.firstWhere((c) => c.paired)),
+                ),
+                QuickCircle(
+                  key: const ValueKey('quick-report'),
+                  icon: Icons.insights_rounded,
+                  label: tr('Ҳафта'),
+                  onTap: () => onReport(sorted.firstWhere((c) => c.paired)),
+                ),
+                QuickCircle(
+                  key: const ValueKey('quick-requests'),
+                  icon: Icons.more_time_rounded,
+                  label: tr('Дархостҳо'),
+                  onTap: onRequests,
+                ),
+              ],
+            ),
+          ],
           if (controller.error != null) ...[
             const SizedBox(height: 12),
             _ErrorBanner(
@@ -715,6 +766,15 @@ class _Overview extends StatelessWidget {
             icon: const Icon(Icons.person_add_alt_1_rounded),
             label: Text(tr('Илова кардани фарзанд')),
           ),
+          if (sorted.any(
+            (c) => c.apps.any((a) => a.usageMinutesToday > 0),
+          )) ...[
+            SectionTitle(tr('Фаъолияти имрӯз')),
+            TodayActivityList(
+              children: sorted,
+              onOpenApps: (child) => onOpen(1, child),
+            ),
+          ],
         ],
       ),
     );

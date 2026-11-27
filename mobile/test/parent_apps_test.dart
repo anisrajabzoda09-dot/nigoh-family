@@ -108,6 +108,11 @@ void main() {
 
   testWidgets('home shows a card per child', (tester) async {
     await pumpHome(tester, snapshotJson());
+    await tester.scrollUntilVisible(
+      find.text('Офлайн'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Сино'), findsOneWidget);
     expect(find.text('Офлайн'), findsOneWidget);
     await tester.scrollUntilVisible(
