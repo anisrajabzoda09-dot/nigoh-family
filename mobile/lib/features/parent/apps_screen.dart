@@ -388,6 +388,10 @@ class _AppsScreenState extends State<AppsScreen> {
             onBlockAll: () => _bulk(child, true),
             onUnblockAll: () => _bulk(child, false),
           ),
+          if (child.removedApps.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            RemovedAppsCard(apps: child.removedApps),
+          ],
           const SizedBox(height: 12),
           TextField(
             controller: _search,
@@ -1779,6 +1783,97 @@ class _TimeTile extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Корти «Барномаҳои несткардашуда»: барномаҳои маҳкам ё маҳдуд, ки фарзанд аз телефон пок кардааст.
+class RemovedAppsCard extends StatelessWidget {
+  const RemovedAppsCard({super.key, required this.apps});
+  final List<RemovedApp> apps;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      key: const ValueKey('removed-apps'),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+      decoration: BoxDecoration(
+        color: scheme.error.withValues(alpha: .06),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: scheme.error.withValues(alpha: .22)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.delete_sweep_rounded, color: scheme.error, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  tr('Барномаҳои несткардашуда'),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+              Pill('${apps.length}', color: scheme.error),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            tr(
+              'Ин барномаҳо маҳкам ё маҳдуд буданд ва фарзанд онҳоро аз телефон нест кард.',
+            ),
+            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.5),
+          ),
+          const SizedBox(height: 6),
+          for (final app in apps.take(8))
+            Padding(
+              key: ValueKey('removed-${app.packageName}'),
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  NigohAppIcon(
+                    icon: app.iconBase64,
+                    seed: app.packageName,
+                    size: 36,
+                    locked: app.wasBlocked,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          app.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        Text(
+                          tr('Нест карда шуд: {time}', {
+                            'time': timeAgo(app.removedAt),
+                          }),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Pill(
+                    app.wasBlocked ? tr('Баста буд') : tr('Маҳдуд буд'),
+                    color: scheme.error,
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
