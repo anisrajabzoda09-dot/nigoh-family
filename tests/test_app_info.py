@@ -21,7 +21,18 @@ from app.models.app_rule import AppRule
 from app.models.app_usage import AppUsageDaily
 from app.models.child import Child
 from app.models.user import User
-from app.routers.mobile_family import WebVisitBatch, _clean_domain, app_info, report_web_visits
+from app.models.web_visit import MediaView, WebVisitDaily
+from app.routers.mobile import sync_mobile_apps_v2
+from app.routers.mobile_family import (
+    MediaViewBatch,
+    WebVisitBatch,
+    _clean_domain,
+    app_info,
+    purge_old_history,
+    report_media_views,
+    report_web_visits,
+)
+from app.schemas.mobile import InstalledAppsSyncRequest
 
 engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
 Base.metadata.create_all(engine)
@@ -101,6 +112,55 @@ def main() -> None:
         raise AssertionError("child must not read the parent info sheet")
     except HTTPException as exc:
         assert exc.status_code == 403
+    # YouTube: videos and Shorts, kept 3 days.
+    db.add(AppRule(child_id=child.id, package_name="com.google.android.youtube", app_name="YouTube",
+                   is_installed=1))
+    db.commit()
+    views = MediaViewBatch(views=[
+        {"package_name": "com.google.android.youtube", "title": "How  volcanoes work", "kind": "video",
+         "viewed_at": now},
+        {"package_name": "com.google.android.youtube", "title": "Funny cat", "kind": "short",
+         "viewed_at": now - timedelta(minutes=3)},
+        {"package_name": "com.google.android.youtube", "title": "Old clip", "kind": "short",
+         "viewed_at": now - timedelta(days=5)},
+    ])
+    assert report_media_views(child.id, views, child_req, db)["saved"] == 2
+    assert report_media_views(child.id, views, child_req, db)["saved"] == 0  # duplicates ignored
+    yt = app_info(child.id, "com.google.android.youtube", parent_req, db, days=7)
+    assert [v["title"] for v in yt["videos"]] == ["How volcanoes work", "Funny cat"], yt["videos"]
+    assert yt["videos"][1]["kind"] == "short" and yt["history_days"] == 3
+
+    # Old history is purged after 3 days.
+    db.add(WebVisitDaily(child_id=child.id, package_name="com.android.chrome", domain="old.example",
+                         visit_date=today - timedelta(days=4), visits=2))
+    db.add(MediaView(child_id=child.id, package_name="com.google.android.youtube", title="Ancient",
+                     kind="video", viewed_at=datetime.now() - timedelta(days=4)))
+    db.commit()
+    assert purge_old_history(db) == 2
+    db.commit()
+    assert db.query(WebVisitDaily).filter_by(domain="old.example").count() == 0
+    assert db.query(MediaView).filter_by(title="Ancient").count() == 0
+
+    # A blocked app the child uninstalls is listed for the parent and raises an event.
+    db.add(AppRule(child_id=child.id, package_name="com.roblox.client", app_name="Roblox",
+                   is_installed=1, is_blocked=1, last_synced_at=datetime.now()))
+    db.commit()
+    snapshot = InstalledAppsSyncRequest(apps=[
+        {"package_name": "com.android.chrome", "app_name": "Chrome"},
+        {"package_name": "com.google.android.youtube", "app_name": "YouTube"},
+    ], snapshot_complete=True)
+    payload = sync_mobile_apps_v2(child.id, snapshot, child_req, db)["child"]
+    removed = {item["package_name"]: item for item in payload["removed_apps"]}
+    assert "com.roblox.client" in removed and removed["com.roblox.client"]["was_blocked"], payload["removed_apps"]
+    assert removed["com.roblox.client"]["removed_at"]
+    from app.models.family_extras import FamilyEvent
+    assert db.query(FamilyEvent).filter_by(child_id=child.id, kind="removed_app").count() == 1
+    snapshot = InstalledAppsSyncRequest(apps=[
+        {"package_name": "com.android.chrome", "app_name": "Chrome"},
+        {"package_name": "com.roblox.client", "app_name": "Roblox"},
+    ], snapshot_complete=True)
+    payload = sync_mobile_apps_v2(child.id, snapshot, child_req, db)["child"]
+    assert "com.roblox.client" not in {i["package_name"] for i in payload["removed_apps"]}
     print("ALL APP INFO CHECKS PASSED")
 
 
