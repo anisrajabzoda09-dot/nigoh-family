@@ -174,6 +174,25 @@ def _mobile_child(db: Session, user: dict, child_id: Optional[int] = None) -> Ch
     return child
 
 
+def _is_restricted(rule: AppRule) -> bool:
+    """Барнома маҳдудият дорад: баста, бо лимит ё бо ҷадвал."""
+
+    return bool(rule.is_blocked or (rule.daily_limit_minutes or 0) > 0 or rule.schedule_json)
+
+
+def _removed_payload(rule: AppRule) -> dict:
+    """Барномаи аз телефон несткардашуда барои рӯйхати волидайн."""
+
+    return {
+        "package_name": rule.package_name,
+        "app_name": rule.app_name,
+        "app_icon": rule.app_icon,
+        "was_blocked": bool(rule.is_blocked),
+        "was_restricted": _is_restricted(rule),
+        "removed_at": rule.removed_at.isoformat() if rule.removed_at else None,
+    }
+
+
 def _mobile_child_payload(db: Session, child: Child) -> dict:
     """Маълумоти ёрирасони фарзанд payload-ро омода карда, ба caller бармегардонад."""
 
@@ -189,6 +208,16 @@ def _mobile_child_payload(db: Session, child: Child) -> dict:
         AppRule.child_id == child.id,
         AppRule.is_installed == 1,
     ).order_by(AppRule.app_name.asc()).all()
+    # Барномаҳои маҳдудшуда, ки фарзанд дар 30 рӯзи охир аз телефон нест кардааст.
+    removed_rules = [
+        rule for rule in db.query(AppRule).filter(
+            AppRule.child_id == child.id,
+            AppRule.is_installed == 0,
+            AppRule.removed_at.isnot(None),
+            AppRule.removed_at >= datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=30),
+        ).order_by(AppRule.removed_at.desc()).limit(50).all()
+        if _is_restricted(rule)
+    ]
     child_user = db.query(User).filter(User.id == child.user_id).first() if child.user_id else None
     parent_user = db.query(User).filter(User.id == child.parent_id).first() if child.parent_id else None
     places = db.query(SafePlace).filter(SafePlace.child_id == child.id).order_by(SafePlace.id.asc()).all()
@@ -213,6 +242,7 @@ def _mobile_child_payload(db: Session, child: Child) -> dict:
             "updated_at": child.location_updated_at.isoformat() if child.location_updated_at else None,
         } if child.location_updated_at else None,
         "apps": [_rule_payload(rule, usage_by_package.get(rule.package_name)) for rule in rules],
+        "removed_apps": [_removed_payload(rule) for rule in removed_rules],
         "bedtime": _json_or_none(child.bedtime_json),
         "study": _json_or_none(child.study_json),
         "web_filter": web_filter.payload(child),
@@ -607,6 +637,7 @@ def sync_mobile_apps_v2(
         rule.app_icon = item.icon_base64 or rule.app_icon
         rule.last_synced_at = synced_at
         rule.is_installed = 1
+        rule.removed_at = None
         if item.installed_at is not None:
             stamp = item.installed_at
             rule.installed_at = (stamp.astimezone(timezone.utc) if stamp.tzinfo else stamp).replace(tzinfo=None)
@@ -635,8 +666,17 @@ def sync_mobile_apps_v2(
         installed_query = installed_query.filter(
             ~AppRule.package_name.in_(reported_packages)
         )
+        removed_restricted = []
         for missing_rule in installed_query.all():
             missing_rule.is_installed = 0
+            missing_rule.removed_at = synced_at.replace(tzinfo=None)
+            if _is_restricted(missing_rule):
+                removed_restricted.append(missing_rule.app_name or missing_rule.package_name)
+        if removed_restricted and child.parent_id:
+            names = ", ".join(removed_restricted[:3]) + ("…" if len(removed_restricted) > 3 else "")
+            family_events.emit(db, child, "parent", "removed_app",
+                               f"{child.name} барномаи маҳкамро нест кард", names,
+                               {"apps": removed_restricted[:10]})
     child.is_online = 1
     family_events.on_seen(child)
     if had_synced and new_names and child.parent_id:
