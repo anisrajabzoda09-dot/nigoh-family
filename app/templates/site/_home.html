@@ -121,143 +121,148 @@
          'time_value': '2h 14m', 'msg1': 'I’m at school 👋', 'msg2': 'Great! Call me after class', 'route': 'Home → School No. 1', 'kid_where': 'Alijon · Bukhoro St.', 'eta': '7 min to school · 1.4 km',
          'marquee': ['Free and ad-free', 'In Tajik, Russian and English', 'Live location', 'Screen time and limits', 'Family chat and SOS', 'PIN and two-factor protection', 'Data only for your family']}
 }[lang | default('tg')] %}
-{% set S = {
-  'tg': {
-    'intro': 'Ҷой, вақти экран ва чат — дар як барнома.',
-    'pill_name': 'NIGOH Family', 'pill_meta': 'Android 8.0+ · ройгон', 'hint': 'Ба поён кашед',
-    'school': 'МАКТАБ', 'story': 'Чӣ тавр NIGOH дар як рӯз кор мекунад',
-    'chapters': [
-      ['location', 'Роҳи мактаб', 'Мебинед, ки фарзанд ба мактаб расид.', 'Расид · 08:02'],
-      ['time', 'Вақти экран', 'Чанд вақт ва дар кадом барнома — дар як нигоҳ.', '2с 14д имрӯз'],
-      ['lock', 'Бозӣ — баъди дарс', 'Барномаи маҳкам кушода намешавад.', 'Маҳкам то 16:00'],
-      ['chat', 'Як паём дуртар', 'Чат, занг ва SOS — бе барномаи бегона.', '3 паёми нав'],
-      ['shield', 'Тамоми оила дар амн', 'PIN, ҳимояи дуқабата ва филтри сайтҳо.', 'Ҳимоя фаъол']
-    ],
-    'map_label': 'ХАРИТАИ ВОҚЕӢ', 'map_heading': 'Душанбе.\nРоҳи воқеӣ.', 'map_alt': 'Харитаи Душанбе бо роҳи пиёда аз хона то мактаб',
-    'map_home': 'Хона', 'map_school': 'Мактаби №1', 'map_kid': 'Алиҷон · кӯчаи Бухоро', 'map_eta': '7 дақ · 1.4 км', 'map_safe': 'Дар ҳудуди бехатар',
-    'gallery_label': 'ОИЛАҲОИ ВОҚЕӢ', 'gallery_heading': 'Як рӯзи оила.',
-    'photos': [['hero-family', 'Субҳ дар хона'], ['girl-phone-breakfast', 'Пеш аз мактаб'], ['mother-son', 'Баъди дарс'], ['family-kitchen', 'Шом бо ҳам'], ['mother-daughter-phone', 'Як паём'], ['family-selfie', 'Рӯзи истироҳат'], ['dushanbe-somoni', 'Душанбе']],
-    'video_label': 'ВИДЕО', 'video_heading': 'NIGOH дар 20 сония.', 'video_note': 'Бе овоз · 20 сония'
-  },
-  'ru': {
-    'intro': 'Геолокация, экранное время и чат — в одном приложении.',
-    'pill_name': 'NIGOH Family', 'pill_meta': 'Android 8.0+ · бесплатно', 'hint': 'Листайте вниз',
-    'school': 'ШКОЛА', 'story': 'Как NIGOH работает в течение дня',
-    'chapters': [
-      ['location', 'Дорога в школу', 'Вы видите, что ребёнок дошёл до школы.', 'На месте · 08:02'],
-      ['time', 'Экранное время', 'Сколько и в каких приложениях — с одного взгляда.', '2ч 14м сегодня'],
-      ['lock', 'Игры — после уроков', 'Закрытое приложение не откроется.', 'Закрыто до 16:00'],
-      ['chat', 'Одно сообщение', 'Чат, звонок и SOS — без сторонних приложений.', '3 новых сообщения'],
-      ['shield', 'Вся семья под защитой', 'PIN, двухфакторная защита и фильтр сайтов.', 'Защита включена']
-    ],
-    'map_label': 'НАСТОЯЩАЯ КАРТА', 'map_heading': 'Душанбе.\nНастоящий маршрут.', 'map_alt': 'Карта Душанбе с пешим маршрутом от дома до школы',
-    'map_home': 'Дом', 'map_school': 'Школа №1', 'map_kid': 'Алиджон · ул. Бухоро', 'map_eta': '7 мин · 1,4 км', 'map_safe': 'В безопасной зоне',
-    'gallery_label': 'НАСТОЯЩИЕ СЕМЬИ', 'gallery_heading': 'Один день семьи.',
-    'photos': [['hero-family', 'Утро дома'], ['girl-phone-breakfast', 'Перед школой'], ['mother-son', 'После уроков'], ['family-kitchen', 'Вечер вместе'], ['mother-daughter-phone', 'Одно сообщение'], ['family-selfie', 'Выходной'], ['dushanbe-somoni', 'Душанбе']],
-    'video_label': 'ВИДЕО', 'video_heading': 'NIGOH за 20 секунд.', 'video_note': 'Без звука · 20 секунд'
-  },
-  'en': {
-    'intro': 'Location, screen time and chat — in one app.',
-    'pill_name': 'NIGOH Family', 'pill_meta': 'Android 8.0+ · free', 'hint': 'Scroll down',
-    'school': 'SCHOOL', 'story': 'How NIGOH works through the day',
-    'chapters': [
-      ['location', 'The way to school', 'See that your child arrived at school.', 'Arrived · 08:02'],
-      ['time', 'Screen time', 'How long and in which apps — at a glance.', '2h 14m today'],
-      ['lock', 'Games after class', 'A blocked app simply won’t open.', 'Blocked until 16:00'],
-      ['chat', 'One message away', 'Chat, calls and SOS — no third-party apps.', '3 new messages'],
-      ['shield', 'The whole family, safe', 'PIN, two-factor protection and a site filter.', 'Protection on']
-    ],
-    'map_label': 'A REAL MAP', 'map_heading': 'Dushanbe.\nA real route.', 'map_alt': 'Map of Dushanbe with a walking route from home to school',
-    'map_home': 'Home', 'map_school': 'School No. 1', 'map_kid': 'Alijon · Bukhoro St.', 'map_eta': '7 min · 1.4 km', 'map_safe': 'Inside the safe zone',
-    'gallery_label': 'REAL FAMILIES', 'gallery_heading': 'One family day.',
-    'photos': [['hero-family', 'Morning at home'], ['girl-phone-breakfast', 'Before school'], ['mother-son', 'After class'], ['family-kitchen', 'Evening together'], ['mother-daughter-phone', 'One message'], ['family-selfie', 'Day off'], ['dushanbe-somoni', 'Dushanbe']],
-    'video_label': 'VIDEO', 'video_heading': 'NIGOH in 20 seconds.', 'video_note': 'No sound · 20 seconds'
-  }
-}[lang | default('tg')] %}
 {% from "site/_icons.html" import icon %}
 {% block title %}{{ H.title }}{% endblock %}
 {% block description %}{{ H.description }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="/static/css/home.css?v={{ app_version }}-3">
-<link rel="stylesheet" href="/static/css/story.css?v={{ app_version }}-1">
-<link rel="modulepreload" href="/static/vendor/three/three.module.min.js">
-<script type="module" src="/static/js/story3d.js?v={{ app_version }}-1"></script>
-<script src="/static/js/story.js?v={{ app_version }}-1" defer></script>{% endblock %}
+<link rel="stylesheet" href="/static/css/home-motion.css?v={{ app_version }}-4">
+<script src="/static/js/home-motion.js?v={{ app_version }}-3" defer></script>{% endblock %}
 {% block content %}
-<div class="family-home story-home">
-  <section class="st" data-story data-school="{{ S.school }}" data-shot="/static/images/app/parent-home-light.webp" aria-label="{{ S.story }}">
-    <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.WebGLRenderingContext)document.currentScript.parentNode.classList.add('st-js')</script>
-    <div class="st-stage">
-      <img class="st-poster" src="/static/images/story/town.webp" width="1600" height="1000" alt="" fetchpriority="high">
-      <canvas class="st-canvas" aria-hidden="true"></canvas>
-      <div class="wrap st-copy">
-        <div class="st-hero is-on" data-ch="0">
-          <p class="st-eyebrow"><span class="st-flag" aria-hidden="true"></span>{{ H.eyebrow }}</p>
-          <h1>{{ H.heading }}<span>{{ H.heading_accent }}</span></h1>
-          <p class="st-intro">{{ S.intro }}</p>
-          <a class="st-pill" href="{{ P }}/get">
-            <img src="/static/images/nigoh_logo-128.png" width="28" height="28" alt="">
-            <b>{{ S.pill_name }}</b><span class="st-pill-sep" aria-hidden="true"></span><span class="st-pill-meta">{{ S.pill_meta }}</span>
-            <span class="st-pill-go" aria-label="{{ H.download }}">{{ icon('download') }}</span>
-          </a>
+<div class="nx-intro" aria-hidden="true">
+  <div class="nx-intro-glow"></div>
+  <div class="nx-intro-core">
+    <span class="nx-ring"></span><span class="nx-ring nx-ring-2"></span><span class="nx-ring nx-ring-3"></span>
+    <img class="nx-logo" src="/static/images/nigoh_family_icon-192.png" width="96" height="96" alt="">
+  </div>
+  <p class="nx-word">{% for ch in 'NIGOH' %}<span style="--i:{{ loop.index0 }}">{{ ch }}</span>{% endfor %}<em>Family</em></p>
+  <p class="nx-tag">{{ X.intro }}</p>
+</div>
+<script>try{if(sessionStorage.getItem('nx-intro')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('nx-seen');else{sessionStorage.setItem('nx-intro','1');document.documentElement.classList.add('nx-play')}}catch(e){document.documentElement.classList.add('nx-seen')}</script>
+<div class="family-home">
+  <section class="family-hero hx">
+    <div class="hx-aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="hx-grid" aria-hidden="true"></div>
+    <div class="wrap family-hero-grid">
+      <div class="family-intro">
+        <p class="family-kicker"><span aria-hidden="true"></span>{{ H.eyebrow }}</p>
+        <h1>{{ H.heading }} <span class="hx-gradient">{{ H.heading_accent }}</span></h1>
+        <p class="lead">{{ H.intro }}</p>
+        <div class="btn-row">
+          <a class="btn btn-primary hx-cta" href="{{ P }}/get">{{ icon('download') }}{{ H.download }}</a>
+          <a class="family-text-link" href="{{ P }}/how-it-works">{{ H.how }}<span aria-hidden="true">↗</span></a>
         </div>
-        {% for c in S.chapters %}
-        <div class="st-cap" data-ch="{{ loop.index }}">
-          <span class="st-num">0{{ loop.index }}</span>
-          <h2>{{ c[1] }}</h2>
-          <p>{{ c[2] }}</p>
-          <span class="st-chip st-chip-{{ c[0] }}">{{ icon(c[0]) }}{{ c[3] }}</span>
-        </div>
-        {% endfor %}
+        <p class="family-free">{{ icon('check') }}{{ H.free }}<span>Android 8.0+</span>{% if apk and apk.available %}<span>v{{ apk.version }} · {{ apk.size_label }}</span>{% endif %}</p>
       </div>
-      <div class="st-dots" aria-hidden="true">{% for _ in range(6) %}<i></i>{% endfor %}</div>
-      <p class="st-hint" aria-hidden="true"><span></span>{{ S.hint }}</p>
-    </div>
-  </section>
-
-  <section class="mp" aria-labelledby="mp-heading">
-    <div class="wrap">
-      <div class="mp-head"><p class="st-kicker">{{ icon('navigation') }}{{ S.map_label }}</p><h2 id="mp-heading">{{ S.map_heading }}</h2></div>
-      <figure class="mp-card" data-map>
-        <img src="/static/images/map/dushanbe-route.webp" width="1110" height="584" loading="lazy" decoding="async" alt="{{ S.map_alt }}">
-        <svg class="mp-svg" viewBox="0 0 1110 584" aria-hidden="true">
-          <path class="mp-fence" d="M779.1 79.8m-64 0a64 64 0 1 0 128 0a64 64 0 1 0 -128 0"/>
-          <path class="mp-rest" pathLength="1" d="M315.7 484.3 L322.8 504.2 L326.5 503.4 L330.1 502.4 L333.3 501.1 L335.5 500.0 L336.4 499.4 L337.0 498.5 L337.2 497.0 L336.9 494.9 L336.2 492.0 L335.3 489.0 L326.4 464.0 L326.2 463.0 L326.4 462.0 L327.1 461.1 L331.6 457.0 L332.4 456.0 L332.6 454.8 L332.4 453.2 L331.8 451.5 L328.2 440.7 L368.2 429.3 L365.7 420.5 L440.1 399.7 L451.2 396.7 L457.0 395.0 L459.3 394.1 L461.1 392.9 L462.6 391.7 L464.4 390.1 L489.1 369.6 L511.8 350.7 L515.4 347.6 L525.9 338.9 L551.7 317.1 L606.6 269.5 L619.7 258.3 L630.1 249.5 L641.4 239.8 L658.5 225.3 L675.5 210.8 L701.8 188.2 L696.6 181.9 L700.9 178.3 L705.5 174.2 L711.8 168.7 L716.3 164.8 L721.2 163.6 L794.3 100.3 L784.6 86.7 L779.1 79.8"/>
-          <path class="mp-done" pathLength="1" d="M315.7 484.3 L322.8 504.2 L326.5 503.4 L330.1 502.4 L333.3 501.1 L335.5 500.0 L336.4 499.4 L337.0 498.5 L337.2 497.0 L336.9 494.9 L336.2 492.0 L335.3 489.0 L326.4 464.0 L326.2 463.0 L326.4 462.0 L327.1 461.1 L331.6 457.0 L332.4 456.0 L332.6 454.8 L332.4 453.2 L331.8 451.5 L328.2 440.7 L368.2 429.3 L365.7 420.5 L440.1 399.7 L451.2 396.7 L457.0 395.0 L459.3 394.1 L461.1 392.9 L462.6 391.7 L464.4 390.1 L489.1 369.6 L511.8 350.7 L515.4 347.6 L525.9 338.9 L551.7 317.1 L606.6 269.5 L619.7 258.3 L630.1 249.5 L641.4 239.8 L658.5 225.3 L675.5 210.8 L701.8 188.2 L696.6 181.9 L700.9 178.3 L705.5 174.2 L711.8 168.7 L716.3 164.8 L721.2 163.6 L794.3 100.3 L784.6 86.7 L779.1 79.8"/>
-          <g class="mp-home" transform="translate(315.7 484.3)"><circle r="22"/><g transform="translate(-12 -12)"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g></g>
-          <g class="mp-school" transform="translate(779.1 79.8)"><circle r="22"/><g transform="translate(-12 -12)"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></g></g>
-          <g class="mp-kid" transform="translate(315.7 484.3)"><circle class="mp-kid-wave" r="18"/><circle class="mp-kid-dot" r="15"/><text y="5">{{ S.map_kid[0] }}</text></g>
-        </svg>
-        <span class="mp-tag mp-tag-home">{{ S.map_home }}</span>
-        <span class="mp-tag mp-tag-school">{{ S.map_school }}</span>
-        <span class="mp-chip mp-chip-kid"><span class="mp-live"></span><span><b>{{ S.map_kid }}</b><small>{{ S.map_eta }}</small></span></span>
-        <span class="mp-chip mp-chip-safe">{{ icon('shield') }}<b>{{ S.map_safe }}</b></span>
-        <figcaption class="mp-osm">© OpenStreetMap</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="gl" data-gallery aria-labelledby="gl-heading">
-    <div class="gl-sticky">
-      <div class="wrap gl-head"><p class="st-kicker">{{ icon('location') }}{{ S.gallery_label }}</p><h2 id="gl-heading">{{ S.gallery_heading }}</h2></div>
-      <div class="gl-track">
-        {% for p in S.photos %}
-        <figure class="gl-item"><img src="/static/images/photos/{{ p[0] }}.webp" loading="lazy" decoding="async" alt="{{ p[1] }}"><figcaption><span>0{{ loop.index }}</span>{{ p[1] }}</figcaption></figure>
-        {% endfor %}
+      <div class="hx-stage" aria-hidden="true">
+        <span class="hx-ring"></span><span class="hx-ring hx-ring-2"></span>
+        <figure class="hx-photo"><img src="/static/images/photos/hero-family.webp" width="720" height="900" alt="" fetchpriority="high"></figure>
+        <div class="hx-tilt">
+          <div class="device">
+            <div class="device-screen">
+              <div class="device-status"><span class="device-time">9:41</span><span class="device-island"></span><span class="device-icons"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0Z"/><path d="M3.4 6.8a6.5 6.5 0 0 1 9.2 0l-1.5 1.5a4.4 4.4 0 0 0-6.2 0Z"/><path d="M1.2 4.6a9.6 9.6 0 0 1 13.6 0l-1.5 1.5a7.5 7.5 0 0 0-10.6 0Z"/></svg><span class="device-battery"><i></i></span></span></div>
+              <img class="device-shot device-shot-light" src="/static/images/app/parent-home-light.webp" width="786" height="1704" alt="" fetchpriority="high">
+              <img class="device-shot device-shot-dark" src="/static/images/app/parent-home-dark.webp" width="786" height="1704" alt="" loading="lazy">
+              <span class="device-home"></span>
+            </div>
+          </div>
+        </div>
+        <div class="hx-chip hx-chip-place"><span class="hx-pulse"></span><div><b>{{ X.place }}</b><small>{{ X.now }}</small></div></div>
+        <div class="hx-chip hx-chip-battery">{{ icon('battery') }}<div><b>88%</b><small>{{ X.battery }}</small></div></div>
+        <div class="hx-chip hx-chip-safe">{{ icon('shield') }}<b>{{ X.safe }}</b></div>
       </div>
     </div>
+    <div class="hx-marquee" aria-hidden="true"><div class="hx-marquee-track">{% for _ in range(2) %}{% for item in X.marquee %}<span>{{ icon('check') }}{{ item }}</span>{% endfor %}{% endfor %}</div></div>
+    <ul class="sr-only">{% for principle in H.principles %}<li>{{ principle }}</li>{% endfor %}</ul>
   </section>
 
-  <section class="vd" aria-labelledby="vd-heading">
+  <section class="family-section family-features">
     <div class="wrap">
-      <div class="mp-head"><p class="st-kicker">{{ icon('phone') }}{{ S.video_label }}</p><h2 id="vd-heading">{{ S.video_heading }}</h2></div>
-      <figure class="vd-frame">
-        <video controls muted playsinline loop preload="none" poster="/static/images/story/film-poster.webp" width="1280" height="720" data-autoplay>
-          <source src="/static/video/nigoh-story-{{ lang | default('tg') }}.mp4" type="video/mp4">
-        </video>
-        <figcaption>{{ S.video_note }}</figcaption>
-      </figure>
+      <div class="family-section-head"><div><p class="family-kicker">{{ H.features_label }}</p><h2>{{ H.features_heading }}</h2></div><p>{{ H.features_intro }}</p></div>
+      <div class="family-feature-grid">
+        {% for feature in H.features %}
+        <a class="family-feature family-feature-{{ feature[0] }}" href="{{ P }}/features#{{ {'location':'location', 'time':'apps', 'chat':'chat', 'shield':'protection'}[feature[0]] }}">
+          <div class="family-feature-top"><span class="family-feature-icon">{{ icon(feature[0]) }}</span><span>{{ feature[1] }}</span><span class="family-feature-arrow" aria-hidden="true">↗</span></div>
+          <div class="bx-visual bx-{{ feature[0] }}" aria-hidden="true">
+            {%- if feature[0] == 'location' -%}
+            <div class="bx-map">
+              <img class="bx-map-img" src="/static/images/map/dushanbe-route.webp" width="1110" height="584" loading="lazy" decoding="async" alt="">
+              <svg class="bx-map-svg" viewBox="0 0 1110 584">
+                <path id="bx-route-path" class="bx-route-casing" d="M315.7 484.3 L322.8 504.2 L326.5 503.4 L330.1 502.4 L333.3 501.1 L335.5 500.0 L336.4 499.4 L337.0 498.5 L337.2 497.0 L336.9 494.9 L336.2 492.0 L335.3 489.0 L326.4 464.0 L326.2 463.0 L326.4 462.0 L327.1 461.1 L331.6 457.0 L332.4 456.0 L332.6 454.8 L332.4 453.2 L331.8 451.5 L328.2 440.7 L368.2 429.3 L365.7 420.5 L440.1 399.7 L451.2 396.7 L457.0 395.0 L459.3 394.1 L461.1 392.9 L462.6 391.7 L464.4 390.1 L489.1 369.6 L511.8 350.7 L515.4 347.6 L525.9 338.9 L551.7 317.1 L606.6 269.5 L619.7 258.3 L630.1 249.5 L641.4 239.8 L658.5 225.3 L675.5 210.8 L701.8 188.2 L696.6 181.9 L700.9 178.3 L705.5 174.2 L711.8 168.7 L716.3 164.8 L721.2 163.6 L794.3 100.3 L784.6 86.7 L779.1 79.8"/>
+                <path class="bx-route-rest" pathLength="1" d="M315.7 484.3 L322.8 504.2 L326.5 503.4 L330.1 502.4 L333.3 501.1 L335.5 500.0 L336.4 499.4 L337.0 498.5 L337.2 497.0 L336.9 494.9 L336.2 492.0 L335.3 489.0 L326.4 464.0 L326.2 463.0 L326.4 462.0 L327.1 461.1 L331.6 457.0 L332.4 456.0 L332.6 454.8 L332.4 453.2 L331.8 451.5 L328.2 440.7 L368.2 429.3 L365.7 420.5 L440.1 399.7 L451.2 396.7 L457.0 395.0 L459.3 394.1 L461.1 392.9 L462.6 391.7 L464.4 390.1 L489.1 369.6 L511.8 350.7 L515.4 347.6 L525.9 338.9 L551.7 317.1 L606.6 269.5 L619.7 258.3 L630.1 249.5 L641.4 239.8 L658.5 225.3 L675.5 210.8 L701.8 188.2 L696.6 181.9 L700.9 178.3 L705.5 174.2 L711.8 168.7 L716.3 164.8 L721.2 163.6 L794.3 100.3 L784.6 86.7 L779.1 79.8"/>
+                <path class="bx-route-done" pathLength="1" d="M315.7 484.3 L322.8 504.2 L326.5 503.4 L330.1 502.4 L333.3 501.1 L335.5 500.0 L336.4 499.4 L337.0 498.5 L337.2 497.0 L336.9 494.9 L336.2 492.0 L335.3 489.0 L326.4 464.0 L326.2 463.0 L326.4 462.0 L327.1 461.1 L331.6 457.0 L332.4 456.0 L332.6 454.8 L332.4 453.2 L331.8 451.5 L328.2 440.7 L368.2 429.3 L365.7 420.5 L440.1 399.7 L451.2 396.7 L457.0 395.0 L459.3 394.1 L461.1 392.9 L462.6 391.7 L464.4 390.1 L489.1 369.6 L511.8 350.7 L515.4 347.6 L525.9 338.9 L551.7 317.1 L606.6 269.5 L619.7 258.3 L630.1 249.5 L641.4 239.8 L658.5 225.3 L675.5 210.8 L701.8 188.2 L696.6 181.9 L700.9 178.3 L705.5 174.2 L711.8 168.7 L716.3 164.8 L721.2 163.6 L794.3 100.3 L784.6 86.7 L779.1 79.8"/>
+                <g class="bx-home" transform="translate(315.7 484.3)"><circle r="21"/><g transform="translate(-12 -12)"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g></g>
+                <g class="bx-school" transform="translate(779.1 79.8)"><path class="bx-school-pin" d="M0 0c-8-14-26-24-26-44a26 26 0 0 1 52 0c0 20-18 30-26 44Z"/><g transform="translate(-12 -56)"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></g></g>
+                <g class="bx-kid" transform="translate(603.4 272.2)"><animateMotion id="bx-kid-walk" begin="indefinite" dur="3.2s" fill="freeze" keyPoints="0;0.6" keyTimes="0;1" calcMode="linear"><mpath href="#bx-route-path"/></animateMotion><circle class="bx-kid-wave" r="20"/><circle class="bx-kid-wave bx-kid-wave-2" r="20"/><circle class="bx-kid-dot" r="19"/><text class="bx-kid-letter" y="7">А</text></g>
+              </svg>
+              <span class="bx-label">{{ icon('navigation') }}{{ X.route }}</span>
+              <span class="bx-eta"><b>{{ X.kid_where }}</b><small>{{ X.eta }}</small></span>
+              <span class="bx-osm">© OpenStreetMap</span>
+            </div>
+            {%- elif feature[0] == 'time' -%}
+            <div class="bx-ring"><b>{{ X.time_value }}</b><small>{{ X.today }}</small></div>
+            <div class="bx-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            {%- elif feature[0] == 'chat' -%}
+            <div class="bx-msg bx-in">{{ X.msg1 }}</div><div class="bx-msg bx-out">{{ X.msg2 }}</div><div class="bx-msg bx-in bx-typing"><i></i><i></i><i></i></div>
+            {%- else -%}
+            <div class="bx-pin">
+              <div class="bx-pin-pad">
+                <div class="bx-pin-head">{{ icon('lock') }}<b>{{ X.pin_title }}</b><small>{{ X.pin_sub }}</small></div>
+                <div class="bx-pin-dots"><i></i><i></i><i></i><i></i></div>
+                <div class="bx-pin-keys">{% for k in ['1','2','3','4','5','6','7','8','9','','0','⌫'] %}<span{% if k in ['2','0','6'] %} class="k{{ k }}"{% endif %}>{{ k }}</span>{% endfor %}</div>
+              </div>
+              <div class="bx-pin-side">
+                <div class="bx-shield-art">{{ icon('shield') }}</div>
+                <div class="bx-pin-ok">{{ icon('check') }}{{ X.pin_ok }}</div>
+              </div>
+            </div>
+            {%- endif %}
+          </div>
+          <h3>{{ feature[2] }}</h3><p>{{ feature[3] }}</p><span class="family-feature-more">{{ H.more }}<span aria-hidden="true">→</span></span>
+        </a>
+        {% endfor %}
+      </div>
     </div>
   </section>
+
+  <section class="family-section family-showcase">
+    <div class="wrap family-showcase-grid">
+      <figure class="family-showcase-shot ph-frame">
+        <img class="ph-photo" src="/static/images/photos/family-kitchen.webp" width="1200" height="900" loading="lazy" decoding="async" alt="{{ X.photo_alt }}">
+        <div class="hx-chip ph-chip ph-chip-a" aria-hidden="true"><span class="hx-pulse"></span><div><b>{{ X.place }}</b><small>{{ X.now }}</small></div></div>
+        <div class="hx-chip ph-chip ph-chip-b" aria-hidden="true">{{ icon('time') }}<div><b>{{ X.time_value }}</b><small>{{ X.today }}</small></div></div>
+      </figure>
+      <div>
+        <p class="family-kicker">{{ H.show_label }}</p><h2>{{ H.show_heading }}</h2><p class="lead">{{ H.show_text }}</p>
+        <ul class="family-showcase-points">{% for point in H.show_points %}<li><span class="family-feature-icon">{{ icon(point[0]) }}</span><div><h3>{{ point[1] }}</h3><p>{{ point[2] }}</p></div></li>{% endfor %}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="family-city" aria-labelledby="city-heading">
+    <div class="city-photo" aria-hidden="true"><img src="/static/images/photos/dushanbe-stele.webp" width="1600" height="900" loading="lazy" decoding="async" alt=""></div>
+    <div class="wrap city-inner">
+      <p class="family-kicker">{{ icon('location') }}{{ X.city_label }}</p>
+      <h2 id="city-heading">{{ X.city_heading }}</h2>
+      <p class="city-text">{{ X.city_text }}</p>
+      <dl class="city-stats">{% for stat in X.city_stats %}<div><dt>{{ stat[0] }}</dt><dd>{{ stat[1] }}</dd></div>{% endfor %}</dl>
+    </div>
+    <p class="city-credit">{{ X.credit }}</p>
+  </section>
+
+  <section class="family-section family-setup">
+    <div class="wrap family-setup-grid">
+      <div><p class="family-kicker">{{ H.setup_label }}</p><h2>{{ H.setup_heading }}</h2><p class="lead">{{ H.setup_intro }}</p><a class="family-text-link" href="{{ P }}/how-it-works">{{ H.install }}<span aria-hidden="true">↗</span></a></div>
+      <ol class="family-steps">{% for step in H.steps %}<li><span class="family-step-number" aria-hidden="true">0{{ loop.index }}</span><div><h3>{{ step[0] }}</h3><p>{{ step[1] }}</p></div></li>{% endfor %}</ol>
+    </div>
+  </section>
+
+  <section class="family-section family-privacy">
+    <div class="wrap family-privacy-grid"><div class="family-seal" aria-hidden="true">{{ icon('shield') }}<span>NIGOH FAMILY</span></div><div><p class="family-kicker">{{ H.privacy_label }}</p><h2>{{ H.privacy_heading }}</h2><p>{{ H.privacy_text }}</p><div class="btn-row"><a class="family-text-link" href="{{ P }}/privacy">{{ H.privacy_link }}<span aria-hidden="true">↗</span></a><a class="family-text-link" href="{{ P }}/security">{{ H.security_link }}<span aria-hidden="true">↗</span></a></div></div></div>
+  </section>
+
+  {% if latest_release %}
+  <section class="family-section family-update"><div class="wrap"><div class="family-update-inner"><div><p class="family-kicker">{{ H.release_label }}</p><h2>{{ latest_release.title[lang] }}</h2><p>v{{ latest_release.version }} <span aria-hidden="true">/</span> <time datetime="{{ latest_release.date }}">{{ latest_release.date }}</time></p></div><a class="family-text-link" href="{{ P }}/changelog">{{ H.release_link }}<span aria-hidden="true">↗</span></a></div></div></section>
+  {% endif %}
 
   {% if reviews %}
   <section class="family-section"><div class="wrap"><div class="family-section-head"><div><p class="family-kicker">{{ H.review_label }}</p><h2>{{ H.review_heading }}</h2></div></div><div class="grid-3">{% for review in reviews[:3] %}<figure class="family-review"><blockquote>{{ review.comment }}</blockquote><figcaption>{{ review.author_name }}{% if review.role_title %}<span>{{ review.role_title }}</span>{% endif %}</figcaption></figure>{% endfor %}</div></div></section>
