@@ -38,6 +38,14 @@ const Map<String, List<String>> v3Strings = {
   'Хоб': ['Сон', 'Bedtime'],
   'NIGOH AI by Munis': ['NIGOH AI by Munis', 'NIGOH AI by Munis'],
   'Манбаъҳо': ['Источники', 'Sources'],
+  'Оромии дили волидайн': [
+    'Спокойствие для родителей',
+    'Peace of mind for parents',
+  ],
+  'Вақти экран, ҷой ва бехатарӣ — дар як ҷо': [
+    'Экранное время, место и безопасность — в одном месте',
+    'Screen time, location and safety — all in one place',
+  ],
   'Барномаҳои несткардашуда': ['Удалённые приложения', 'Removed apps'],
   'Ин барномаҳо маҳкам ё маҳдуд буданд ва фарзанд онҳоро аз телефон нест кард.':
       [

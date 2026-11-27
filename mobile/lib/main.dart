@@ -19,6 +19,7 @@ import 'features/parent/parent_home.dart';
 import 'features/parent/ai_assistant_overlay.dart';
 import 'features/settings/app_update.dart';
 import 'features/settings/theme_mode.dart';
+import 'ui/intro_splash.dart';
 import 'ui/theme.dart';
 import 'ui/widgets.dart';
 import 'l10n/l10n.dart';
@@ -100,9 +101,11 @@ class _NigohAppState extends State<NigohApp> {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          builder: (context, child) => AiAssistantPortal(
-            navigatorKey: navigatorKey,
-            child: child ?? const SizedBox.shrink(),
+          builder: (context, child) => IntroSplash(
+            child: AiAssistantPortal(
+              navigatorKey: navigatorKey,
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
           home: const RootGate(),
         ),
