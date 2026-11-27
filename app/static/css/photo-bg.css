@@ -1,0 +1,53 @@
+/* Файл: заминаҳои аксӣ барои бахшҳои сайт — ба ҷои рангҳои якранг.
+   Аксҳои воқеии сайт (оилаҳо, Душанбе) каме хира карда шудаанд; болояшон пардаи шаффоф
+   (равшан ё торик) меистад, то матн ва кортҳо хонда шаванд. Дар компютер замина бо scroll
+   оҳиста ҳаракат мекунад (parallax), дар телефон — оддӣ. */
+
+:root {
+  --photo-veil: rgba(244, 246, 251, .8);
+  --photo-veil-strong: rgba(244, 246, 251, .88);
+}
+:root[data-theme="dark"] {
+  --photo-veil: rgba(11, 16, 32, .82);
+  --photo-veil-strong: rgba(11, 16, 32, .9);
+}
+
+/* Ҳар бахш: парда + акс. Тартиби аксҳо дар саҳифаҳо навбат мегирад. */
+.family-hero, .page-hero,
+.family-features, .family-showcase, .family-setup, .family-privacy, .family-update, .family-final,
+.section, .section.soft {
+  --photo: url("/static/images/bg/kitchen.webp");
+  background:
+    linear-gradient(var(--photo-veil), var(--photo-veil)),
+    var(--photo) center / cover no-repeat !important;
+}
+.family-hero, .page-hero { --photo: url("/static/images/bg/city.webp"); }
+.family-hero, .page-hero { background:
+    radial-gradient(520px 320px at 8% 0%, var(--glow-1), transparent 70%),
+    radial-gradient(460px 300px at 92% 12%, var(--glow-4), transparent 70%),
+    linear-gradient(var(--photo-veil), var(--photo-veil)),
+    var(--photo) center / cover no-repeat !important; }
+.family-features { --photo: url("/static/images/bg/kitchen.webp"); }
+.family-showcase { --photo: url("/static/images/bg/selfie.webp"); }
+.family-setup { --photo: url("/static/images/bg/mother-son.webp"); }
+.family-privacy { --photo: url("/static/images/bg/breakfast.webp"); }
+.family-update, .family-final { --photo: url("/static/images/bg/somoni.webp"); }
+
+.section:nth-of-type(4n+1) { --photo: url("/static/images/bg/kitchen.webp"); }
+.section:nth-of-type(4n+2) { --photo: url("/static/images/bg/selfie.webp"); }
+.section:nth-of-type(4n+3) { --photo: url("/static/images/bg/mother-son.webp"); }
+.section:nth-of-type(4n+4) { --photo: url("/static/images/bg/breakfast.webp"); }
+.section.soft { --photo-veil: var(--photo-veil-strong); }
+
+/* Компютер: замина ҳангоми scroll меистад — эффекти чуқурӣ. */
+@media (min-width: 861px) and (hover: hover) {
+  .family-features, .family-showcase, .family-setup, .family-privacy, .family-update, .family-final,
+  .section { background-attachment: scroll, fixed !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .family-features, .family-showcase, .family-setup, .family-privacy, .family-update, .family-final,
+  .section { background-attachment: scroll !important; }
+}
+
+/* Хатти ҷудокунанда байни бахшҳои аксӣ лозим нест. */
+.section + .section:not(.soft) { border-top: 0 !important; }
