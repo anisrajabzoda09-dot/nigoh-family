@@ -3,6 +3,39 @@
 # Ҳар сабт: версия, сана (YYYY-MM-DD), сарлавҳаи кӯтоҳ ва рӯйхати тағйирот бо се забон.
 RELEASES = [
     {
+        "version": "3.1.0",
+        "date": "2026-11-27",
+        "highlight": True,
+        "title": {
+            "tg": "NIGOH AI by Munis ва таърихи YouTube",
+            "ru": "NIGOH AI by Munis и история YouTube",
+            "en": "NIGOH AI by Munis and YouTube history",
+        },
+        "items": {
+            "tg": [
+                "NIGOH AI by Munis: модели ML-и худи NIGOH дар сервер барномаҳоро гурӯҳбандӣ мекунад, вақти экрани ғайриоддиро мебинад ва то шаб пешгӯӣ мекунад.",
+                "Ба саволҳои умумӣ AI дар интернет ҷустуҷӯ карда, ҷавоби воқеӣ бо манбаъҳо медиҳад.",
+                "Дар тугмаи «i»-и YouTube номи видеоҳо ва рилсҳои тамошокарда, дар Chrome — сайтҳо. Таърих пас аз 3 рӯз худ аз худ тоза мешавад.",
+                "Агар фарзанд барномаи маҳкамро нест кунад, волидайн огоҳӣ мегиранд ва онро дар рӯйхати «Барномаҳои несткардашуда» мебинанд.",
+                "Аниматсияи нав ҳангоми кушодани барнома.",
+            ],
+            "ru": [
+                "NIGOH AI by Munis: собственная ML-модель NIGOH на сервере классифицирует приложения, замечает необычное экранное время и прогнозирует его до вечера.",
+                "На общие вопросы AI ищет в интернете и отвечает с источниками.",
+                "В кнопке «i» у YouTube — просмотренные видео и Shorts, у Chrome — сайты. История очищается через 3 дня.",
+                "Если ребёнок удалит закрытое приложение, родитель получит уведомление и увидит его в списке «Удалённые приложения».",
+                "Новая анимация при запуске.",
+            ],
+            "en": [
+                "NIGOH AI by Munis: NIGOH's own on-server ML model classifies apps, spots unusual screen time and forecasts it for the day.",
+                "For general questions the AI searches the web and answers with sources.",
+                "The YouTube “i” sheet lists watched videos and Shorts; Chrome lists sites. History is cleared after 3 days.",
+                "If a child removes a blocked app, the parent is alerted and sees it under “Removed apps”.",
+                "A new launch animation.",
+            ],
+        },
+    },
+    {
         "version": "3.0.0",
         "date": "2026-11-26",
         "highlight": True,

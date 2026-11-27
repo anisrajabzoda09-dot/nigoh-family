@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.1.0 — 2026-11-27
+- NIGOH AI by Munis: new persona plus NIGOH's own on-server ML (`app/core/nigoh_ml.py`): a multinomial Naive Bayes app classifier that retrains hourly from parent/AI-labelled categories, and a screen-time model (14-day baseline, z-score anomaly, end-of-day forecast, weekly trend). Child data never leaves the server.
+- General questions are answered with Google Search grounding and returned with https sources the parent can open.
+- YouTube video and Shorts titles (Accessibility) and Chrome domains are uploaded (`POST /media-views`, `/web-visits`) and shown in the app info sheet; history older than 3 days is purged on upload and at startup.
+- Restricted apps the child uninstalls are kept with `removed_at`, listed under “Removed apps” and raise a `removed_app` notification.
+- Animated launch splash: logo, three taglines and a circular reveal.
+
 ## 3.0.0 — 2026-11-26
 - A closed app no longer opens on the child's phone. Accessibility (or the usage monitor as a fallback) replaces it with a full NIGOH screen that names the reason: parent block, study mode, bedtime, place rule, schedule (with end time) or used-up daily limit (minutes used vs. allowed). The screen takes audio focus so game or video sound stops, and Back goes to the home screen, never back into the app.
 - Parents get an info button on every app card: today, yesterday, 7-day total and average, a 7-day bar chart, install date (from Android), first seen by NIGOH, last use and, for browsers, the domains opened (no paths or search text).

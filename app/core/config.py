@@ -13,12 +13,12 @@ class Settings:
 
     PROJECT_NAME: str = "Нигоҳ — Сомонаи расмии муаррифӣ ва боргирии барнома"
     PROJECT_DESCRIPTION: str = "NIGOH Family Parental Control Platform"
-    APP_VERSION: str = "3.0.0"
-    APP_VERSION_CODE: int = 56
+    APP_VERSION: str = "3.1.0"
+    APP_VERSION_CODE: int = 57
     APP_RELEASE_NOTES: str = (
-        "NIGOH 3: барномаи маҳкам дигар кушода намешавад — ба ҷояш экрани NIGOH бо сабаб меояд (дарс, хоб, вақти бозӣ); "
-        "тугмаи «i» дар назди ҳар барнома: имрӯз, дирӯз, 7 рӯз, санаи насб ва сайтҳои кушодашуда; "
-        "ранги торики нав аз чор оҳанг ва панели поёни нав."
+        "NIGOH AI by Munis: модели ML-и худи NIGOH дар сервер (гурӯҳбандии барномаҳо, вақти экрани ғайриоддӣ, пешгӯӣ) "
+        "ва ҷустуҷӯ дар интернет бо манбаъҳо; видеоҳо ва рилсҳои YouTube ва сайтҳои Chrome (3 рӯз нигоҳ дошта мешаванд); "
+        "барномаҳои маҳкамро, ки фарзанд нест кардааст, волидайн мебинанд; аниматсияи нав дар оғози барнома."
     )
     # Санаи охирини навсозии матни сайт (барои <lastmod> дар sitemap.xml).
     SITE_UPDATED: str = "2026-10-14"
@@ -135,6 +135,7 @@ class Settings:
     ]
 
     APK_CANDIDATES = [
+        "NIGOH_Family_Android_v3.1.0.apk",
         "NIGOH_Family_Android_v3.0.0.apk",
         "NIGOH_Family_Android_v2.27.0.apk",
         "NIGOH_Family_Android_v2.26.0.apk",
