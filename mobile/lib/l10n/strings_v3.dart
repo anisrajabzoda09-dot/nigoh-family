@@ -36,6 +36,8 @@ const Map<String, List<String>> v3Strings = {
   '{n} онлайн': ['{n} онлайн', '{n} online'],
   '{n} баста': ['{n} закрыто', '{n} blocked'],
   'Хоб': ['Сон', 'Bedtime'],
+  'NIGOH AI by Munis': ['NIGOH AI by Munis', 'NIGOH AI by Munis'],
+  'Манбаъҳо': ['Источники', 'Sources'],
   '{n} фарзанд': ['Детей: {n}', 'Children: {n}'],
   'Ҳафта': ['Неделя', 'Week'],
   'Дархостҳо': ['Запросы', 'Requests'],

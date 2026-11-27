@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/models.dart';
@@ -189,7 +190,7 @@ class _AiAssistantOverlayState extends State<AiAssistantOverlay> {
                 top: position.dy,
                 child: Semantics(
                   button: true,
-                  label: tr('NIGOH AI'),
+                  label: tr('NIGOH AI by Munis'),
                   hint: tr('Кашида бурда мешавад. Барои кушодан зер кунед.'),
                   child: GestureDetector(
                     key: const ValueKey('nigoh-ai-bubble'),
@@ -344,11 +345,17 @@ class _AiAssistantChatState extends State<AiAssistantChat> {
           .map((item) => Map<String, dynamic>.from(item))
           .toList();
       final answer = response['answer']?.toString().trim() ?? '';
+      final sources = [
+        for (final item in (response['sources'] as List? ?? const []))
+          if (item is Map && '${item['url']}'.startsWith('https://'))
+            (title: '${item['title'] ?? item['url']}', url: '${item['url']}'),
+      ];
       setState(() {
         _messages.add(
           _AssistantMessage(
             text: answer.isEmpty ? tr('Ҷавоб гирифта нашуд.') : answer,
             actions: actions,
+            sources: sources,
           ),
         );
       });
@@ -474,7 +481,7 @@ class _AiAssistantChatState extends State<AiAssistantChat> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          tr('NIGOH AI'),
+                          tr('NIGOH AI by Munis'),
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
@@ -531,11 +538,15 @@ class _AiAssistantChatState extends State<AiAssistantChat> {
                     runSpacing: 6,
                     children: [
                       ActionChip(
-                        label: Text(tr('{name} ҳоло дар куҷост?', {'name': _child.name})),
+                        label: Text(
+                          tr('{name} ҳоло дар куҷост?', {'name': _child.name}),
+                        ),
                         onPressed: _loading
                             ? null
                             : () => _send(
-                                tr('{name} ҳоло дар куҷост?', {'name': _child.name}),
+                                tr('{name} ҳоло дар куҷост?', {
+                                  'name': _child.name,
+                                }),
                               ),
                       ),
                       ActionChip(
@@ -684,7 +695,50 @@ class _MessageBubble extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(message.text, style: TextStyle(color: foreground)),
+            SelectableText(message.text, style: TextStyle(color: foreground)),
+            if (message.sources.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                tr('Манбаъҳо'),
+                style: TextStyle(
+                  color: scheme.onSurfaceVariant,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              for (final source in message.sources)
+                InkWell(
+                  onTap: () => launchUrl(
+                    Uri.parse(source.url),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.link_rounded,
+                          size: 15,
+                          color: scheme.primary,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            source.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: scheme.primary,
+                              fontSize: 12.5,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
             if (message.actions.isNotEmpty) ...[
               const SizedBox(height: 10),
               for (final action in message.actions)
@@ -789,8 +843,11 @@ class _AssistantMessage {
     this.actions = const [],
     this.applied = false,
     this.error = false,
+    this.sources = const [],
   });
 
+  /// Манбаъҳои ҷустуҷӯи интернет (сарлавҳа ва суроғаи https).
+  final List<({String title, String url})> sources;
   final String text;
   final bool fromParent;
   final List<Map<String, dynamic>> actions;
@@ -803,5 +860,6 @@ class _AssistantMessage {
     actions: actions,
     applied: applied ?? this.applied,
     error: error,
+    sources: sources,
   );
 }
