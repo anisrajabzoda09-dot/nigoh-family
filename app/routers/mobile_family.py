@@ -12,7 +12,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core import events as family_events
-from app.core import gemini_ai, place_rules, web_filter
+from app.core import gemini_ai, nigoh_ml, place_rules, web_filter
 from app.core.i18n import request_lang
 from app.core.mobile_auth import require_mobile_user
 from app.core.security import check_rate_limit
@@ -259,6 +259,15 @@ def _agent_facts(db: Session, child: Child) -> dict:
     except (TypeError, ValueError):
         protection = {}
     critical = ("usage", "overlay", "accessibility", "location", "notifications")
+    history_rows = db.query(AppUsageDaily.usage_date, AppUsageDaily.minutes).filter(
+        AppUsageDaily.child_id == child.id,
+        AppUsageDaily.usage_date >= date.today() - timedelta(days=15),
+    ).all()
+    insight = nigoh_ml.usage_insight(nigoh_ml.family_daily_totals(history_rows), date.today())
+    risky = nigoh_ml.risky_apps(
+        [(app.package_name, app.app_name, usage_by_package.get(app.package_name, 0)) for app in apps],
+        db,
+    )
     return {
         "child_name": child.name,
         "device_name": child.device_name,
@@ -276,7 +285,51 @@ def _agent_facts(db: Session, child: Child) -> dict:
         "installed_apps": [app.app_name for app in apps],
         "blocked_apps": [app.app_name for app in apps if app.is_blocked],
         "protection_missing": [key for key in critical if not protection.get(key, False)],
+        "ml": {**insight, "fun_apps": risky},
     }
+
+
+_ML_LEVEL = {
+    "unusual_high": ("хеле зиёдтар аз одат", "намного больше обычного", "much more than usual"),
+    "above_usual": ("зиёдтар аз одат", "больше обычного", "more than usual"),
+    "below_usual": ("камтар аз одат", "меньше обычного", "less than usual"),
+    "normal": ("мисли одат", "как обычно", "as usual"),
+}
+_ML_CATEGORY = {
+    "games": ("бозӣ", "игра", "game"),
+    "video": ("видео", "видео", "video"),
+    "social": ("шабака", "соцсеть", "social"),
+}
+
+
+def _ml_lines(facts: dict, lang: str) -> list[str]:
+    """Хулосаи модели ML-и NIGOH-ро (дар худи сервер ҳисобшуда) ба сатрҳо табдил медиҳад."""
+
+    ml = facts.get("ml") or {}
+    if not ml:
+        return []
+    i = {"tg": 0, "ru": 1, "en": 2}.get(lang, 0)
+    level = _ML_LEVEL.get(ml.get("level", "normal"), _ML_LEVEL["normal"])[i]
+    typical, forecast, trend = ml.get("typical", 0), ml.get("forecast_today", 0), ml.get("trend_per_day", 0)
+    fun = ", ".join(
+        f"{item['name']} ({_ML_CATEGORY.get(item['category'], ('', '', ''))[i]}, {item['minutes']} min)"
+        for item in ml.get("fun_apps", [])[:3]
+    )
+    arrow = "↑" if trend > 3 else ("↓" if trend < -3 else "→")
+    if ml.get("days_learned", 0) < 3:
+        note = ("Модели NIGOH ҳоло меомӯзад (камтар аз 3 рӯз маълумот).",
+                "Модель NIGOH ещё учится (меньше 3 дней данных).",
+                "NIGOH's model is still learning (under 3 days of data).")[i]
+        return [f"• NIGOH ML: {note}"]
+    text = (
+        f"• NIGOH ML: имрӯз {level} (одатан ~{typical} дақ), пешгӯӣ то шаб ~{forecast} дақ, тамоюли ҳафта {arrow}.",
+        f"• NIGOH ML: сегодня {level} (обычно ~{typical} мин), прогноз на день ~{forecast} мин, тренд недели {arrow}.",
+        f"• NIGOH ML: today is {level} (usually ~{typical} min), forecast ~{forecast} min, weekly trend {arrow}.",
+    )[i]
+    lines = [text]
+    if fun:
+        lines.append(("• Барномаҳои фароғатии имрӯз: ", "• Развлечения сегодня: ", "• Entertainment today: ")[i] + fun + ".")
+    return lines
 
 
 def _agent_status_answer(facts: dict, lang: str) -> str:
@@ -312,6 +365,7 @@ def _agent_status_answer(facts: dict, lang: str) -> str:
         if blocked:
             lines.append(f"• Заблокированы: {blocked}.")
         lines.append("• Защита активна полностью." if missing == 0 else f"• Требуют внимания настройки защиты: {missing}.")
+        lines.extend(_ml_lines(facts, "ru"))
         return "\n".join(lines)
     if lang == "en":
         lines = [f"{name}'s current status:"]
@@ -324,6 +378,7 @@ def _agent_status_answer(facts: dict, lang: str) -> str:
         if blocked:
             lines.append(f"• Blocked: {blocked}.")
         lines.append("• Protection is fully active." if missing == 0 else f"• Protection settings needing attention: {missing}.")
+        lines.extend(_ml_lines(facts, "en"))
         return "\n".join(lines)
     lines = [f"Ҳолати ҳозираи {name}:"]
     lines.append(f"• Макони охирин: {location_text or 'ҳоло гирифта нашудааст'}.")
@@ -335,6 +390,7 @@ def _agent_status_answer(facts: dict, lang: str) -> str:
     if blocked:
         lines.append(f"• Барномаҳои баста: {blocked}.")
     lines.append("• Муҳофизат пурра фаъол аст." if missing == 0 else f"• Танзимоти муҳофизати диққатталаб: {missing}.")
+    lines.extend(_ml_lines(facts, "tg"))
     return "\n".join(lines)
 
 
@@ -378,10 +434,18 @@ def ai_agent(child_id: int, payload: AiHelpRequest, request: Request, db: Sessio
         proposal = _rule_proposal(db, child, question, language)
         answer_parts.append(proposal.summary)
         actions = [action.model_dump() for action in proposal.actions]
+    sources = []
+    if not answer_parts:
+        # Савол дар бораи дунё: ҷустуҷӯи Google бо манбаъҳо. Маълумоти фарзанд фиристода намешавад.
+        try:
+            answer, sources = gemini_ai.search_answer(question, language)
+            answer_parts.append(answer[:2400])
+        except gemini_ai.GeminiUnavailable:
+            sources = []
     if not answer_parts:
         schema = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
         raw = _ai_call(
-            f"Answer in {language} as the NIGOH Family agent. Explain parental-control settings, safe places, "
+            f"Answer in {language} as NIGOH AI by Munis. Explain parental-control settings, safe places, "
             "screen-time limits, web filter, permissions, location freshness, and battery alerts. "
             "Never claim you changed a setting and never invent child data. Question: " + question,
             schema,
@@ -395,6 +459,8 @@ def ai_agent(child_id: int, payload: AiHelpRequest, request: Request, db: Sessio
         "answer": "\n\n".join(part for part in answer_parts if part)[:3000],
         "actions": actions,
         "facts": facts,
+        "sources": sources,
+        "assistant": "NIGOH AI by Munis",
         "requires_confirmation": bool(actions),
     }
 
