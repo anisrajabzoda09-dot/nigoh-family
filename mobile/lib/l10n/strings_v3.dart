@@ -32,4 +32,12 @@ const Map<String, List<String>> v3Strings = {
         'Сайтов пока нет. Они появятся, когда на телефоне ребёнка будет NIGOH 3 и включена «Спец. возможности».',
         'No sites yet. They appear once the child\'s phone runs NIGOH 3 with Accessibility turned on.',
       ],
+  'Вақти экрани имрӯз': ['Экранное время сегодня', 'Screen time today'],
+  '{n} онлайн': ['{n} онлайн', '{n} online'],
+  '{n} баста': ['{n} закрыто', '{n} blocked'],
+  'Хоб': ['Сон', 'Bedtime'],
+  '{n} фарзанд': ['Детей: {n}', 'Children: {n}'],
+  'Ҳафта': ['Неделя', 'Week'],
+  'Дархостҳо': ['Запросы', 'Requests'],
+  'Фаъолияти имрӯз': ['Активность сегодня', 'Today\'s activity'],
 };
