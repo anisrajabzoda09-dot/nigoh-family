@@ -144,6 +144,11 @@ class MainActivity : FlutterActivity() {
                     "getInstalledApps" -> getInstalledAppsAsync(result)
                     "getUsageStats" -> result.success(runCatching { todayUsageStats() }.getOrDefault(emptyList()))
                     "takeWebVisits" -> result.success(runCatching { WebVisitStore.take(this) }.getOrDefault(emptyList()))
+                    "takeMediaViews" -> result.success(runCatching { MediaViewStore.take(this) }.getOrDefault(emptyList()))
+                    "restoreMediaViews" -> {
+                        MediaViewStore.restore(this, call.argument<List<Any?>>("views") ?: emptyList<Any?>())
+                        result.success(true)
+                    }
                     "restoreWebVisits" -> {
                         WebVisitStore.restore(this, call.argument<List<Any?>>("visits") ?: emptyList<Any?>())
                         result.success(true)

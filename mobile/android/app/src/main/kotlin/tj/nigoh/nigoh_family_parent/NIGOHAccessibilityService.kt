@@ -73,8 +73,15 @@ class NIGOHAccessibilityService : AccessibilityService() {
         }
     }
 
-    /** Агар [target] браузер бошад, домени сатри суроғаро сабт мекунад (на зудтар аз 1 с). */
+    /** Браузер: домени сатри суроға; YouTube: номи видео ё рилс (на зудтар аз 1 с). */
     private fun captureBrowserSite(target: String) {
+        if (target in MediaViewStore.PACKAGES) {
+            val now = SystemClock.elapsedRealtime()
+            if (now - lastCaptureAt < CAPTURE_GAP_MS) return
+            lastCaptureAt = now
+            runCatching { MediaViewStore.captureFrom(this, target, rootInActiveWindow) }
+            return
+        }
         if (target !in WebVisitStore.URL_BAR_IDS) return
         val now = SystemClock.elapsedRealtime()
         if (now - lastCaptureAt < CAPTURE_GAP_MS) return
