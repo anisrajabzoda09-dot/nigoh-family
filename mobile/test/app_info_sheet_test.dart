@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:nigoh_family_parent/core/api.dart';
 import 'package:nigoh_family_parent/core/models.dart';
 import 'package:nigoh_family_parent/features/parent/app_info_sheet.dart';
+import 'package:nigoh_family_parent/features/parent/apps_screen.dart';
 
 Map<String, dynamic> _info({bool browser = true, List<Map>? sites}) => {
   'status': 'success',
@@ -47,6 +48,15 @@ Map<String, dynamic> _info({bool browser = true, List<Map>? sites}) => {
         {'domain': 'wikipedia.org', 'visits': 1, 'last_visit_at': null},
       ],
   'sites_today': 2,
+  'history_days': 3,
+  'videos': [
+    {
+      'title': 'How volcanoes work',
+      'kind': 'video',
+      'viewed_at': DateTime.now().toUtc().toIso8601String(),
+    },
+    {'title': 'Funny cat', 'kind': 'short', 'viewed_at': null},
+  ],
 };
 
 Future<String?> _pump(WidgetTester tester, Map<String, dynamic> body) async {
@@ -121,5 +131,38 @@ void main() {
     await _pump(tester, _info(browser: false, sites: const []));
     expect(find.text('Сайтҳои кушодашуда'), findsNothing);
     expect(find.text('Дирӯз'), findsOneWidget);
+  });
+
+  testWidgets('watched videos and Shorts are listed for 3 days', (
+    tester,
+  ) async {
+    await _pump(tester, _info());
+    expect(find.text('Видеоҳои тамошокарда'), findsOneWidget);
+    expect(find.text('How volcanoes work'), findsOneWidget);
+    expect(find.text('Shorts'), findsOneWidget);
+    expect(find.text('3 рӯзи охир'), findsWidgets);
+  });
+
+  testWidgets('removed blocked apps card lists the app', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RemovedAppsCard(
+            apps: [
+              RemovedApp(
+                packageName: 'com.roblox.client',
+                name: 'Roblox',
+                wasBlocked: true,
+                removedAt: DateTime.now().subtract(const Duration(hours: 2)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Барномаҳои несткардашуда'), findsOneWidget);
+    expect(find.text('Roblox'), findsOneWidget);
+    expect(find.text('Баста буд'), findsOneWidget);
+    expect(find.text('Нест карда шуд: 2 соат пеш'), findsOneWidget);
   });
 }

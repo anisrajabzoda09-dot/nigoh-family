@@ -27,7 +27,13 @@ class AppInfoData {
     required this.sites,
     required this.sitesToday,
     required this.isInstalled,
+    this.videos = const [],
+    this.historyDays = 3,
   });
+
+  /// Видеоҳо ва рилсҳои тамошокарда (танҳо барои YouTube), навтарин аввал.
+  final List<VideoView> videos;
+  final int historyDays;
 
   final DateTime? installedAt;
   final DateTime? firstSeenAt;
@@ -68,8 +74,27 @@ class AppInfoData {
       ],
       sitesToday: n(j['sites_today']),
       isInstalled: app['is_installed'] != false,
+      videos: [
+        for (final v in (j['videos'] as List?) ?? const [])
+          if (v is Map) VideoView.fromJson(v.cast<String, dynamic>()),
+      ],
+      historyDays: n(j['history_days']) == 0 ? 3 : n(j['history_days']),
     );
   }
+}
+
+/// Як видео ё рилси YouTube, ки фарзанд тамошо кардааст.
+class VideoView {
+  const VideoView(this.title, this.isShort, this.viewedAt);
+  final String title;
+  final bool isShort;
+  final DateTime? viewedAt;
+
+  factory VideoView.fromJson(Map<String, dynamic> j) => VideoView(
+    j['title']?.toString() ?? '',
+    j['kind'] == 'short',
+    parseServerTime(j['viewed_at']),
+  );
 }
 
 /// Як сайт (домен), ки фарзанд дар браузер кушодааст.
@@ -277,13 +302,29 @@ class _AppInfoSheetState extends State<AppInfoSheet> {
           label: tr('Ҳолат'),
           value: tr('Аз телефон нест карда шудааст'),
         ),
+      if (info.videos.isNotEmpty ||
+          app.packageName == 'com.google.android.youtube') ...[
+        const SizedBox(height: 18),
+        _SectionTitle(
+          tr('Видеоҳои тамошокарда'),
+          trailing: tr('{n} рӯзи охир', {'n': info.historyDays}),
+        ),
+        const SizedBox(height: 8),
+        if (info.videos.isEmpty)
+          _EmptyHint(
+            icon: Icons.smart_display_rounded,
+            text: tr(
+              'Ҳанӯз видео сабт нашудааст. Номи видеоҳо ва рилсҳо пас аз навсозии телефони фарзанд пайдо мешаванд.',
+            ),
+          )
+        else
+          for (final video in info.videos) _VideoRow(video: video),
+      ],
       if (info.isBrowser) ...[
         const SizedBox(height: 18),
         _SectionTitle(
           tr('Сайтҳои кушодашуда'),
-          trailing: info.sites.isEmpty
-              ? null
-              : tr('Имрӯз: {n}', {'n': info.sitesToday}),
+          trailing: tr('{n} рӯзи охир', {'n': info.historyDays}),
         ),
         const SizedBox(height: 8),
         if (info.sites.isEmpty)
@@ -678,6 +719,96 @@ class _EmptySites extends StatelessWidget {
               tr(
                 'Ҳанӯз сайт сабт нашудааст. Сайтҳо вақте пайдо мешаванд, ки дар телефони фарзанд NIGOH 3 ва «Accessibility» фаъол бошад.',
               ),
+              style: TextStyle(color: scheme.onSurfaceVariant, height: 1.35),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VideoRow extends StatelessWidget {
+  const _VideoRow({required this.video});
+  final VideoView video;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = video.isShort ? NigohDesign.pink : scheme.error;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: .15),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              video.isShort
+                  ? Icons.slow_motion_video_rounded
+                  : Icons.play_arrow_rounded,
+              color: color,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  video.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  timeAgo(video.viewedAt),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Pill(video.isShort ? 'Shorts' : tr('Видео'), color: color),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyHint extends StatelessWidget {
+  const _EmptyHint({required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: scheme.onSurfaceVariant),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              text,
               style: TextStyle(color: scheme.onSurfaceVariant, height: 1.35),
             ),
           ),

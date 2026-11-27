@@ -38,6 +38,22 @@ const Map<String, List<String>> v3Strings = {
   'Хоб': ['Сон', 'Bedtime'],
   'NIGOH AI by Munis': ['NIGOH AI by Munis', 'NIGOH AI by Munis'],
   'Манбаъҳо': ['Источники', 'Sources'],
+  'Барномаҳои несткардашуда': ['Удалённые приложения', 'Removed apps'],
+  'Ин барномаҳо маҳкам ё маҳдуд буданд ва фарзанд онҳоро аз телефон нест кард.':
+      [
+        'Эти приложения были закрыты или ограничены, и ребёнок удалил их с телефона.',
+        'These apps were blocked or limited, and your child removed them from the phone.',
+      ],
+  'Нест карда шуд: {time}': ['Удалено: {time}', 'Removed: {time}'],
+  'Баста буд': ['Было закрыто', 'Was blocked'],
+  'Маҳдуд буд': ['Было ограничено', 'Was limited'],
+  'Видеоҳои тамошокарда': ['Просмотренные видео', 'Watched videos'],
+  '{n} рӯзи охир': ['Последние {n} дн.', 'Last {n} days'],
+  'Ҳанӯз видео сабт нашудааст. Номи видеоҳо ва рилсҳо пас аз навсозии телефони фарзанд пайдо мешаванд.':
+      [
+        'Видео пока нет. Названия видео и Shorts появятся после обновления телефона ребёнка.',
+        'No videos yet. Video and Shorts titles appear after the child\'s phone is updated.',
+      ],
   '{n} фарзанд': ['Детей: {n}', 'Children: {n}'],
   'Ҳафта': ['Неделя', 'Week'],
   'Дархостҳо': ['Запросы', 'Requests'],
