@@ -36,7 +36,7 @@ await send('Emulation.setDeviceMetricsOverride', { width: +W, height: +H, device
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: THEME }] });
 await send('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.setItem('theme','${THEME}');sessionStorage.setItem('nx-intro','1')}catch(e){}` });
 await send('Page.navigate', { url: URL });
-await sleep(4000);
+await sleep(+(process.env.WAIT||4000));
 console.log('ready:', await evaluate(`document.querySelector('.st')?.className`));
 if (process.env.EVAL) console.log('eval:', JSON.stringify(await evaluate(process.env.EVAL)));
 
