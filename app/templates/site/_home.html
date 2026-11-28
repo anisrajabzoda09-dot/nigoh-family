@@ -121,12 +121,34 @@
          'time_value': '2h 14m', 'msg1': 'I’m at school 👋', 'msg2': 'Great! Call me after class', 'route': 'Home → School No. 1', 'kid_where': 'Alijon · Bukhoro St.', 'eta': '7 min to school · 1.4 km',
          'marquee': ['Free and ad-free', 'In Tajik, Russian and English', 'Live location', 'Screen time and limits', 'Family chat and SOS', 'PIN and two-factor protection', 'Data only for your family']}
 }[lang | default('tg')] %}
+{% set T = {
+  'tg': {'nav': ['Оила', 'Барномаҳо', 'Харита', 'Чат', 'Танзимот'], 'map': 'Харита', 'kid': 'Алиҷон', 'where': 'кӯчаи Бухоро · ҳозир',
+         'add_place': 'Ҷой', 'new_place': 'Ҷои нав', 'place_name': 'Мактаби №1', 'radius': 'Радиус', 'save': 'Сабт кардан',
+         'saved': 'Мактаби №1 — ҳудуди бехатар', 'online': 'онлайн', 'msg0': 'Модар, ман баромадам 🎒', 'msg_out': 'Ба мактаб расидӣ?',
+         'msg_in': 'Ҳа, расидам! Ҳозир дарс 👋', 'compose': 'Паём…', 'calling': 'Занг…', 'mute': 'Бесадо', 'speaker': 'Баланд', 'end': 'Хотима',
+         'screen_time': 'Вақти экран', 'today': 'Имрӯз', 'total': '2 с 14 д', 'min': 'дақ', 'blocked': 'Маҳкам', 'days': ['Дш', 'Сш', 'Чш', 'Пш', 'Ҷм', 'Шб', 'Як'],
+         'steps': ['Харита', 'Ҷои бехатар', 'Чат', 'Занг', 'Вақти экран']},
+  'ru': {'nav': ['Семья', 'Приложения', 'Карта', 'Чат', 'Настройки'], 'map': 'Карта', 'kid': 'Алиджон', 'where': 'ул. Бухоро · сейчас',
+         'add_place': 'Место', 'new_place': 'Новое место', 'place_name': 'Школа №1', 'radius': 'Радиус', 'save': 'Сохранить',
+         'saved': 'Школа №1 — безопасная зона', 'online': 'в сети', 'msg0': 'Мама, я вышел 🎒', 'msg_out': 'Ты дошёл до школы?',
+         'msg_in': 'Да, я на месте! Сейчас урок 👋', 'compose': 'Сообщение…', 'calling': 'Звонок…', 'mute': 'Без звука', 'speaker': 'Динамик', 'end': 'Завершить',
+         'screen_time': 'Экранное время', 'today': 'Сегодня', 'total': '2 ч 14 м', 'min': 'мин', 'blocked': 'Закрыто', 'days': ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+         'steps': ['Карта', 'Безопасное место', 'Чат', 'Звонок', 'Экранное время']},
+  'en': {'nav': ['Family', 'Apps', 'Map', 'Chat', 'Settings'], 'map': 'Map', 'kid': 'Alijon', 'where': 'Bukhoro St. · now',
+         'add_place': 'Place', 'new_place': 'New place', 'place_name': 'School No. 1', 'radius': 'Radius', 'save': 'Save',
+         'saved': 'School No. 1 — safe zone', 'online': 'online', 'msg0': 'Mum, I’m on my way 🎒', 'msg_out': 'Did you get to school?',
+         'msg_in': 'Yes, I’m here! Class is starting 👋', 'compose': 'Message…', 'calling': 'Calling…', 'mute': 'Mute', 'speaker': 'Speaker', 'end': 'End',
+         'screen_time': 'Screen time', 'today': 'Today', 'total': '2 h 14 m', 'min': 'min', 'blocked': 'Blocked', 'days': ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
+         'steps': ['Map', 'Safe place', 'Chat', 'Call', 'Screen time']}
+}[lang | default('tg')] %}
 {% from "site/_icons.html" import icon %}
 {% block title %}{{ H.title }}{% endblock %}
 {% block description %}{{ H.description }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="/static/css/home.css?v={{ app_version }}-3">
 <link rel="stylesheet" href="/static/css/home-motion.css?v={{ app_version }}-4">
-<script src="/static/js/home-motion.js?v={{ app_version }}-3" defer></script>{% endblock %}
+<script src="/static/js/home-motion.js?v={{ app_version }}-3" defer></script>
+<link rel="stylesheet" href="/static/css/phone-tour.css?v={{ app_version }}-1">
+<script src="/static/js/phone-tour.js?v={{ app_version }}-1" defer></script>{% endblock %}
 {% block content %}
 <div class="nx-intro" aria-hidden="true">
   <div class="nx-intro-glow"></div>
@@ -162,9 +184,63 @@
               <div class="device-status"><span class="device-time">9:41</span><span class="device-island"></span><span class="device-icons"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0Z"/><path d="M3.4 6.8a6.5 6.5 0 0 1 9.2 0l-1.5 1.5a4.4 4.4 0 0 0-6.2 0Z"/><path d="M1.2 4.6a9.6 9.6 0 0 1 13.6 0l-1.5 1.5a7.5 7.5 0 0 0-10.6 0Z"/></svg><span class="device-battery"><i></i></span></span></div>
               <img class="device-shot device-shot-light" src="/static/images/app/parent-home-light.webp" width="786" height="1704" alt="" fetchpriority="high">
               <img class="device-shot device-shot-dark" src="/static/images/app/parent-home-dark.webp" width="786" height="1704" alt="" loading="lazy">
+              <div class="tour" data-tour>
+                <div class="tour-scene tour-map">
+                  <div class="tour-top"><b>{{ T.map }}</b><span class="tour-kidchip"><i></i>{{ T.kid }} · {{ T.where }}</span></div>
+                  <svg class="tour-mapsvg" viewBox="555 -150 320 650" preserveAspectRatio="xMidYMid slice">
+                    <rect class="tour-mapbg" x="0" y="-400" width="1110" height="1200"/>
+                    <image href="/static/images/map/dushanbe-route.webp" x="0" y="0" width="1110" height="584"/>
+                    <circle class="tour-fence" cx="779.1" cy="79.8" r="62"/>
+                    <path class="tour-route" pathLength="1" d="M315.7 484.3 L322.8 504.2 L326.5 503.4 L330.1 502.4 L333.3 501.1 L335.5 500.0 L336.4 499.4 L337.0 498.5 L337.2 497.0 L336.9 494.9 L336.2 492.0 L335.3 489.0 L326.4 464.0 L326.2 463.0 L326.4 462.0 L327.1 461.1 L331.6 457.0 L332.4 456.0 L332.6 454.8 L332.4 453.2 L331.8 451.5 L328.2 440.7 L368.2 429.3 L365.7 420.5 L440.1 399.7 L451.2 396.7 L457.0 395.0 L459.3 394.1 L461.1 392.9 L462.6 391.7 L464.4 390.1 L489.1 369.6 L511.8 350.7 L515.4 347.6 L525.9 338.9 L551.7 317.1 L606.6 269.5 L619.7 258.3 L630.1 249.5 L641.4 239.8 L658.5 225.3 L675.5 210.8 L701.8 188.2 L696.6 181.9 L700.9 178.3 L705.5 174.2 L711.8 168.7 L716.3 164.8 L721.2 163.6 L794.3 100.3 L784.6 86.7 L779.1 79.8"/>
+                    <g class="tour-school" transform="translate(779.1 79.8)"><circle r="15"/><path d="M-7-1 0-5 7-1 0 3Z M-4 1v4c2 2 6 2 8 0v-4"/></g>
+                    <g class="tour-kid" transform="translate(603.4 272.2)"><circle class="tour-kid-wave" r="15"/><circle class="tour-kid-dot" r="12"/><text y="4.5">{{ T.kid[0] }}</text></g>
+                  </svg>
+                  <span class="tour-fab" data-t="fab"><b>+</b>{{ T.add_place }}</span>
+                  <div class="tour-sheet">
+                    <i class="tour-grip"></i><b>{{ T.new_place }}</b>
+                    <span class="tour-field">{{ icon('location') }}<span class="tour-type" data-type="{{ T.place_name }}"></span><i class="tour-caret"></i></span>
+                    <small>{{ T.radius }}</small>
+                    <span class="tour-chips"><i>100 м</i><i class="on">200 м</i><i>300 м</i></span>
+                    <span class="tour-btn" data-t="save">{{ T.save }}</span>
+                  </div>
+                  <div class="tour-toast">{{ icon('check') }}{{ T.saved }}</div>
+                </div>
+                <div class="tour-scene tour-chat">
+                  <div class="tour-chathead"><span class="tour-av">{{ T.kid[0] }}</span><span><b>{{ T.kid }}</b><small><i></i>{{ T.online }}</small></span><span class="tour-callbtn" data-t="call">{{ icon('phone') }}</span></div>
+                  <div class="tour-msgs">
+                    <div class="tour-m in">{{ T.msg0 }}</div>
+                    <div class="tour-m out" data-m="1">{{ T.msg_out }}</div>
+                    <div class="tour-m in tour-typing" data-m="2"><i></i><i></i><i></i></div>
+                    <div class="tour-m in" data-m="3">{{ T.msg_in }}</div>
+                  </div>
+                  <div class="tour-compose"><span class="tour-field"><span class="tour-type" data-type="{{ T.msg_out }}" data-ph="{{ T.compose }}"></span><i class="tour-caret"></i></span><span class="tour-send" data-t="send"><svg viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg></span></div>
+                </div>
+                <div class="tour-scene tour-call">
+                  <span class="tour-callav"><i></i><i></i>{{ T.kid[0] }}</span>
+                  <b>{{ T.kid }}</b>
+                  <small class="tour-calltime" data-calling="{{ T.calling }}">{{ T.calling }}</small>
+                  <span class="tour-callrow"><span><i>{{ icon('chat') }}</i>{{ T.mute }}</span><span><i>{{ icon('phone') }}</i>{{ T.speaker }}</span></span>
+                  <span class="tour-end" data-t="end">{{ icon('phone') }}</span>
+                </div>
+                <div class="tour-scene tour-stats">
+                  <div class="tour-top"><b>{{ T.screen_time }}</b></div>
+                  <div class="tour-card">
+                    <small>{{ T.today }}</small><strong>{{ T.total }}</strong>
+                    <span class="tour-bars">{% for h in [42, 66, 38, 74, 55, 90, 61] %}<span><i style="--h:{{ h }}%"></i><em>{{ T.days[loop.index0] }}</em></span>{% endfor %}</span>
+                  </div>
+                  <div class="tour-card tour-apps">
+                    {% for a in [['YouTube', 48, '#ff3d3d', 'video'], ['Roblox', 35, '#e8384f', 'game'], ['Telegram', 22, '#2aa8e0', 'chat']] %}
+                    <span class="tour-app" data-app="{{ a[3] }}"><i class="tour-ico" style="--c:{{ a[2] }}">{{ a[0][0] }}</i><span><b>{{ a[0] }}</b><em><i style="--w:{{ a[1] * 2 }}%"></i></em></span><small>{{ a[1] }} {{ T.min }}</small>{% if a[3] == 'game' %}<span class="tour-lock" data-t="lock">{{ icon('lock') }}<em>{{ T.blocked }}</em></span>{% endif %}</span>
+                    {% endfor %}
+                  </div>
+                </div>
+                <nav class="tour-nav" aria-hidden="true">{% for n in T.nav %}<span data-tab="{{ loop.index0 }}"><i class="tour-navi tour-navi-{{ loop.index0 }}"></i>{{ n }}</span>{% endfor %}</nav>
+                <span class="tour-finger"></span>
+              </div>
               <span class="device-home"></span>
             </div>
           </div>
+          <ol class="tour-steps">{% for st in T.steps %}<li data-step="{{ loop.index }}"><span>{{ loop.index }}</span>{{ st }}</li>{% endfor %}</ol>
         </div>
         <div class="hx-chip hx-chip-place"><span class="hx-pulse"></span><div><b>{{ X.place }}</b><small>{{ X.now }}</small></div></div>
         <div class="hx-chip hx-chip-battery">{{ icon('battery') }}<div><b>88%</b><small>{{ X.battery }}</small></div></div>
