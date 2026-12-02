@@ -1,173 +1,241 @@
-/* Файл: «сайри барнома» дар телефони сарлавҳаи саҳифаи асосӣ.
-   Телефон худ ба худ нишон медиҳад: Харита → ҷои бехатар (мактаб) → чат бо писар → занг → вақти экран.
-   Андозаҳо бо cqw (ҳиссаи бари экрани телефон), то дар ҳар андоза якхела бошанд. */
+/* Файл: демои интерактивии барнома дар телефони сарлавҳаи саҳифаи асосӣ (телефони Android).
+   Меҳмон худаш пахш мекунад: Оила, Барномаҳо, Харита, Чат, Занг, Дастгоҳҳо. Агар пахш накунад,
+   сайри худкор мегузарад. Ҳама маълумот намунавӣ (demo) аст. Андозаҳо бо cqw — ҳиссаи бари экран. */
 
-.device-screen { container-type: inline-size; }
+/* ---------- Чорчӯбаи Android ---------- */
+.device.device-android { border-radius: 40px; padding: 7px; background: linear-gradient(160deg, #2b303b, #11141b 45%, #1c2029); }
+.device.device-android::before { left: auto; right: -3px; top: 104px; height: 70px; box-shadow: none; }
+.device.device-android::after { right: -3px; top: 196px; height: 38px; }
+.device-android .device-screen { border-radius: 33px; container-type: inline-size; }
+.device-android .device-island { display: none; }
+.device-android .device-status { padding: 0 6% 0 7%; font: 600 3.7cqw/1 Inter, Roboto, system-ui, sans-serif; letter-spacing: 0; }
+.device-cam { position: absolute; left: 50%; top: 50%; width: 3.6cqw; height: 3.6cqw; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #3a4152 0 18%, #05070b 40%); box-shadow: 0 0 0 .5cqw #0d1016; }
+.device-android .device-icons { gap: 1.2cqw; }
+.device-android .device-icons b { font-weight: 600; font-size: 3.3cqw; }
+.device-android .device-home { width: 28%; height: 4px; bottom: 1.4%; }
+/* Ҳангоми истифода телефон намеларзад ва хам намешавад. */
+.hx-stage:has(.device:hover, .device:focus-within) .hx-tilt { --rx: 0deg !important; --ry: 0deg !important; }
+.device:hover, .device:focus-within { animation-play-state: paused !important; }
 
+/* ---------- Асос ---------- */
 .tour {
   --t-bg: #f3f4fa; --t-card: #ffffff; --t-ink: #141826; --t-muted: #6b7286; --t-line: #e4e6f0;
   --t-primary: #4a5be0; --t-primary-soft: #e7eafd; --t-green: #17b27a; --t-pink: #ff4f9a; --t-amber: #f5a524; --t-red: #ef4459;
-  position: absolute; inset: 0; z-index: 1; font-family: Inter, system-ui, sans-serif; color: var(--t-ink);
-  font-size: 3.6cqw; line-height: 1.3; pointer-events: none;
+  position: absolute; inset: 0; z-index: 1; font-family: Inter, Roboto, system-ui, sans-serif; color: var(--t-ink);
+  font-size: 3.5cqw; line-height: 1.3; text-align: left; visibility: hidden;
 }
+.tour[data-scene] { visibility: visible; }
 :root[data-theme="dark"] .tour {
   --t-bg: #0b0d16; --t-card: #171b2b; --t-ink: #f1f3f8; --t-muted: #9aa3b8; --t-line: #262b40;
   --t-primary: #8b9bff; --t-primary-soft: #1d2346;
 }
 .tour svg { display: block; }
+:where(.tour) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; -webkit-tap-highlight-color: transparent; }
+.tour button:focus-visible, .tour input:focus-visible { outline: .6cqw solid var(--t-primary); outline-offset: .4cqw; }
+:where(.tour) input { font: inherit; color: inherit; background: none; border: 0; outline: 0; width: 100%; min-width: 0; }
+.tour-demo { position: absolute; z-index: 8; top: 6.4cqw; left: 50%; transform: translateX(-50%); margin-top: 3.4cqw; padding: .6cqw 2.4cqw; border-radius: 99px;
+  background: var(--t-amber); color: #2b1a00; font-size: 2.4cqw; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
 
-/* Саҳнаҳо: ҳар кадом тамоми экранро мепӯшонад, бо гузариши нарм. */
 .tour-scene {
-  position: absolute; inset: 0; padding: 15cqw 4.5cqw 29cqw; background: var(--t-bg);
-  opacity: 0; transform: translateX(8%); transition: opacity .45s ease, transform .45s cubic-bezier(.2, .8, .2, 1);
+  position: absolute; inset: 0; padding: 14cqw 4.5cqw 29cqw; background: var(--t-bg); overflow: hidden;
+  opacity: 0; visibility: hidden; transform: translateX(6%); transition: opacity .3s ease, transform .3s cubic-bezier(.2, .8, .2, 1), visibility 0s .3s;
 }
-.tour[data-scene="map"] .tour-map, .tour[data-scene="chat"] .tour-chat,
-.tour[data-scene="call"] .tour-call, .tour[data-scene="stats"] .tour-stats { opacity: 1; transform: none; }
+.tour[data-scene="home"] .tour-home, .tour[data-scene="apps"] .tour-stats, .tour[data-scene="map"] .tour-map,
+.tour[data-scene="chat"] .tour-chat, .tour[data-scene="call"] .tour-call, .tour[data-scene="devices"] .tour-devices {
+  opacity: 1; visibility: visible; transform: none; transition: opacity .3s ease, transform .3s cubic-bezier(.2, .8, .2, 1), visibility 0s;
+}
+.tour-top { display: flex; flex-direction: column; gap: 2.2cqw; margin-bottom: 3cqw; }
+.tour-top > b { font-size: 6.4cqw; font-weight: 800; letter-spacing: -.02em; }
+.tour-h { display: flex; justify-content: space-between; margin: 3.6cqw 0 2cqw; font-weight: 700; font-size: 3.4cqw; }
+.tour-h em { font-style: normal; color: var(--t-muted); }
 
-.tour-top { display: flex; flex-direction: column; gap: 2cqw; margin-bottom: 3cqw; }
-.tour-top > b { font-size: 6.6cqw; font-weight: 800; letter-spacing: -.02em; }
+.tour-av { display: inline-grid; place-items: center; flex: none; width: 9.6cqw; height: 9.6cqw; border-radius: 50%; font-weight: 800; font-size: 4.2cqw; background: #e3f2fd; color: #1e88e5; }
+.tour-av-0 { background: #e3f2fd; color: #1e88e5; }
+.tour-av-1 { background: #f3e5f5; color: #8e24aa; }
+.tour-av-2 { background: #fff3e0; color: #ef6c00; }
+.tour-av-p { background: var(--t-primary-soft); color: var(--t-primary); }
+
+/* ---------- Оила ---------- */
+.tour-hello { display: flex; align-items: center; gap: 3cqw; }
+.tour-hello b { display: block; font-size: 4.6cqw; }
+.tour-hello small { color: var(--t-muted); font-size: 3cqw; }
+.tour-req { display: flex; align-items: center; gap: 3cqw; width: 100%; padding: 3cqw; border-radius: 4.4cqw; background: #fdf3e2; border: .35cqw solid #f6d79c !important; color: #3a2a10 !important; }
+:root[data-theme="dark"] .tour-req { background: #2a2214; border-color: #5a4318 !important; color: #f7e7c8 !important; }
+.tour-req > span:nth-child(2) { flex: 1; }
+.tour-req b { display: block; font-size: 3.4cqw; }
+.tour-req small { opacity: .75; font-size: 2.8cqw; }
+.tour-req-i svg { width: 6cqw; height: 6cqw; color: var(--t-amber); }
+.tour-req > i { display: grid; place-items: center; width: 5.4cqw; height: 5.4cqw; border-radius: 50%; background: var(--t-amber); color: #2b1a00; font-style: normal; font-weight: 800; font-size: 3cqw; }
+.tour.is-granted .tour-req { opacity: .45; }
+.tour-kidcard { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 2.6cqw; row-gap: 1.4cqw; align-items: center;
+  width: 100%; padding: 3cqw; margin-bottom: 2.2cqw; border-radius: 4.4cqw; background: var(--t-card) !important; box-shadow: 0 .6cqw 2.4cqw rgba(20, 24, 38, .07); }
+.tour-kidcard .tour-av { grid-row: 1 / 3; }
+.tour-kc { min-width: 0; display: flex; flex-direction: column; }
+.tour-kc b { font-size: 3.7cqw; }
+.tour-kc small { color: var(--t-muted); font-size: 2.7cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tour-pill { padding: .8cqw 2.2cqw; border-radius: 99px; font-size: 2.6cqw; font-weight: 700; white-space: nowrap; }
+.tour-pill-way { background: #ffe4f0; color: #c2185b; }
+.tour-pill-school { background: #dff6ee; color: #0e8a5f; }
+.tour-pill-home { background: #fff1dc; color: #b45f06; }
+:root[data-theme="dark"] .tour-pill-way { background: #3a1a2a; color: #ff8cc0; }
+:root[data-theme="dark"] .tour-pill-school { background: #12302a; color: #5ee0b0; }
+:root[data-theme="dark"] .tour-pill-home { background: #3a2a12; color: #ffc26b; }
+.tour-bat { display: inline-flex; align-items: center; gap: 1.2cqw; font-size: 2.6cqw; font-weight: 700; color: var(--t-muted); white-space: nowrap; }
+.tour-bat i { position: relative; width: 6cqw; height: 3cqw; border-radius: .8cqw; border: .35cqw solid currentColor; }
+.tour-bat i::after { content: ""; position: absolute; left: .3cqw; top: .3cqw; bottom: .3cqw; width: calc((100% - .6cqw) * var(--b) / 100); border-radius: .3cqw; background: var(--t-green); }
+.tour-kidcard .tour-bat { grid-column: 2 / 4; }
+
+/* ---------- Қатори фарзандон ---------- */
+.tour-chiprow { display: flex; gap: 1.6cqw; }
+.tour-kchip { display: inline-flex; align-items: center; gap: 1.4cqw; padding: .8cqw 2.4cqw .8cqw .8cqw; border-radius: 99px; background: var(--t-card) !important;
+  font-size: 2.9cqw; font-weight: 700; box-shadow: 0 .4cqw 1.6cqw rgba(20, 24, 38, .1); border: .35cqw solid transparent !important; }
+.tour-kchip .tour-av { width: 5.6cqw; height: 5.6cqw; font-size: 2.6cqw; }
+.tour-kchip.on { border-color: var(--t-primary) !important; color: var(--t-primary) !important; }
+
+/* ---------- Барномаҳо ---------- */
+.tour-card { background: var(--t-card); border-radius: 5cqw; padding: 3.6cqw 4cqw; margin-bottom: 3cqw; box-shadow: 0 .8cqw 3cqw rgba(20, 24, 38, .06); }
+.tour-card > small { color: var(--t-muted); font-weight: 600; }
+.tour-card > strong { display: block; font-size: 7cqw; font-weight: 800; letter-spacing: -.02em; margin: .4cqw 0 2.4cqw; }
+.tour-bars { display: flex; align-items: flex-end; gap: 2.2cqw; height: 20cqw; }
+.tour-bars > span { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 1.2cqw; }
+.tour-bars i { width: 100%; height: 4%; border-radius: 1.4cqw; background: var(--t-primary-soft); transition: height .45s cubic-bezier(.2, .8, .2, 1); }
+.tour-bars > span:last-child i { background: var(--t-primary); }
+.tour-bars em { font-style: normal; font-size: 2.4cqw; color: var(--t-muted); font-weight: 600; }
+.tour-apps { display: flex; flex-direction: column; gap: 2.8cqw; }
+.tour-app { display: flex; align-items: center; gap: 2.6cqw; }
+.tour-ico { display: grid; place-items: center; flex: none; width: 8.6cqw; height: 8.6cqw; border-radius: 2.6cqw; background: var(--c); color: #fff; font-style: normal; font-weight: 800; font-size: 3.4cqw; transition: filter .3s; }
+.tour-app > span { flex: 1; display: flex; flex-direction: column; gap: 1cqw; min-width: 0; }
+.tour-app b { font-size: 3.3cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tour-app em { height: 1.3cqw; border-radius: 1cqw; background: var(--t-line); overflow: hidden; }
+.tour-app em i { display: block; height: 100%; width: var(--w); background: var(--t-primary); border-radius: inherit; transition: width .45s; }
+.tour-app small { color: var(--t-muted); font-weight: 700; font-size: 2.8cqw; white-space: nowrap; }
+.tour-lock { display: grid; place-items: center; flex: none; width: 7.6cqw; height: 7.6cqw; border-radius: 50%; background: var(--t-bg) !important; color: var(--t-muted) !important; transition: background .2s, color .2s; }
+.tour-lock svg { width: 3.8cqw; height: 3.8cqw; }
+.tour-lock[aria-pressed="true"] { background: var(--t-red) !important; color: #fff !important; }
+.tour-app.is-locked .tour-ico { filter: grayscale(1) opacity(.5); }
+.tour-app.is-locked em i { background: var(--t-red); }
 
 /* ---------- Харита ---------- */
 .tour-map { padding: 0; }
-.tour-map .tour-top { position: absolute; z-index: 2; left: 4.5cqw; right: 4.5cqw; top: 14cqw; }
-.tour-map .tour-top > b { color: #141826; text-shadow: 0 1px 0 rgba(255,255,255,.8); }
-.tour-kidchip {
-  align-self: flex-start; display: inline-flex; align-items: center; gap: 2cqw; padding: 1.8cqw 3.4cqw 1.8cqw 2.4cqw;
-  background: #fff; color: #141826; border-radius: 99px; font-weight: 700; font-size: 3.2cqw; box-shadow: 0 2cqw 6cqw rgba(20, 24, 38, .15);
-}
-.tour-kidchip i { width: 2.6cqw; height: 2.6cqw; border-radius: 50%; background: var(--t-pink); box-shadow: 0 0 0 1.2cqw rgba(255, 79, 154, .2); }
-.tour-mapsvg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tour-map .tour-top { position: absolute; z-index: 2; left: 4.5cqw; right: 4.5cqw; top: 13cqw; }
+.tour-map .tour-top > b { color: #141826; text-shadow: 0 1px 0 rgba(255, 255, 255, .8); }
+:root[data-theme="dark"] .tour-map .tour-top > b { color: var(--t-ink); text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+.tour .tour-mapsvg { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none !important; }
+.tour-mapbg { fill: #efeae2; }
+:root[data-theme="dark"] .tour-mapbg { fill: #1d2236; }
 :root[data-theme="dark"] .tour-mapsvg image { filter: brightness(.78) saturate(.85) hue-rotate(195deg) invert(.88) contrast(.9); }
 .tour-route { fill: none; stroke: #4a5be0; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--route, 0)); }
 .tour-fence { fill: rgba(23, 178, 122, .18); stroke: #17b27a; stroke-width: 3; stroke-dasharray: 9 7; transform-box: fill-box; transform-origin: center;
-  transform: scale(0); opacity: 0; transition: transform .7s cubic-bezier(.2, 1.4, .4, 1), opacity .4s; }
-.tour.is-fenced .tour-fence { transform: scale(1); opacity: 1; }
+  transform: scale(0); opacity: 0; transition: transform .5s cubic-bezier(.2, 1.4, .4, 1), opacity .3s; }
+.tour.is-fenced .tour-fence { transform: scale(var(--fr, 1)); opacity: 1; }
 .tour-school circle { fill: #fff; stroke: #17b27a; stroke-width: 3.5; }
 .tour-school path { fill: none; stroke: #141826; stroke-width: 1.8; stroke-linejoin: round; }
-.tour-kid-dot { fill: var(--t-pink); stroke: #fff; stroke-width: 3.5; }
-.tour-kid-wave { fill: var(--t-pink); opacity: .3; transform-box: fill-box; transform-origin: center; animation: tour-wave 1.8s ease-out infinite; }
-.tour-kid text { fill: #fff; font: 800 13px Inter, sans-serif; text-anchor: middle; }
+.tour-pin-dot { stroke: #fff; stroke-width: 3.5; transition: r .2s; }
+.tour-pin-0 .tour-pin-dot, .tour-kid-wave { fill: #ff4f9a; }
+.tour-pin-1 .tour-pin-dot { fill: #8e24aa; }
+.tour-pin-2 .tour-pin-dot { fill: #ef6c00; }
+.tour-pin.on .tour-pin-dot { r: 16px; stroke-width: 4.5; }
+.tour-kid-wave { opacity: .3; transform-box: fill-box; transform-origin: center; animation: tour-wave 1.8s ease-out infinite; }
+.tour-pin text { fill: #fff; font: 800 13px Inter, sans-serif; text-anchor: middle; pointer-events: none; }
 @keyframes tour-wave { from { transform: scale(1); opacity: .45; } to { transform: scale(2.6); opacity: 0; } }
-
-.tour-fab {
-  position: absolute; right: 4.5cqw; bottom: 30cqw; z-index: 2; display: inline-flex; align-items: center; gap: 1.6cqw;
-  padding: 2.8cqw 4.4cqw 2.8cqw 3.4cqw; border-radius: 99px; background: var(--t-primary); color: #fff; font-weight: 800; font-size: 3.6cqw;
-  box-shadow: 0 2.4cqw 6cqw rgba(74, 91, 224, .4);
-}
-.tour-fab b { font-size: 5cqw; line-height: 1; }
-.tour-sheet {
-  position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; padding: 3cqw 5cqw 30cqw; display: flex; flex-direction: column; gap: 2.6cqw;
-  background: var(--t-card); border-radius: 7cqw 7cqw 0 0; box-shadow: 0 -3cqw 10cqw rgba(20, 24, 38, .18);
-  transform: translateY(105%); transition: transform .5s cubic-bezier(.2, .8, .2, 1);
-}
-.tour.is-sheet .tour-sheet { transform: none; }
+.tour-info { position: absolute; z-index: 2; left: 4.5cqw; right: 4.5cqw; bottom: 29cqw; display: flex; align-items: center; gap: 2.4cqw; padding: 2.6cqw;
+  background: var(--t-card); border-radius: 4.4cqw; box-shadow: 0 1.6cqw 5cqw rgba(20, 24, 38, .18); }
+.tour-info > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tour-info b { font-size: 3.6cqw; }
+.tour-info small { color: var(--t-muted); font-size: 2.7cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tour-round { display: grid; place-items: center; flex: none; width: 8.6cqw; height: 8.6cqw; border-radius: 50%; color: #fff !important; }
+.tour-round svg { width: 4.4cqw; height: 4.4cqw; }
+.tour-round-chat { background: var(--t-primary) !important; }
+.tour-round-call { background: var(--t-green) !important; }
+.tour-fab { position: absolute; z-index: 2; right: 4.5cqw; bottom: 45cqw; display: inline-flex; align-items: center; gap: 1.4cqw; padding: 2.2cqw 3.6cqw 2.2cqw 2.8cqw;
+  border-radius: 99px; background: var(--t-primary) !important; color: #fff !important; font-weight: 800; font-size: 3.2cqw; box-shadow: 0 2cqw 5cqw rgba(74, 91, 224, .4); }
+.tour-fab b { font-size: 4.6cqw; line-height: 1; }
+.tour-sheet { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; padding: 3cqw 5cqw 29cqw; display: flex; flex-direction: column; gap: 2.4cqw; margin: 0;
+  background: var(--t-card); border-radius: 7cqw 7cqw 0 0; box-shadow: 0 -3cqw 10cqw rgba(20, 24, 38, .2);
+  transform: translateY(105%); visibility: hidden; transition: transform .35s cubic-bezier(.2, .8, .2, 1), visibility 0s .35s; }
+.tour.is-sheet .tour-sheet { transform: none; visibility: visible; transition: transform .35s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
 .tour-grip { align-self: center; width: 11cqw; height: 1.2cqw; border-radius: 1cqw; background: var(--t-line); }
-.tour-sheet > b { font-size: 5cqw; font-weight: 800; }
+.tour-sheet > b { font-size: 4.8cqw; font-weight: 800; }
 .tour-sheet small { color: var(--t-muted); font-weight: 600; }
-.tour-field {
-  display: flex; align-items: center; gap: 2cqw; min-height: 10cqw; padding: 0 3.4cqw; border-radius: 3.4cqw;
-  border: .5cqw solid var(--t-primary); background: var(--t-bg); font-weight: 600;
-}
+.tour-field { display: flex; align-items: center; gap: 2cqw; min-height: 10cqw; padding: 0 3.4cqw; border-radius: 3.4cqw;
+  border: .5cqw solid var(--t-primary); background: var(--t-bg); font-weight: 600; }
 .tour-field svg { width: 4.4cqw; height: 4.4cqw; flex: none; color: var(--t-primary); }
-.tour-type:empty::before { content: attr(data-ph); color: var(--t-muted); font-weight: 500; }
-.tour-caret { width: .5cqw; height: 4.6cqw; background: var(--t-primary); animation: tour-caret 1s steps(1) infinite; }
-@keyframes tour-caret { 50% { opacity: 0; } }
 .tour-chips { display: flex; gap: 2cqw; }
-.tour-chips i { font-style: normal; padding: 1.6cqw 3.4cqw; border-radius: 99px; background: var(--t-bg); border: .4cqw solid var(--t-line); font-weight: 700; font-size: 3.2cqw; }
-.tour-chips i.on { background: var(--t-primary-soft); border-color: var(--t-primary); color: var(--t-primary); }
-.tour-btn { text-align: center; padding: 3.2cqw; border-radius: 99px; background: var(--t-primary); color: #fff; font-weight: 800; }
-.tour-toast {
-  position: absolute; z-index: 4; left: 5cqw; right: 5cqw; bottom: 30cqw; display: flex; align-items: center; gap: 2.4cqw;
-  padding: 3cqw 4cqw; border-radius: 4cqw; background: #141826; color: #fff; font-weight: 700; font-size: 3.3cqw;
-  opacity: 0; transform: translateY(4cqw); transition: opacity .35s, transform .35s;
-}
+.tour-chips button { padding: 1.6cqw 3.4cqw; border-radius: 99px; background: var(--t-bg) !important; border: .4cqw solid var(--t-line) !important; font-weight: 700; font-size: 3cqw; }
+.tour-chips button.on { background: var(--t-primary-soft) !important; border-color: var(--t-primary) !important; color: var(--t-primary) !important; }
+.tour-btn { text-align: center !important; padding: 3cqw !important; border-radius: 99px; background: var(--t-primary) !important; color: #fff !important; font-weight: 800; }
+.tour-toast { position: absolute; z-index: 6; left: 5cqw; right: 5cqw; bottom: 29cqw; display: flex; align-items: center; gap: 2.4cqw;
+  padding: 3cqw 4cqw; border-radius: 4cqw; background: #141826; color: #fff; font-weight: 700; font-size: 3.2cqw;
+  opacity: 0; transform: translateY(4cqw); transition: opacity .25s, transform .25s; pointer-events: none; }
 .tour-toast svg { width: 5cqw; height: 5cqw; color: #4fe0a0; flex: none; }
 .tour.is-toast .tour-toast { opacity: 1; transform: none; }
+/* Паёми кӯтоҳ дар дигар экранҳо ҳам. */
+.tour-scene:not(.tour-map) ~ .tour-toast { display: none; }
 
 /* ---------- Чат ---------- */
-.tour-chat { display: flex; flex-direction: column; padding-top: 13cqw; padding-bottom: 28cqw; }
-.tour-chathead { display: flex; align-items: center; gap: 3cqw; padding: 2cqw 0 3.5cqw; border-bottom: .3cqw solid var(--t-line); }
+.tour-chat { display: flex; flex-direction: column; padding-top: 12cqw; padding-bottom: 28cqw; }
+.tour-chathead { display: flex; align-items: center; gap: 2.6cqw; padding: 2cqw 0 3cqw; border-bottom: .3cqw solid var(--t-line); }
 .tour-chathead > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; }
-.tour-chathead b { font-size: 4.4cqw; }
-.tour-chathead small { display: inline-flex; align-items: center; gap: 1.4cqw; color: var(--t-green); font-weight: 600; }
+.tour-chathead b { font-size: 4.2cqw; }
+.tour-chathead small { display: inline-flex; align-items: center; gap: 1.4cqw; color: var(--t-green); font-weight: 600; font-size: 2.8cqw; }
 .tour-chathead small i { width: 2cqw; height: 2cqw; border-radius: 50%; background: var(--t-green); }
-.tour-av, .tour-callav { display: grid; place-items: center; border-radius: 50%; background: #e3f2fd; color: #2196f3; font-weight: 800; }
-.tour-av { width: 10cqw; height: 10cqw; font-size: 4.6cqw; }
-.tour-callbtn { display: grid; place-items: center; width: 10cqw; height: 10cqw; border-radius: 50%; background: var(--t-green); color: #fff; }
-.tour-callbtn svg { width: 5cqw; height: 5cqw; }
-.tour-msgs { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 2.4cqw; padding: 3cqw 0; }
-.tour-m { max-width: 78%; padding: 2.6cqw 3.6cqw; border-radius: 4.4cqw; font-size: 3.5cqw; font-weight: 500; transition: opacity .3s, transform .3s; }
+.tour-callbtn { display: grid; place-items: center; width: 9.6cqw; height: 9.6cqw; border-radius: 50%; background: var(--t-green) !important; color: #fff !important; }
+.tour-callbtn svg { width: 4.8cqw; height: 4.8cqw; }
+.tour-msgs { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 2cqw; padding: 2.6cqw 0; overflow: hidden; }
+.tour-m { max-width: 80%; padding: 2.4cqw 3.4cqw; border-radius: 4.2cqw; font-size: 3.3cqw; font-weight: 500; overflow-wrap: anywhere; animation: tour-pop .3s cubic-bezier(.2, 1.3, .4, 1); }
 .tour-m.in { align-self: flex-start; background: var(--t-card); border-bottom-left-radius: 1.2cqw; box-shadow: 0 .6cqw 2cqw rgba(20, 24, 38, .06); }
 .tour-m.out { align-self: flex-end; background: var(--t-primary); color: #fff; border-bottom-right-radius: 1.2cqw; }
-.tour-m[data-m] { display: none; }
-.tour[data-msgs="1"] .tour-m[data-m="1"],
-.tour[data-msgs="2"] .tour-m[data-m="1"], .tour[data-msgs="2"] .tour-m[data-m="2"],
-.tour[data-msgs="3"] .tour-m[data-m="1"], .tour[data-msgs="3"] .tour-m[data-m="3"] { display: block; animation: tour-pop .35s cubic-bezier(.2, 1.3, .4, 1); }
-.tour-typing { display: none; gap: 1.2cqw; }
-.tour[data-msgs="2"] .tour-typing { display: inline-flex !important; }
+.tour-m.tour-typing { display: inline-flex; gap: 1.2cqw; padding: 3cqw 3.6cqw; }
 .tour-typing i { width: 1.8cqw; height: 1.8cqw; border-radius: 50%; background: var(--t-muted); animation: tour-dot 1s ease-in-out infinite; }
 .tour-typing i:nth-child(2) { animation-delay: .15s; } .tour-typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes tour-dot { 50% { transform: translateY(-1.2cqw); opacity: .5; } }
 @keyframes tour-pop { from { transform: scale(.85) translateY(3cqw); opacity: 0; } }
-.tour-compose { display: flex; align-items: center; gap: 2.4cqw; }
-.tour-compose .tour-field { flex: 1; border-color: var(--t-line); background: var(--t-card); border-radius: 99px; }
-.tour-send { display: grid; place-items: center; width: 10cqw; height: 10cqw; border-radius: 50%; background: var(--t-primary); }
+.tour-suggest { display: flex; gap: 1.6cqw; overflow: hidden; margin-bottom: 2cqw; }
+.tour-suggest button { flex: none; padding: 1.4cqw 2.8cqw; border-radius: 99px; background: var(--t-primary-soft) !important; color: var(--t-primary) !important; font-weight: 700; font-size: 2.8cqw; white-space: nowrap; }
+.tour-compose { display: flex; align-items: center; gap: 2.2cqw; margin: 0; }
+.tour-compose input { flex: 1; height: 10cqw; padding: 0 3.6cqw; border-radius: 99px; background: var(--t-card); border: .4cqw solid var(--t-line); font-weight: 500; }
+.tour-compose input::placeholder, .tour-field input::placeholder { color: var(--t-muted); font-weight: 500; }
+.tour-send { display: grid; place-items: center; flex: none; width: 10cqw; height: 10cqw; border-radius: 50%; background: var(--t-primary) !important; }
 .tour-send svg { width: 4.6cqw; height: 4.6cqw; fill: #fff; }
 
 /* ---------- Занг ---------- */
-.tour-call {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4cqw; padding-bottom: 8cqw;
-  background: radial-gradient(80% 50% at 50% 30%, #3b4bd0 0%, #151a3d 70%); color: #fff; z-index: 2;
-}
-.tour-callav { position: relative; width: 26cqw; height: 26cqw; font-size: 11cqw; margin-bottom: 3cqw; background: #e3f2fd; }
+.tour-call { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2cqw; padding-bottom: 8cqw; z-index: 5;
+  background: radial-gradient(80% 50% at 50% 30%, #3b4bd0 0%, #151a3d 70%); color: #fff; }
+.tour-callav { position: relative; display: grid; place-items: center; width: 26cqw; height: 26cqw; border-radius: 50%; margin-bottom: 3cqw; background: #e3f2fd; color: #1e88e5; font-size: 11cqw; font-weight: 800; }
 .tour-callav i { position: absolute; inset: 0; border-radius: 50%; border: .5cqw solid rgba(255, 255, 255, .5); animation: tour-ring 1.8s ease-out infinite; }
 .tour-callav i + i { animation-delay: .9s; }
 @keyframes tour-ring { to { transform: scale(1.7); opacity: 0; } }
-.tour-call > b { font-size: 6.4cqw; }
+.tour-call > b { font-size: 6.2cqw; }
 .tour-calltime { color: rgba(255, 255, 255, .75); font-weight: 600; font-variant-numeric: tabular-nums; }
-.tour-callrow { display: flex; gap: 10cqw; margin-top: 14cqw; }
-.tour-callrow > span { display: flex; flex-direction: column; align-items: center; gap: 1.6cqw; font-size: 3cqw; color: rgba(255,255,255,.8); }
+.tour-callrow { display: flex; gap: 10cqw; margin-top: 12cqw; }
+.tour-callrow > span { display: flex; flex-direction: column; align-items: center; gap: 1.6cqw; font-size: 2.9cqw; color: rgba(255, 255, 255, .8); }
 .tour-callrow i { display: grid; place-items: center; width: 13cqw; height: 13cqw; border-radius: 50%; background: rgba(255, 255, 255, .14); }
 .tour-callrow svg, .tour-end svg { width: 5.4cqw; height: 5.4cqw; }
-.tour-end { display: grid; place-items: center; width: 16cqw; height: 16cqw; border-radius: 50%; background: var(--t-red); margin-top: 6cqw; }
+.tour-end { display: grid; place-items: center; width: 16cqw; height: 16cqw; border-radius: 50%; background: var(--t-red) !important; color: #fff !important; margin-top: 6cqw; }
 .tour-end svg { transform: rotate(135deg); }
 
-/* ---------- Вақти экран ---------- */
-.tour-card { background: var(--t-card); border-radius: 5cqw; padding: 4cqw; margin-bottom: 3.4cqw; box-shadow: 0 .8cqw 3cqw rgba(20, 24, 38, .06); }
-.tour-card > small { color: var(--t-muted); font-weight: 600; }
-.tour-card > strong { display: block; font-size: 7.6cqw; font-weight: 800; letter-spacing: -.02em; margin: .6cqw 0 3cqw; }
-.tour-bars { display: flex; align-items: flex-end; gap: 2.2cqw; height: 26cqw; }
-.tour-bars > span { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 1.4cqw; }
-.tour-bars i { width: 100%; height: 0; border-radius: 1.6cqw; background: var(--t-primary-soft); transition: height .8s cubic-bezier(.2, .8, .2, 1); }
-.tour-bars > span:last-child i { background: var(--t-primary); }
-.tour.is-bars .tour-bars i { height: calc(var(--h) * .78); }
-.tour-bars em { font-style: normal; font-size: 2.6cqw; color: var(--t-muted); font-weight: 600; }
-.tour-apps { display: flex; flex-direction: column; gap: 3.4cqw; }
-.tour-app { position: relative; display: flex; align-items: center; gap: 3cqw; }
-.tour-ico { display: grid; place-items: center; flex: none; width: 9.6cqw; height: 9.6cqw; border-radius: 2.8cqw; background: var(--c); color: #fff; font-style: normal; font-weight: 800; transition: filter .4s; }
-.tour-app > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 1.2cqw; min-width: 0; }
-.tour-app b { font-size: 3.6cqw; }
-.tour-app > span > em { height: 1.4cqw; border-radius: 1cqw; background: var(--t-line); overflow: hidden; }
-.tour-app > span > em i { display: block; height: 100%; width: 0; background: var(--t-primary); border-radius: inherit; transition: width .8s cubic-bezier(.2, .8, .2, 1) .2s; }
-.tour.is-bars .tour-app > span > em i { width: var(--w); }
-.tour-app > small { color: var(--t-muted); font-weight: 700; }
-.tour-lock { display: inline-flex; align-items: center; gap: 1cqw; padding: 1.4cqw 2.4cqw; border-radius: 99px; background: var(--t-bg); color: var(--t-muted); font-size: 2.8cqw; font-weight: 700; transition: background .3s, color .3s; }
-.tour-lock svg { width: 3.6cqw; height: 3.6cqw; }
-.tour-lock em { font-style: normal; display: none; }
-.tour.is-locked .tour-lock { background: var(--t-red); color: #fff; }
-.tour.is-locked .tour-lock em { display: inline; }
-.tour.is-locked [data-app="game"] .tour-ico { filter: grayscale(1) opacity(.55); }
+/* ---------- Дастгоҳҳо ---------- */
+.tour-dev { display: flex; align-items: center; gap: 2.8cqw; padding: 3cqw; margin-bottom: 2.4cqw; border-radius: 4.4cqw; background: var(--t-card); box-shadow: 0 .6cqw 2.4cqw rgba(20, 24, 38, .07); }
+.tour-dev-i { position: relative; flex: none; width: 6.4cqw; height: 10cqw; border-radius: 1.4cqw; border: .6cqw solid var(--t-primary); }
+.tour-dev-i::after { content: ""; position: absolute; left: 50%; bottom: .8cqw; width: 2cqw; height: .5cqw; transform: translateX(-50%); border-radius: 1cqw; background: var(--t-primary); }
+.tour-dev-i.tour-dev-tab { width: 10cqw; height: 7.4cqw; }
+.tour-dev .tour-kc { flex: 1; }
+.tour-seen { display: inline-flex; align-items: center; gap: 1.2cqw; }
+.tour-seen i { width: 1.8cqw; height: 1.8cqw; border-radius: 50%; background: var(--t-muted); }
+.tour-seen i.on { background: var(--t-green); }
+.tour-guard { display: inline-flex; align-items: center; gap: 1.6cqw; margin: 1cqw 0 3cqw; padding: 1.6cqw 3cqw; border-radius: 99px; background: #dff6ee; color: #0e8a5f; font-weight: 700; font-size: 3cqw; }
+:root[data-theme="dark"] .tour-guard { background: #12302a; color: #5ee0b0; }
+.tour-guard svg { width: 4cqw; height: 4cqw; }
+.tour-adddev { display: block; padding: 3cqw; border-radius: 4.4cqw; border: .5cqw dashed var(--t-line); text-align: center; color: var(--t-primary); font-weight: 700; }
 
 /* ---------- Панели поён (мисли барнома) ---------- */
-.tour-nav {
-  position: absolute; z-index: 3; left: 3.3cqw; right: 3.3cqw; bottom: 9.2cqw; height: 16.8cqw; display: flex; align-items: center;
-  background: var(--t-card); border-radius: 7cqw; box-shadow: 0 1cqw 5cqw rgba(20, 24, 38, .12); padding: 0 1.4cqw;
-  opacity: 0; transition: opacity .3s;
-}
-.tour:not([data-scene="home"]):not([data-scene="call"]) .tour-nav { opacity: 1; }
-.tour-nav span { flex: 1; height: 13.6cqw; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8cqw;
-  border-radius: 5cqw; font-size: 2.4cqw; font-weight: 600; color: var(--t-muted); white-space: nowrap; transition: background .3s, color .3s; }
-.tour-nav span.on { background: var(--t-primary-soft); color: var(--t-primary); font-weight: 800; }
+.tour-nav { position: absolute; z-index: 6; left: 3.3cqw; right: 3.3cqw; bottom: 9.2cqw; height: 16.8cqw; display: flex; align-items: center;
+  background: var(--t-card); border-radius: 7cqw; box-shadow: 0 1cqw 5cqw rgba(20, 24, 38, .14); padding: 0 1.4cqw; transition: opacity .2s; }
+.tour[data-scene="call"] .tour-nav { opacity: 0; visibility: hidden; }
+.tour-nav button { flex: 1; height: 13.6cqw; display: flex; flex-direction: column; align-items: center !important; justify-content: center; gap: .8cqw;
+  border-radius: 5cqw; font-size: 2.3cqw; font-weight: 600; color: var(--t-muted) !important; white-space: nowrap; transition: background .2s, color .2s; text-align: center !important; }
+.tour-nav button.on { background: var(--t-primary-soft) !important; color: var(--t-primary) !important; font-weight: 800; }
 .tour-navi { width: 5.2cqw; height: 5.2cqw; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
 .tour-navi-0 { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='7' cy='5' r='2.6'/%3E%3Ccircle cx='17' cy='5' r='2.6'/%3E%3Cpath d='M4 9h6v8H8v5H5v-5H4zM14 9h6l1 7h-2v6h-4v-6h-2z'/%3E%3C/svg%3E"); }
 .tour-navi-1 { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z'/%3E%3C/svg%3E"); }
@@ -175,46 +243,29 @@
 .tour-navi-3 { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h16v12H8l-4 4z'/%3E%3C/svg%3E"); }
 .tour-navi-4 { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='3.2'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1'/%3E%3C/svg%3E"); }
 
-/* ---------- Ангушт ---------- */
-.tour-finger {
-  position: absolute; z-index: 9; left: 0; top: 0; width: 11cqw; height: 11cqw; margin: -5.5cqw 0 0 -5.5cqw; border-radius: 50%;
+/* ---------- Ангушти сайри худкор ---------- */
+.tour-finger { position: absolute; z-index: 9; left: 0; top: 0; width: 10cqw; height: 10cqw; margin: -5cqw 0 0 -5cqw; border-radius: 50%; pointer-events: none;
   background: rgba(255, 255, 255, .55); border: .6cqw solid rgba(20, 24, 38, .35); box-shadow: 0 1.5cqw 4cqw rgba(20, 24, 38, .25);
-  transform: translate(var(--fx, 60cqw), var(--fy, 150cqw)); opacity: 0;
-  transition: transform .7s cubic-bezier(.45, 0, .2, 1), opacity .3s;
-}
-.tour.is-finger .tour-finger { opacity: 1; }
+  transform: translate(var(--fx, 60cqw), var(--fy, 150cqw)); opacity: 0; transition: transform .45s cubic-bezier(.45, 0, .2, 1), opacity .25s; }
+.tour.is-auto .tour-finger { opacity: 1; }
 .tour-finger::after { content: ""; position: absolute; inset: -.6cqw; border-radius: 50%; border: .6cqw solid var(--t-primary); opacity: 0; }
-.tour-finger.tap { animation: tour-press .35s ease; }
-.tour-finger.tap::after { animation: tour-tap .55s ease-out; }
+.tour-finger.tap { animation: tour-press .28s ease; }
+.tour-finger.tap::after { animation: tour-tap .45s ease-out; }
 @keyframes tour-press { 50% { scale: .82; } }
 @keyframes tour-tap { from { opacity: .9; transform: scale(.6); } to { opacity: 0; transform: scale(2.2); } }
 
-/* ---------- Қадамҳо зери телефон ---------- */
-.tour-steps {
-  position: relative; z-index: 4; display: flex; width: max-content; gap: 6px; margin: 22px auto 0; padding: 6px;
-  list-style: none; background: var(--surface); border-radius: 99px; box-shadow: 0 10px 30px rgba(18, 24, 90, .12); white-space: nowrap;
-}
-.tour-steps li { display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 6px; border-radius: 99px; font-size: .72rem; font-weight: 700; color: var(--muted); transition: background .3s, color .3s; }
-.tour-steps li span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--soft); font-size: .66rem; }
-.tour-steps li.on { background: var(--blue-soft); color: var(--blue); }
-.tour-steps li.on span { background: var(--blue); color: #fff; }
-@media (max-width: 860px) {
-  .tour-steps { margin-top: 16px; max-width: calc(100vw - 32px); overflow: hidden; }
-  .tour-steps li { font-size: .64rem; padding-right: 8px; }
-  .tour-steps li:not(.on) { padding-right: 6px; }
-  .tour-steps li:not(.on) { font-size: 0; gap: 0; }
-  .tour-steps li:not(.on) span { font-size: .62rem; }
-}
+/* ---------- Матни зери телефон ---------- */
+.tour-hint { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 300px; margin: 18px auto 0; color: var(--muted); font-size: .78rem; font-weight: 600; text-align: center; }
+.tour-hint span { flex: none; padding: 3px 9px; border-radius: 99px; background: #f5a524; color: #2b1a00; font-size: .66rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+
+/* Чипҳои ороишӣ экрани демоҳоро напӯшонанд: батарея дар худи телефон аст. */
+.hx-chip-battery { display: none !important; }
+@media (max-width: 860px) { .hx-chip-place { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .tour, .tour-steps { display: none; }
+  .tour *, .tour *::before, .tour *::after { animation: none !important; transition: none !important; }
 }
-
-/* Қоидаи умумии svg-и сайт андозаи хурд медиҳад — харита бояд тамоми экранро пур кунад. */
-.tour .tour-mapsvg { width: 100% !important; height: 100% !important; max-width: none !important; }
-/* Чипи батарея майдонҳои навиштанро напӯшонад: болотар ва берунтар аз экран. */
-.hx-chip-battery { top: 9% !important; right: -10% !important; }
-@media (max-width: 860px) { .hx-chip-battery { right: 0 !important; } }
-.tour-mapbg { fill: #efeae2; }
-:root[data-theme="dark"] .tour-mapbg { fill: #1d2236; }
-:root[data-theme="dark"] .tour-map .tour-top > b { color: var(--t-ink); text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+.tour-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2cqw; }
+.tour-sum span { display: flex; flex-direction: column; gap: .6cqw; padding: 2.8cqw 2.4cqw; border-radius: 4cqw; background: var(--t-card); box-shadow: 0 .6cqw 2.4cqw rgba(20, 24, 38, .07); }
+.tour-sum b { font-size: 3.6cqw; font-weight: 800; white-space: nowrap; }
+.tour-sum small { color: var(--t-muted); font-size: 2.5cqw; line-height: 1.2; }

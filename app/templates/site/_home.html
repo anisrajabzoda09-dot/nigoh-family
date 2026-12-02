@@ -141,14 +141,53 @@
          'screen_time': 'Screen time', 'today': 'Today', 'total': '2 h 14 m', 'min': 'min', 'blocked': 'Blocked', 'days': ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
          'steps': ['Map', 'Safe place', 'Chat', 'Call', 'Screen time']}
 }[lang | default('tg')] %}
+{% set K = {
+  'tg': {'demo': 'Демо', 'sum_t': 'Имрӯз дар оила', 'sum': [['4 с 13 д', 'вақти экран'], ['3', 'барнома маҳкам'], ['2', 'ҷои бехатар']],  'demo_label': 'Демои барномаи NIGOH Family — пахш кунед ва санҷед', 'try': 'Пахш кунед ва санҷед: харита, чат, барномаҳо. Маълумот намунавӣ аст.',
+         'hello': 'Салом, Фарида!', 'state': 'Ҳолати имрӯзаи оилаи шумо', 'tasks': 'Корҳои имрӯз', 'req': 'Дархости вақт', 'req_sub': 'Мадина 15 дақиқа илова мепурсад',
+         'kids_t': 'Фарзандон', 'kids_n': '3 нафар', 'age': 'сола', 'devices': 'Дастгоҳҳо', 'guard': 'Ҳимоя фаъол', 'add_dev': 'Пайваст кардани дастгоҳ',
+         'chat_btn': 'Чат', 'call_btn': 'Занг', 'send': 'Фиристодан',
+         'kids': [['Алиҷон', 10, 'Samsung Galaxy A15', 88, 'way', 'Дар роҳ', 'кӯчаи Бухоро', 'Android 14', 'ҳозир'],
+                  ['Мадина', 13, 'Xiaomi Redmi Note 13', 54, 'school', 'Дар мактаб', 'Мактаби №1', 'Android 14', '2 дақ пеш'],
+                  ['Сомон', 7, 'Samsung Galaxy Tab A9', 100, 'home', 'Дар хона', 'Хона', 'Android 13', '15 дақ пеш']],
+         'units': ['с', 'д'], 'default': 'Хуб, модар 👍', 'suggest': ['Куҷоӣ?', 'Ба мактаб расидӣ?', 'Баъди дарс хона биё'],
+         'replies': [['куҷо', 'Ман дар {place}, ҳамааш хуб 🚶'], ['мактаб', 'Ҳа, расидам! Ҳозир дарс сар мешавад 👋'], ['хона', 'Хуб, баъди дарс рост ба хона меоям 🏠'], ['салом', 'Салом, модар! 😊']],
+         'saved': '{name} — ҳудуди бехатар', 'locked': '{app} маҳкам шуд', 'unlocked': '{app} кушода шуд', 'granted': 'Ба Мадина 15 дақиқа илова шуд'},
+  'ru': {'demo': 'Демо', 'sum_t': 'Сегодня в семье', 'sum': [['4 ч 13 м', 'экранное время'], ['3', 'закрытых приложения'], ['2', 'безопасных места']],  'demo_label': 'Демо приложения NIGOH Family — нажимайте и пробуйте', 'try': 'Нажимайте и пробуйте: карта, чат, приложения. Данные примерные.',
+         'hello': 'Здравствуйте, Фарида!', 'state': 'Как дела у вашей семьи сегодня', 'tasks': 'Дела на сегодня', 'req': 'Запрос времени', 'req_sub': 'Мадина просит ещё 15 минут',
+         'kids_t': 'Дети', 'kids_n': '3 ребёнка', 'age': 'лет', 'devices': 'Устройства', 'guard': 'Защита включена', 'add_dev': 'Подключить устройство',
+         'chat_btn': 'Чат', 'call_btn': 'Звонок', 'send': 'Отправить',
+         'kids': [['Алиджон', 10, 'Samsung Galaxy A15', 88, 'way', 'В пути', 'ул. Бухоро', 'Android 14', 'сейчас'],
+                  ['Мадина', 13, 'Xiaomi Redmi Note 13', 54, 'school', 'В школе', 'Школа №1', 'Android 14', '2 мин назад'],
+                  ['Сомон', 7, 'Samsung Galaxy Tab A9', 100, 'home', 'Дома', 'Дом', 'Android 13', '15 мин назад']],
+         'units': ['ч', 'м'], 'default': 'Хорошо, мама 👍', 'suggest': ['Ты где?', 'Дошёл до школы?', 'После уроков домой'],
+         'replies': [['где', 'Я: {place}, всё хорошо 🚶'], ['школ', 'Да, я на месте! Сейчас урок 👋'], ['дом', 'Хорошо, после уроков сразу домой 🏠'], ['привет', 'Привет, мама! 😊']],
+         'saved': '{name} — безопасная зона', 'locked': '{app} закрыто', 'unlocked': '{app} открыто', 'granted': 'Мадине добавлено 15 минут'},
+  'en': {'demo': 'Demo', 'sum_t': 'Family today', 'sum': [['4 h 13 m', 'screen time'], ['3', 'apps blocked'], ['2', 'safe places']],  'demo_label': 'NIGOH Family app demo — tap around and try it', 'try': 'Tap and try: map, chat, apps. Sample data only.',
+         'hello': 'Hi, Farida!', 'state': 'Your family today', 'tasks': 'To do today', 'req': 'Time request', 'req_sub': 'Madina asks for 15 more minutes',
+         'kids_t': 'Children', 'kids_n': '3 children', 'age': 'y/o', 'devices': 'Devices', 'guard': 'Protection on', 'add_dev': 'Connect a device',
+         'chat_btn': 'Chat', 'call_btn': 'Call', 'send': 'Send',
+         'kids': [['Alijon', 10, 'Samsung Galaxy A15', 88, 'way', 'On the way', 'Bukhoro St.', 'Android 14', 'now'],
+                  ['Madina', 13, 'Xiaomi Redmi Note 13', 54, 'school', 'At school', 'School No. 1', 'Android 14', '2 min ago'],
+                  ['Somon', 7, 'Samsung Galaxy Tab A9', 100, 'home', 'At home', 'Home', 'Android 13', '15 min ago']],
+         'units': ['h', 'm'], 'default': 'Okay, Mum 👍', 'suggest': ['Where are you?', 'Did you get to school?', 'Come home after class'],
+         'replies': [['where', 'I’m at {place}, all good 🚶'], ['school', 'Yes, I’m here! Class is starting 👋'], ['home', 'Okay, straight home after class 🏠'], ['hi', 'Hi, Mum! 😊']],
+         'saved': '{name} — safe zone', 'locked': '{app} blocked', 'unlocked': '{app} unblocked', 'granted': 'Madina got 15 more minutes'}
+}[lang | default('tg')] %}
+{% set D = {'kids': K.kids, 'units': K.units, 'default': K.default, 'replies': K.replies, 'calling': T.calling,
+  'saved': K.saved, 'locked': K.locked, 'unlocked': K.unlocked, 'granted': K.granted, 'place': T.place_name,
+  'apps': [
+    [['YouTube', 48, '#ff3d3d', 0], ['Roblox', 35, '#e8384f', 0], ['Telegram', 22, '#2aa8e0', 0], ['Duolingo', 12, '#58cc02', 0]],
+    [['Instagram', 34, '#d6249f', 0], ['TikTok', 28, '#25292f', 1], ['Khan Academy', 25, '#14bf96', 0], ['YouTube', 18, '#ff3d3d', 0]],
+    [['YouTube Kids', 12, '#ff3d3d', 0], ['Minecraft', 6, '#6aa84f', 0]]],
+  'bars': [[42, 66, 38, 74, 55, 90, 61], [70, 58, 81, 64, 77, 52, 88], [20, 35, 18, 30, 26, 44, 15]]} %}
 {% from "site/_icons.html" import icon %}
 {% block title %}{{ H.title }}{% endblock %}
 {% block description %}{{ H.description }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="/static/css/home.css?v={{ app_version }}-3">
 <link rel="stylesheet" href="/static/css/home-motion.css?v={{ app_version }}-4">
 <script src="/static/js/home-motion.js?v={{ app_version }}-3" defer></script>
-<link rel="stylesheet" href="/static/css/phone-tour.css?v={{ app_version }}-1">
-<script src="/static/js/phone-tour.js?v={{ app_version }}-1" defer></script>{% endblock %}
+<link rel="stylesheet" href="/static/css/phone-tour.css?v={{ app_version }}-2">
+<script src="/static/js/phone-tour.js?v={{ app_version }}-2" defer></script>{% endblock %}
 {% block content %}
 <div class="nx-intro" aria-hidden="true">
   <div class="nx-intro-glow"></div>
@@ -175,76 +214,96 @@
         </div>
         <p class="family-free">{{ icon('check') }}{{ H.free }}<span>Android 8.0+</span>{% if apk and apk.available %}<span>v{{ apk.version }} · {{ apk.size_label }}</span>{% endif %}</p>
       </div>
-      <div class="hx-stage" aria-hidden="true">
-        <span class="hx-ring"></span><span class="hx-ring hx-ring-2"></span>
-        <figure class="hx-photo"><img src="/static/images/photos/hero-family.webp" width="720" height="900" alt="" fetchpriority="high"></figure>
+      <div class="hx-stage">
+        <span class="hx-ring" aria-hidden="true"></span><span class="hx-ring hx-ring-2" aria-hidden="true"></span>
+        <figure class="hx-photo" aria-hidden="true"><img src="/static/images/photos/hero-family.webp" width="720" height="900" alt="" fetchpriority="high"></figure>
         <div class="hx-tilt">
-          <div class="device">
+          <div class="device device-android" role="group" aria-label="{{ K.demo_label }}">
             <div class="device-screen">
-              <div class="device-status"><span class="device-time">9:41</span><span class="device-island"></span><span class="device-icons"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0Z"/><path d="M3.4 6.8a6.5 6.5 0 0 1 9.2 0l-1.5 1.5a4.4 4.4 0 0 0-6.2 0Z"/><path d="M1.2 4.6a9.6 9.6 0 0 1 13.6 0l-1.5 1.5a7.5 7.5 0 0 0-10.6 0Z"/></svg><span class="device-battery"><i></i></span></span></div>
+              <div class="device-status" aria-hidden="true"><span class="device-time">08:12</span><span class="device-cam"></span><span class="device-icons"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0Z"/><path d="M3.4 6.8a6.5 6.5 0 0 1 9.2 0l-1.5 1.5a4.4 4.4 0 0 0-6.2 0Z"/><path d="M1.2 4.6a9.6 9.6 0 0 1 13.6 0l-1.5 1.5a7.5 7.5 0 0 0-10.6 0Z"/></svg><b>88%</b><span class="device-battery"><i></i></span></span></div>
               <img class="device-shot device-shot-light" src="/static/images/app/parent-home-light.webp" width="786" height="1704" alt="" fetchpriority="high">
               <img class="device-shot device-shot-dark" src="/static/images/app/parent-home-dark.webp" width="786" height="1704" alt="" loading="lazy">
               <div class="tour" data-tour>
-                <div class="tour-scene tour-map">
-                  <div class="tour-top"><b>{{ T.map }}</b><span class="tour-kidchip"><i></i>{{ T.kid }} · {{ T.where }}</span></div>
-                  <svg class="tour-mapsvg" viewBox="555 -150 320 650" preserveAspectRatio="xMidYMid slice">
+                <span class="tour-demo" aria-hidden="true">{{ K.demo }}</span>
+
+                <section class="tour-scene tour-home" data-name="home" aria-label="{{ T.nav[0] }}">
+                  <div class="tour-top"><b>{{ T.nav[0] }}</b></div>
+                  <div class="tour-hello"><span class="tour-av tour-av-p">{{ K.hello.split(' ')[-1][0] }}</span><span><b>{{ K.hello }}</b><small>{{ K.state }}</small></span></div>
+                  <small class="tour-h">{{ K.tasks }}</small>
+                  <button class="tour-req" type="button" data-act="req"><span class="tour-req-i">{{ icon('time') }}</span><span><b>{{ K.req }}</b><small>{{ K.req_sub }}</small></span><i>1</i></button>
+                  <small class="tour-h">{{ K.kids_t }}<em>{{ K.kids_n }}</em></small>
+                  {% for k in K.kids %}<button class="tour-kidcard" type="button" data-act="kid-map" data-kid="{{ loop.index0 }}"><span class="tour-av tour-av-{{ loop.index0 }}">{{ k[0][0] }}</span><span class="tour-kc"><b>{{ k[0] }}</b><small>{{ k[1] }} {{ K.age }} · {{ k[2] }}</small></span><span class="tour-pill tour-pill-{{ k[4] }}">{{ k[5] }}</span><span class="tour-bat"><i style="--b:{{ k[3] }}"></i>{{ k[3] }}%</span></button>{% endfor %}
+                  <small class="tour-h">{{ K.sum_t }}</small>
+                  <div class="tour-sum">{% for v in K.sum %}<span><b>{{ v[0] }}</b><small>{{ v[1] }}</small></span>{% endfor %}</div>
+                </section>
+
+                <section class="tour-scene tour-stats" data-name="apps" aria-label="{{ T.nav[1] }}">
+                  <div class="tour-top"><b>{{ T.screen_time }}</b><span class="tour-chiprow">{% for k in K.kids %}<button type="button" class="tour-kchip" data-act="kid" data-kid="{{ loop.index0 }}"><span class="tour-av tour-av-{{ loop.index0 }}">{{ k[0][0] }}</span>{{ k[0] }}</button>{% endfor %}</span></div>
+                  <div class="tour-card">
+                    <small>{{ T.today }}</small><strong data-total></strong>
+                    <span class="tour-bars">{% for i in range(7) %}<span><i></i><em>{{ T.days[i] }}</em></span>{% endfor %}</span>
+                  </div>
+                  <div class="tour-card tour-apps" data-apps></div>
+                </section>
+
+                <section class="tour-scene tour-map" data-name="map" aria-label="{{ T.nav[2] }}">
+                  <div class="tour-top"><b>{{ T.map }}</b><span class="tour-chiprow">{% for k in K.kids %}<button type="button" class="tour-kchip" data-act="kid" data-kid="{{ loop.index0 }}"><span class="tour-av tour-av-{{ loop.index0 }}">{{ k[0][0] }}</span>{{ k[0] }}</button>{% endfor %}</span></div>
+                  <svg class="tour-mapsvg" viewBox="555 -150 320 650" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                     <rect class="tour-mapbg" x="0" y="-400" width="1110" height="1200"/>
                     <image href="/static/images/map/dushanbe-route.webp" x="0" y="0" width="1110" height="584"/>
                     <circle class="tour-fence" cx="779.1" cy="79.8" r="62"/>
                     <path class="tour-route" pathLength="1" d="M315.7 484.3 L322.8 504.2 L326.5 503.4 L330.1 502.4 L333.3 501.1 L335.5 500.0 L336.4 499.4 L337.0 498.5 L337.2 497.0 L336.9 494.9 L336.2 492.0 L335.3 489.0 L326.4 464.0 L326.2 463.0 L326.4 462.0 L327.1 461.1 L331.6 457.0 L332.4 456.0 L332.6 454.8 L332.4 453.2 L331.8 451.5 L328.2 440.7 L368.2 429.3 L365.7 420.5 L440.1 399.7 L451.2 396.7 L457.0 395.0 L459.3 394.1 L461.1 392.9 L462.6 391.7 L464.4 390.1 L489.1 369.6 L511.8 350.7 L515.4 347.6 L525.9 338.9 L551.7 317.1 L606.6 269.5 L619.7 258.3 L630.1 249.5 L641.4 239.8 L658.5 225.3 L675.5 210.8 L701.8 188.2 L696.6 181.9 L700.9 178.3 L705.5 174.2 L711.8 168.7 L716.3 164.8 L721.2 163.6 L794.3 100.3 L784.6 86.7 L779.1 79.8"/>
                     <g class="tour-school" transform="translate(779.1 79.8)"><circle r="15"/><path d="M-7-1 0-5 7-1 0 3Z M-4 1v4c2 2 6 2 8 0v-4"/></g>
-                    <g class="tour-kid" transform="translate(603.4 272.2)"><circle class="tour-kid-wave" r="15"/><circle class="tour-kid-dot" r="12"/><text y="4.5">{{ T.kid[0] }}</text></g>
+                    <g class="tour-pin tour-pin-2" data-pin="2" transform="translate(640 430)"><circle class="tour-pin-dot" r="12"/><text y="4.5">{{ K.kids[2][0][0] }}</text></g>
+                    <g class="tour-pin tour-pin-1" data-pin="1" transform="translate(806 116)"><circle class="tour-pin-dot" r="12"/><text y="4.5">{{ K.kids[1][0][0] }}</text></g>
+                    <g class="tour-pin tour-pin-0" data-pin="0" transform="translate(603.4 272.2)"><circle class="tour-kid-wave" r="15"/><circle class="tour-pin-dot" r="12"/><text y="4.5">{{ K.kids[0][0][0] }}</text></g>
                   </svg>
-                  <span class="tour-fab" data-t="fab"><b>+</b>{{ T.add_place }}</span>
-                  <div class="tour-sheet">
+                  <div class="tour-info"><span class="tour-av" data-info-av></span><span><b data-info-name></b><small data-info-place></small></span><button type="button" class="tour-round tour-round-chat" data-act="chat" aria-label="{{ K.chat_btn }}">{{ icon('chat') }}</button><button type="button" class="tour-round tour-round-call" data-act="call" aria-label="{{ K.call_btn }}">{{ icon('phone') }}</button></div>
+                  <button type="button" class="tour-fab" data-act="sheet"><b>+</b>{{ T.add_place }}</button>
+                  <form class="tour-sheet" data-sheet>
                     <i class="tour-grip"></i><b>{{ T.new_place }}</b>
-                    <span class="tour-field">{{ icon('location') }}<span class="tour-type" data-type="{{ T.place_name }}"></span><i class="tour-caret"></i></span>
+                    <label class="tour-field">{{ icon('location') }}<input type="text" name="place" placeholder="{{ T.place_name }}" aria-label="{{ T.new_place }}" maxlength="40" autocomplete="off"></label>
                     <small>{{ T.radius }}</small>
-                    <span class="tour-chips"><i>100 м</i><i class="on">200 м</i><i>300 м</i></span>
-                    <span class="tour-btn" data-t="save">{{ T.save }}</span>
-                  </div>
-                  <div class="tour-toast">{{ icon('check') }}{{ T.saved }}</div>
-                </div>
-                <div class="tour-scene tour-chat">
-                  <div class="tour-chathead"><span class="tour-av">{{ T.kid[0] }}</span><span><b>{{ T.kid }}</b><small><i></i>{{ T.online }}</small></span><span class="tour-callbtn" data-t="call">{{ icon('phone') }}</span></div>
-                  <div class="tour-msgs">
-                    <div class="tour-m in">{{ T.msg0 }}</div>
-                    <div class="tour-m out" data-m="1">{{ T.msg_out }}</div>
-                    <div class="tour-m in tour-typing" data-m="2"><i></i><i></i><i></i></div>
-                    <div class="tour-m in" data-m="3">{{ T.msg_in }}</div>
-                  </div>
-                  <div class="tour-compose"><span class="tour-field"><span class="tour-type" data-type="{{ T.msg_out }}" data-ph="{{ T.compose }}"></span><i class="tour-caret"></i></span><span class="tour-send" data-t="send"><svg viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg></span></div>
-                </div>
-                <div class="tour-scene tour-call">
-                  <span class="tour-callav"><i></i><i></i>{{ T.kid[0] }}</span>
-                  <b>{{ T.kid }}</b>
-                  <small class="tour-calltime" data-calling="{{ T.calling }}">{{ T.calling }}</small>
-                  <span class="tour-callrow"><span><i>{{ icon('chat') }}</i>{{ T.mute }}</span><span><i>{{ icon('phone') }}</i>{{ T.speaker }}</span></span>
-                  <span class="tour-end" data-t="end">{{ icon('phone') }}</span>
-                </div>
-                <div class="tour-scene tour-stats">
-                  <div class="tour-top"><b>{{ T.screen_time }}</b></div>
-                  <div class="tour-card">
-                    <small>{{ T.today }}</small><strong>{{ T.total }}</strong>
-                    <span class="tour-bars">{% for h in [42, 66, 38, 74, 55, 90, 61] %}<span><i style="--h:{{ h }}%"></i><em>{{ T.days[loop.index0] }}</em></span>{% endfor %}</span>
-                  </div>
-                  <div class="tour-card tour-apps">
-                    {% for a in [['YouTube', 48, '#ff3d3d', 'video'], ['Roblox', 35, '#e8384f', 'game'], ['Telegram', 22, '#2aa8e0', 'chat']] %}
-                    <span class="tour-app" data-app="{{ a[3] }}"><i class="tour-ico" style="--c:{{ a[2] }}">{{ a[0][0] }}</i><span><b>{{ a[0] }}</b><em><i style="--w:{{ a[1] * 2 }}%"></i></em></span><small>{{ a[1] }} {{ T.min }}</small>{% if a[3] == 'game' %}<span class="tour-lock" data-t="lock">{{ icon('lock') }}<em>{{ T.blocked }}</em></span>{% endif %}</span>
-                    {% endfor %}
-                  </div>
-                </div>
-                <nav class="tour-nav" aria-hidden="true">{% for n in T.nav %}<span data-tab="{{ loop.index0 }}"><i class="tour-navi tour-navi-{{ loop.index0 }}"></i>{{ n }}</span>{% endfor %}</nav>
-                <span class="tour-finger"></span>
+                    <span class="tour-chips"><button type="button" data-act="radius">100 м</button><button type="button" data-act="radius" class="on">200 м</button><button type="button" data-act="radius">300 м</button></span>
+                    <button class="tour-btn" type="submit">{{ T.save }}</button>
+                  </form>
+                  <div class="tour-toast" role="status">{{ icon('check') }}<span data-toast></span></div>
+                </section>
+
+                <section class="tour-scene tour-chat" data-name="chat" aria-label="{{ T.nav[3] }}">
+                  <div class="tour-chathead"><span class="tour-av" data-chat-av></span><span><b data-chat-name></b><small><i></i>{{ T.online }}</small></span><button type="button" class="tour-callbtn" data-act="call" aria-label="{{ K.call_btn }}">{{ icon('phone') }}</button></div>
+                  <div class="tour-msgs" data-msgs aria-live="polite"></div>
+                  <div class="tour-suggest">{% for q in K.suggest %}<button type="button" data-act="say">{{ q }}</button>{% endfor %}</div>
+                  <form class="tour-compose" data-compose><input type="text" name="msg" placeholder="{{ T.compose }}" aria-label="{{ T.compose }}" maxlength="80" autocomplete="off"><button type="submit" class="tour-send" aria-label="{{ K.send }}"><svg viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg></button></form>
+                </section>
+
+                <section class="tour-scene tour-call" data-name="call" aria-label="{{ K.call_btn }}">
+                  <span class="tour-callav"><i></i><i></i><b data-call-av></b></span>
+                  <b data-call-name></b>
+                  <small class="tour-calltime" data-calltime></small>
+                  <span class="tour-callrow" aria-hidden="true"><span><i>{{ icon('chat') }}</i>{{ T.mute }}</span><span><i>{{ icon('phone') }}</i>{{ T.speaker }}</span></span>
+                  <button type="button" class="tour-end" data-act="end" aria-label="{{ T.end }}">{{ icon('phone') }}</button>
+                </section>
+
+                <section class="tour-scene tour-devices" data-name="devices" aria-label="{{ K.devices }}">
+                  <div class="tour-top"><b>{{ K.devices }}</b></div>
+                  {% for k in K.kids %}<div class="tour-dev"><span class="tour-dev-i{{ ' tour-dev-tab' if 'Tab' in k[2] else '' }}"></span><span class="tour-kc"><b>{{ k[2] }}</b><small>{{ k[0] }} · {{ k[7] }}</small><small class="tour-seen"><i{% if loop.index0 == 0 %} class="on"{% endif %}></i>{{ k[8] }}</small></span><span class="tour-bat"><i style="--b:{{ k[3] }}"></i>{{ k[3] }}%</span></div>{% endfor %}
+                  <span class="tour-guard">{{ icon('shield') }}{{ K.guard }}</span>
+                  <span class="tour-adddev">+ {{ K.add_dev }}</span>
+                </section>
+
+                <nav class="tour-nav" aria-label="{{ K.demo }}">{% for n in T.nav %}<button type="button" data-act="go" data-go="{{ ['home', 'apps', 'map', 'chat', 'devices'][loop.index0] }}"><i class="tour-navi tour-navi-{{ loop.index0 }}"></i>{{ n }}</button>{% endfor %}</nav>
+                <span class="tour-finger" aria-hidden="true"></span>
               </div>
-              <span class="device-home"></span>
+              <span class="device-home" aria-hidden="true"></span>
             </div>
           </div>
-          <ol class="tour-steps">{% for st in T.steps %}<li data-step="{{ loop.index }}"><span>{{ loop.index }}</span>{{ st }}</li>{% endfor %}</ol>
+          <p class="tour-hint"><span>{{ K.demo }}</span>{{ K.try }}</p>
         </div>
-        <div class="hx-chip hx-chip-place"><span class="hx-pulse"></span><div><b>{{ X.place }}</b><small>{{ X.now }}</small></div></div>
-        <div class="hx-chip hx-chip-battery">{{ icon('battery') }}<div><b>88%</b><small>{{ X.battery }}</small></div></div>
-        <div class="hx-chip hx-chip-safe">{{ icon('shield') }}<b>{{ X.safe }}</b></div>
+        <script type="application/json" id="tour-data">{{ D | tojson }}</script>
+        <div class="hx-chip hx-chip-place" aria-hidden="true"><span class="hx-pulse"></span><div><b>{{ X.place }}</b><small>{{ X.now }}</small></div></div>
+        <div class="hx-chip hx-chip-battery" aria-hidden="true">{{ icon('battery') }}<div><b>88%</b><small>{{ X.battery }}</small></div></div>
+        <div class="hx-chip hx-chip-safe" aria-hidden="true">{{ icon('shield') }}<b>{{ X.safe }}</b></div>
       </div>
     </div>
     <div class="hx-marquee" aria-hidden="true"><div class="hx-marquee-track">{% for _ in range(2) %}{% for item in X.marquee %}<span>{{ icon('check') }}{{ item }}</span>{% endfor %}{% endfor %}</div></div>
