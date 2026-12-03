@@ -15,6 +15,7 @@ class LocationPoint(Base):
     longitude = Column(Float, nullable=False)
     accuracy = Column(Float, nullable=True)
     battery_level = Column(Integer, nullable=True)
+    address = Column(String, nullable=True)
     created_at = Column(DateTime, server_default=func.now(), index=True)
 
     def to_dict(self):
@@ -25,6 +26,7 @@ class LocationPoint(Base):
             "longitude": self.longitude,
             "accuracy": self.accuracy,
             "battery_level": self.battery_level,
+            "address": self.address,
             "created_at": str(self.created_at) if self.created_at else None,
         }
 

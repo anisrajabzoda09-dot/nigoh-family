@@ -11,7 +11,7 @@ from app.models.app_rule import AppRule
 from app.models.review import Review
 from app.models.chat import ChatMessage
 from app.models.analytics import SiteAnalytics
-from app.models.app_usage import AppUsageDaily
+from app.models.app_usage import AppDataDaily, AppUsageDaily  # noqa: F401  (create_all)
 from app.models.web_visit import MediaView, WebVisitDaily  # noqa: F401  (create_all)
 from app.models.extension_request import AppExtensionRequest
 from app.models.app_bundle import AppBundle
@@ -84,10 +84,15 @@ def init_db():
             ("bonus_date", "TEXT"),
             ("installed_at", "DATETIME"),
             ("removed_at", "DATETIME"),
+            ("daily_data_limit_mb", "INTEGER DEFAULT 0"),
         ):
             if column not in app_rule_cols:
                 conn.execute(text(f"ALTER TABLE app_rules ADD COLUMN {column} {ddl}"))
                 conn.commit()
+        point_cols = [r[1] for r in conn.execute(text("PRAGMA table_info(location_points)")).fetchall()]
+        if point_cols and "address" not in point_cols:
+            conn.execute(text("ALTER TABLE location_points ADD COLUMN address TEXT"))
+            conn.commit()
         place_cols = [r[1] for r in conn.execute(text("PRAGMA table_info(safe_places)")).fetchall()]
         if place_cols and "rules_json" not in place_cols:
             conn.execute(text("ALTER TABLE safe_places ADD COLUMN rules_json TEXT"))
@@ -106,6 +111,7 @@ def init_db():
             ("current_place_id", "INTEGER"),
             ("low_battery_notified", "INTEGER DEFAULT 0"),
             ("offline_notified", "INTEGER DEFAULT 0"),
+            ("seen_at", "DATETIME"),
         ):
             if column not in cols:
                 conn.execute(text(f"ALTER TABLE children ADD COLUMN {column} {ddl}"))

@@ -33,3 +33,21 @@ class AppUsageDaily(Base):
             "last_used_at": self.last_used_at.isoformat() if self.last_used_at else None,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,
         }
+
+
+class AppDataDaily(Base):
+    """Трафики интернети як барнома дар як рӯз (мобилӣ ва Wi-Fi, бо байт)."""
+
+    __tablename__ = "app_data_daily"
+
+    id = Column(Integer, primary_key=True, autoincrement=True, index=True)
+    child_id = Column(Integer, ForeignKey("children.id"), nullable=False, index=True)
+    package_name = Column(String, nullable=False, index=True)
+    usage_date = Column(Date, nullable=False, index=True)
+    mobile_bytes = Column(Integer, nullable=False, default=0)
+    wifi_bytes = Column(Integer, nullable=False, default=0)
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("child_id", "package_name", "usage_date", name="uix_data_child_package_date"),
+    )

@@ -85,6 +85,7 @@ class AppControlUpdateRequest(BaseModel):
     daily_limit_minutes: Optional[int] = Field(default=None, ge=0, le=1440)
     schedule: Optional[AppSchedule] = None
     always_allowed: Optional[bool] = None
+    daily_data_limit_mb: Optional[int] = Field(default=None, ge=0, le=100_000)
 
 
 class UsageReportItem(BaseModel):

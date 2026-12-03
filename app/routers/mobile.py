@@ -50,7 +50,7 @@ from app.crud.crud_chat import (
 )
 from app.models.child import Child
 from app.models.app_rule import AppRule
-from app.models.app_usage import AppUsageDaily
+from app.models.app_usage import AppDataDaily, AppUsageDaily
 from app.models.extension_request import AppExtensionRequest
 from app.models.app_bundle import AppBundle
 from app.models.chat import ChatMessage
@@ -133,7 +133,7 @@ def _get_owned_child(db: Session, user: dict, child_id: int) -> Child:
     return child
 
 
-def _rule_payload(rule: AppRule, usage: Optional[AppUsageDaily] = None) -> dict:
+def _rule_payload(rule: AppRule, usage: Optional[AppUsageDaily] = None, data: Optional[AppDataDaily] = None) -> dict:
     """Маълумоти ёрирасони қоида payload-ро омода карда, ба caller бармегардонад."""
 
     minutes = usage.minutes if usage else 0
@@ -155,6 +155,8 @@ def _rule_payload(rule: AppRule, usage: Optional[AppUsageDaily] = None) -> dict:
         "usage_minutes_today": minutes,
         "usage_percent": min(100, round(minutes * 100 / limit)) if limit else 0,
         "is_limit_exceeded": bool(limit and minutes >= limit),
+        "data_mobile_bytes_today": (data.mobile_bytes or 0) if data else 0,
+        "data_wifi_bytes_today": (data.wifi_bytes or 0) if data else 0,
     }
 
 
@@ -204,6 +206,12 @@ def _mobile_child_payload(db: Session, child: Child) -> dict:
         AppUsageDaily.usage_date == today,
     ).all()
     usage_by_package = {row.package_name: row for row in usage_rows}
+    data_by_package = {
+        row.package_name: row for row in db.query(AppDataDaily).filter(
+            AppDataDaily.child_id == child.id,
+            AppDataDaily.usage_date == today,
+        ).all()
+    }
     rules = db.query(AppRule).filter(
         AppRule.child_id == child.id,
         AppRule.is_installed == 1,
@@ -240,8 +248,13 @@ def _mobile_child_payload(db: Session, child: Child) -> dict:
             "battery_level": child.battery_level,
             "online": bool(child.is_online),
             "updated_at": child.location_updated_at.isoformat() if child.location_updated_at else None,
+            "seen_at": child.seen_at.isoformat() if child.seen_at else None,
         } if child.location_updated_at else None,
-        "apps": [_rule_payload(rule, usage_by_package.get(rule.package_name)) for rule in rules],
+        "seen_at": child.seen_at.isoformat() if child.seen_at else None,
+        "apps": [
+            _rule_payload(rule, usage_by_package.get(rule.package_name), data_by_package.get(rule.package_name))
+            for rule in rules
+        ],
         "removed_apps": [_removed_payload(rule) for rule in removed_rules],
         "bedtime": _json_or_none(child.bedtime_json),
         "study": _json_or_none(child.study_json),
@@ -678,6 +691,7 @@ def sync_mobile_apps_v2(
                                f"{child.name} барномаи маҳкамро нест кард", names,
                                {"apps": removed_restricted[:10]})
     child.is_online = 1
+    child.seen_at = datetime.now(timezone.utc)
     family_events.on_seen(child)
     if had_synced and new_names and child.parent_id:
         names = ", ".join(new_names[:3]) + ("…" if len(new_names) > 3 else "")
@@ -716,6 +730,8 @@ def update_mobile_app_rule_v2(
         rule.schedule_json = payload.schedule.model_dump_json()
     if payload.always_allowed is not None:
         rule.always_allowed = 1 if payload.always_allowed else 0
+    if payload.daily_data_limit_mb is not None:
+        rule.daily_data_limit_mb = payload.daily_data_limit_mb
     db.commit()
     return {"status": "success", "child": _mobile_child_payload(db, child)}
 
@@ -742,12 +758,14 @@ def update_mobile_location_v2(
     family_events.on_battery(db, child, payload.battery_level)
     family_events.on_seen(child)
     child.location_updated_at = datetime.now(timezone.utc)
+    child.seen_at = child.location_updated_at
     db.add(LocationPoint(
         child_id=child.id,
         latitude=payload.latitude,
         longitude=payload.longitude,
         accuracy=payload.accuracy,
         battery_level=payload.battery_level,
+        address=(payload.address or "").strip()[:200] or None,
     ))
     prune_location_history(db, child.id)
     # Ҷойи ҳозира ва огоҳии «расид / баромад» (агар волидайн онро фаъол карда бошанд).

@@ -16,6 +16,8 @@ class AppRule(Base):
     category = Column(String, nullable=True)
     is_blocked = Column(Integer, default=0)
     daily_limit_minutes = Column(Integer, default=60)
+    # Экотрафик: чанд МБ интернет дар як рӯз ба ин барнома дода мешавад (0 — бе лимит).
+    daily_data_limit_mb = Column(Integer, default=0)
     schedule_json = Column(String, nullable=True)
     last_synced_at = Column(DateTime, nullable=True)
     is_installed = Column(Integer, nullable=False, default=0, server_default=text("0"))
@@ -43,6 +45,7 @@ class AppRule(Base):
             "category": self.category,
             "is_blocked": self.is_blocked,
             "daily_limit_minutes": self.daily_limit_minutes,
+            "daily_data_limit_mb": self.daily_data_limit_mb or 0,
             "schedule": self.schedule_json,
             "last_synced_at": str(self.last_synced_at) if self.last_synced_at else None,
             "is_installed": bool(self.is_installed),
