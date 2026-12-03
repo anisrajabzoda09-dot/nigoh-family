@@ -7,6 +7,7 @@ import 'strings_child.dart';
 import 'strings_core.dart';
 import 'strings_parent.dart';
 import 'strings_v3.dart';
+import 'strings_v4.dart';
 
 /// Додаҳо ва рафтори марбут ба интихоби забон ва тарҷумаи матнҳоро ифода мекунад.
 class AppLanguage extends ValueNotifier<String> {
@@ -44,6 +45,7 @@ final Map<String, List<String>> _dictionary = {
   ...parentStrings,
   ...childStrings,
   ...v3Strings,
+  ...v4Strings,
 };
 
 /// tr мантиқи зарурии интихоби забон ва тарҷумаи матнҳоро иҷро мекунад.
