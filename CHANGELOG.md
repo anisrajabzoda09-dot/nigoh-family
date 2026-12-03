@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.2.0 — 2026-12-03
+- NIGOH AI v2 (`POST /ai/agent`): every answer gets the child's live context (place names and addresses — never exact coordinates —, today's route and visited places, screen time, per-app MB, pending requests, last-24h events), the last 12 turns of the conversation and Google Search; retries once and falls back to the on-server status answer. Returns follow-up `suggestions`.
+- Fixed: the floating NIGOH AI button vanished after the intro splash (the splash swapped its root widget, rebuilding the AI portal while the parent screen kept its state).
+- Day route: `GET /day-trail?date=` cleans GPS jumps and inaccurate fixes, simplifies the line and detects stops ≥ 5 min (named by safe place or address); the map draws it in the demo blue with numbered stops, a 7-day picker and a timeline sheet.
+- Instant online: the child's events long-poll marks it seen (`children.seen_at`); Android `NetworkCallback` wakes the poll and Flutter sync the moment mobile data or Wi-Fi is validated.
+- Locate now: `POST /locate` → child event; the phone sends a fresh fix (natively if Flutter is not running) or, with GPS off, asks the child to turn location on.
+- Eco-traffic: per-app daily MB limit (`app_rules.daily_data_limit_mb`), Android `NetworkStatsManager` counters (`DataUsage.kt`), a block screen when the allowance is used, `POST/GET /data-usage` and a traffic report (mobile vs Wi-Fi, 7 days).
+- Settings → “All features” with real-screen clips recorded by `mobile/tool/clips`; new 4-slide onboarding with a real OpenStreetMap map of Dushanbe.
+
 ## 3.1.0 — 2026-11-27
 - NIGOH AI by Munis: new persona plus NIGOH's own on-server ML (`app/core/nigoh_ml.py`): a multinomial Naive Bayes app classifier that retrains hourly from parent/AI-labelled categories, and a screen-time model (14-day baseline, z-score anomaly, end-of-day forecast, weekly trend). Child data never leaves the server.
 - General questions are answered with Google Search grounding and returned with https sources the parent can open.

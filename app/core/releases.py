@@ -3,6 +3,42 @@
 # Ҳар сабт: версия, сана (YYYY-MM-DD), сарлавҳаи кӯтоҳ ва рӯйхати тағйирот бо се забон.
 RELEASES = [
     {
+        "version": "3.2.0",
+        "date": "2026-12-03",
+        "highlight": True,
+        "title": {
+            "tg": "Роҳи рӯз, экотрафик ва NIGOH AI-и нав",
+            "ru": "Маршрут дня, экотрафик и новый NIGOH AI",
+            "en": "Day route, eco-traffic and a smarter NIGOH AI",
+        },
+        "items": {
+            "tg": [
+                "NIGOH AI ҳолати воқеии фарзандро медонад (ҷой, роҳи рӯз, вақти экран, трафик), гуфтугӯро дар хотир нигоҳ медорад ва саволҳои навбатиро пешниҳод мекунад. Хатое, ки AI пас аз экрани оғоз гум мешуд, ислоҳ шуд.",
+                "«Роҳи рӯз» дар харита: тамоми роҳи фарзанд дар рӯз бо хати кабуд, ҷойҳое, ки дар онҳо буд, бо вақт ва давомнокӣ — то 7 рӯз пеш.",
+                "«Ҳозир пурс»: телефони фарзанд фавран ҷойи навро мефиристад; агар GPS хомӯш бошад, аз фарзанд хоҳиш мекунад, ки онро фаъол кунад.",
+                "Ҳамин ки дар телефони фарзанд интернети мобилӣ ё Wi-Fi пайдо шавад, NIGOH дар ҳамон сония онлайн мешавад.",
+                "Экотрафик: ба ҳар барнома чанд МБ интернет дар рӯз; ҳисоботи трафик — чанд МБ дар кадом барнома (мобилӣ ва Wi-Fi).",
+                "Дар танзимот «Ҳамаи функсияҳо» бо видеоҳои кӯтоҳи экранҳои воқеӣ ва шиносоии нави кӯтоҳ бо харитаи воқеӣ.",
+            ],
+            "ru": [
+                "NIGOH AI знает реальное состояние ребёнка (место, маршрут дня, экранное время, трафик), помнит разговор и предлагает следующие вопросы. Исправлено исчезновение AI после заставки.",
+                "«Маршрут дня» на карте: весь путь ребёнка синей линией и места, где он был, со временем и длительностью — до 7 дней назад.",
+                "«Узнать сейчас»: телефон ребёнка сразу присылает новое место; если GPS выключен, ребёнка попросят его включить.",
+                "Как только на телефоне ребёнка появляется мобильный интернет или Wi-Fi, NIGOH сразу становится онлайн.",
+                "Экотрафик: сколько МБ в день каждому приложению; отчёт о трафике — сколько МБ ушло на каждое приложение (мобильный и Wi-Fi).",
+                "В настройках — «Все функции» с короткими видео настоящих экранов и новое короткое знакомство с реальной картой.",
+            ],
+            "en": [
+                "NIGOH AI knows your child's real status (location, day route, screen time, data use), remembers the conversation and suggests follow-up questions. Fixed the AI button disappearing after the splash.",
+                "“Day route” on the map: the child's whole day as a blue line with the places visited, times and durations — up to 7 days back.",
+                "“Locate now”: the child's phone sends a fresh location at once; if GPS is off, the child is asked to turn it on.",
+                "The moment mobile data or Wi-Fi comes back on the child's phone, NIGOH is online.",
+                "Eco-traffic: a daily MB allowance per app, and a data report showing MB per app (mobile vs Wi-Fi).",
+                "“All features” in Settings with short clips of the real screens, and a new short onboarding with a real map.",
+            ],
+        },
+    },
+    {
         "version": "3.1.0",
         "date": "2026-11-27",
         "highlight": True,
