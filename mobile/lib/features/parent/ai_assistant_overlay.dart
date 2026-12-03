@@ -15,6 +15,23 @@ import 'family_controller.dart';
 final parentAiController = ValueNotifier<FamilyController?>(null);
 bool aiAssistantPortalMounted = false;
 
+/// Controller-и экрани волидайн, ки ҳоло фаъол аст; портали нав онро аз нав мегирад.
+FamilyController? _registeredParent;
+
+/// Экрани волидайн controller-и худро барои NIGOH AI сабт мекунад.
+void registerParentAi(FamilyController controller) {
+  _registeredParent = controller;
+  if (aiAssistantPortalMounted) parentAiController.value = controller;
+}
+
+/// Ҳангоми баромадан аз экрани волидайн NIGOH AI пинҳон мешавад.
+void unregisterParentAi(FamilyController controller) {
+  if (identical(_registeredParent, controller)) _registeredParent = null;
+  if (identical(parentAiController.value, controller)) {
+    parentAiController.value = null;
+  }
+}
+
 class AiAssistantPortal extends StatefulWidget {
   const AiAssistantPortal({
     super.key,
@@ -34,6 +51,15 @@ class _AiAssistantPortalState extends State<AiAssistantPortal> {
   void initState() {
     super.initState();
     aiAssistantPortalMounted = true;
+    // Агар портал аз нав сохта шавад (масалан баъди экрани оғоз), NIGOH AI гум намешавад.
+    final registered = _registeredParent;
+    if (registered != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (aiAssistantPortalMounted && identical(_registeredParent, registered)) {
+          parentAiController.value = registered;
+        }
+      });
+    }
   }
 
   @override
@@ -294,6 +320,9 @@ class _AiAssistantChatState extends State<AiAssistantChat> {
   bool _loading = false;
   late List<_AssistantMessage> _messages;
 
+  /// Саволҳои навбатӣ, ки сервер аз рӯи ҳолати воқеии фарзанд пешниҳод мекунад.
+  List<String> _suggestions = const [];
+
   FamilyChild get _child =>
       widget.controller.childById(_childId) ?? widget.controller.selected!;
 
@@ -331,15 +360,30 @@ class _AiAssistantChatState extends State<AiAssistantChat> {
 
   Future<void> _send([String? suggestion]) async {
     final text = (suggestion ?? _input.text).trim();
-    if (_loading || text.length < 3) return;
+    if (_loading || text.length < 2) return;
     _input.clear();
+    // Таърихи гуфтугӯ (бе паёмҳои хато), то NIGOH AI саволи пайдарпайро фаҳмад.
+    final history = [
+      for (final m in _messages.skip(1))
+        if (!m.error && m.text.trim().isNotEmpty)
+          {'role': m.fromParent ? 'user' : 'model', 'text': m.text},
+    ];
+    if (history.length > 12) history.removeRange(0, history.length - 12);
     setState(() {
       _messages.add(_AssistantMessage(text: text, fromParent: true));
       _loading = true;
     });
     _scrollToEnd();
     try {
-      final response = await widget.controller.api.aiAgent(_childId, text);
+      final response = await widget.controller.api.aiAgent(
+        _childId,
+        text,
+        history: history,
+      );
+      final suggestions = [
+        for (final item in (response['suggestions'] as List? ?? const []))
+          if ('$item'.trim().isNotEmpty) '$item'.trim(),
+      ];
       final actions = (response['actions'] as List? ?? const [])
           .whereType<Map>()
           .map((item) => Map<String, dynamic>.from(item))
@@ -350,7 +394,9 @@ class _AiAssistantChatState extends State<AiAssistantChat> {
           if (item is Map && '${item['url']}'.startsWith('https://'))
             (title: '${item['title'] ?? item['url']}', url: '${item['url']}'),
       ];
+      if (!mounted) return;
       setState(() {
+        if (suggestions.isNotEmpty) _suggestions = suggestions;
         _messages.add(
           _AssistantMessage(
             text: answer.isEmpty ? tr('Ҷавоб гирифта нашуд.') : answer,
@@ -429,12 +475,26 @@ class _AiAssistantChatState extends State<AiAssistantChat> {
     }
   }
 
+  /// Тугмаҳои саволҳои тайёр: аввал аз сервер, вагарна маъмултаринҳо.
+  List<String> _chips() {
+    if (_suggestions.isNotEmpty) return _suggestions;
+    final name = _child.name;
+    return [
+      tr('{name} ҳоло дар куҷост?', {'name': name}),
+      tr('Имрӯз {name} дар куҷоҳо буд?', {'name': name}),
+      tr('Кадом барнома интернетро бештар харҷ кард?'),
+      tr('YouTube-ро 1 соат мон'),
+      tr('Чӣ тавр вақти экранро кам кунам?'),
+    ];
+  }
+
   void _selectChild(int? childId) {
     if (childId == null || childId == _childId) return;
     widget.controller.select(childId);
     setState(() {
       _childId = childId;
       _messages = [_greeting()];
+      _suggestions = const [];
     });
   }
 
@@ -537,44 +597,16 @@ class _AiAssistantChatState extends State<AiAssistantChat> {
                     spacing: 8,
                     runSpacing: 6,
                     children: [
-                      ActionChip(
-                        label: Text(
-                          tr('{name} ҳоло дар куҷост?', {'name': _child.name}),
+                      for (final q in _chips())
+                        ActionChip(
+                          avatar: const Icon(
+                            Icons.auto_awesome_rounded,
+                            size: 16,
+                            color: NigohDesign.violet,
+                          ),
+                          label: Text(q),
+                          onPressed: _loading ? null : () => _send(q),
                         ),
-                        onPressed: _loading
-                            ? null
-                            : () => _send(
-                                tr('{name} ҳоло дар куҷост?', {
-                                  'name': _child.name,
-                                }),
-                              ),
-                      ),
-                      ActionChip(
-                        label: Text(tr('Батарея ва ҳолати телефон')),
-                        onPressed: _loading
-                            ? null
-                            : () => _send(
-                                tr('Батарея ва ҳолати телефони фарзанд'),
-                              ),
-                      ),
-                      ActionChip(
-                        label: Text(tr('TikTok-ро банд кун')),
-                        onPressed: _loading
-                            ? null
-                            : () => _send('TikTok-ро банд кун'),
-                      ),
-                      ActionChip(
-                        label: Text(tr('YouTube-ро 1 соат мон')),
-                        onPressed: _loading
-                            ? null
-                            : () => _send('YouTube-ро 1 соат мон'),
-                      ),
-                      ActionChip(
-                        label: Text(tr('Лимит чӣ тавр кор мекунад?')),
-                        onPressed: _loading
-                            ? null
-                            : () => _send('Лимит чӣ тавр кор мекунад?'),
-                      ),
                     ],
                   ),
                   const SizedBox(height: 14),
@@ -584,17 +616,7 @@ class _AiAssistantChatState extends State<AiAssistantChat> {
                       apps: _child.apps,
                       onApply: () => _apply(index),
                     ),
-                  if (_loading)
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: EdgeInsets.all(12),
-                        child: SizedBox.square(
-                          dimension: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      ),
-                    ),
+                  if (_loading) const _Thinking(),
                 ],
               ),
             ),
@@ -862,4 +884,80 @@ class _AssistantMessage {
     error: error,
     sources: sources,
   );
+}
+
+
+/// «NIGOH AI фикр мекунад…» бо се нуқтаи ҷунбанда.
+class _Thinking extends StatefulWidget {
+  const _Thinking();
+
+  @override
+  State<_Thinking> createState() => _ThinkingState();
+}
+
+class _ThinkingState extends State<_Thinking>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.auto_awesome_rounded,
+              size: 16,
+              color: NigohDesign.violet,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              tr('NIGOH AI фикр мекунад'),
+              style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
+            ),
+            const SizedBox(width: 6),
+            AnimatedBuilder(
+              animation: _c,
+              builder: (context, _) => Row(
+                children: [
+                  for (var i = 0; i < 3; i++)
+                    Container(
+                      width: 5,
+                      height: 5,
+                      margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                      decoration: BoxDecoration(
+                        color: NigohDesign.violet.withValues(
+                          alpha: .25 +
+                              .75 *
+                                  (1 - ((_c.value * 3 - i) % 3 - .5).abs().clamp(0.0, 1.0)),
+                        ),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
