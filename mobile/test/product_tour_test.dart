@@ -10,7 +10,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('new user sees all five lessons and completion is saved', (
+  testWidgets('new user sees all four slides and completion is saved', (
     tester,
   ) async {
     var completed = false;
@@ -26,18 +26,18 @@ void main() {
 
     expect(find.text('Оилаатон — дар як нигоҳ'), findsOneWidget);
     expect(find.byKey(const ValueKey('tour-progress')), findsOneWidget);
-    expect(find.text('1/5'), findsOneWidget);
+    expect(find.text('1/4'), findsOneWidget);
 
-    for (var page = 2; page <= 5; page++) {
+    for (var page = 2; page <= 4; page++) {
       tester
           .widget<FilledButton>(find.byKey(const ValueKey('tour-next')))
           .onPressed!();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
-      expect(find.text('$page/5'), findsOneWidget);
+      expect(find.text('$page/4'), findsOneWidget);
     }
 
-    expect(find.text('NIGOH AI — ёрдамчии шумо'), findsOneWidget);
+    expect(find.text('NIGOH AI ва SOS — доим дар канор'), findsOneWidget);
     expect(find.text('Оғоз мекунем'), findsOneWidget);
     tester
         .widget<FilledButton>(find.byKey(const ValueKey('tour-next')))

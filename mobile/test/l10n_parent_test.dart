@@ -149,22 +149,37 @@ void main() {
     await pumpApps(tester);
     expect(find.text('Пауза'), findsOneWidget);
     expect(find.text('Заблокировать все'), findsOneWidget);
-    expect(find.text('Поиск приложения'), findsOneWidget);
     // v2.17.0 copy: the group label, the mode tiles and their values.
     expect(find.text('Режимы и отчёт'), findsOneWidget);
     expect(find.text('Отчёт'), findsOneWidget);
     expect(find.text('Последние 7 дней'), findsOneWidget);
     expect(find.text('Учебный режим'), findsOneWidget);
     expect(find.text('выключено'), findsWidgets);
+    expect(find.text('Трафик и экотрафик'), findsOneWidget);
+    // Карточка трафика опустила поиск ниже — прокручиваем к нему.
+    await tester.scrollUntilVisible(
+      find.text('Поиск приложения'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Поиск приложения'), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
+    await tester.pumpAndSettle();
 
     appLanguage.value = 'en';
     await pumpApps(tester);
     expect(find.text('Pause'), findsOneWidget);
     expect(find.text('Block all'), findsOneWidget);
-    expect(find.text('Search apps'), findsOneWidget);
     expect(find.text('Modes and report'), findsOneWidget);
     expect(find.text('Last 7 days'), findsOneWidget);
     expect(find.text('Study mode'), findsOneWidget);
     expect(find.text('off'), findsWidgets);
+    expect(find.text('Data & eco-traffic'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Search apps'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Search apps'), findsOneWidget);
   });
 }

@@ -158,6 +158,7 @@ void main() {
         'packageName': 'com.game',
         'blocked': true,
         'dailyLimitMinutes': 0,
+        'dailyDataLimitMb': 0,
         'schedule': null,
         'reason': 'blocked',
       },
@@ -165,6 +166,7 @@ void main() {
         'packageName': 'com.video',
         'blocked': false,
         'dailyLimitMinutes': 60,
+        'dailyDataLimitMb': 0,
         'schedule': {
           'enabled': true,
           'start': '16:00',

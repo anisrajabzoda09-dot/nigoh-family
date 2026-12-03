@@ -189,6 +189,12 @@ void main() {
           size: size,
           controller: c,
         );
+        // Корти «Трафик» ҷустуҷӯро поёнтар бурд: аввал то он ҷо меравем.
+        await tester.scrollUntilVisible(
+          find.byType(TextField),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
         await tester.enterText(find.byType(TextField), 'zzzz');
         await tester.pumpAndSettle();
         await _scrollTo(tester, find.text('Чизе ёфт нашуд'));

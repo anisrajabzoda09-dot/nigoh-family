@@ -5,6 +5,7 @@ import 'package:nigoh_family_parent/l10n/l10n.dart';
 import 'package:nigoh_family_parent/l10n/strings_child.dart';
 import 'package:nigoh_family_parent/l10n/strings_core.dart';
 import 'package:nigoh_family_parent/l10n/strings_parent.dart';
+import 'package:nigoh_family_parent/l10n/strings_v4.dart';
 
 /// Final guard: every tr('…') key used anywhere in lib/ has a Russian and an
 /// English translation with the same {placeholders}.
@@ -53,7 +54,7 @@ void main() {
   test('all entries have ru/en with identical placeholders', () {
     final ph = RegExp(r'\{(\w+)\}');
     Set<String> names(String s) => ph.allMatches(s).map((m) => m[1]!).toSet();
-    for (final dict in [coreStrings, parentStrings, childStrings]) {
+    for (final dict in [coreStrings, parentStrings, childStrings, v4Strings]) {
       dict.forEach((tg, pair) {
         expect(pair.length, 2, reason: tg);
         expect(pair[0].trim(), isNotEmpty, reason: tg);
