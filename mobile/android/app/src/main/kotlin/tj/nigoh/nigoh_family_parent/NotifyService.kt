@@ -173,7 +173,7 @@ class NotifyService : Service() {
     private val main = Handler(Looper.getMainLooper())
 
     // Бедор кардани даври long-poll ҳангоми пайдо шудани интернет.
-    private val wakeLock = Object()
+    private val pollWake = java.util.concurrent.Semaphore(0)
     @Volatile private var wakeRequested = false
     @Volatile private var activeConn: HttpURLConnection? = null
     @Volatile private var lastNetwork: Network? = null
@@ -246,10 +246,8 @@ class NotifyService : Service() {
         lastNetwork = network
         // Дархости кӯҳна дар шабакаи мурда овезон намонад: аз нав дар шабакаи нав.
         if (changed) runCatching { activeConn?.disconnect() }
-        synchronized(wakeLock) {
-            wakeRequested = true
-            wakeLock.notifyAll()
-        }
+        wakeRequested = true
+        pollWake.release()
         main.post { runCatching { flutterListener?.invoke("networkAvailable") } }
     }
 
@@ -435,10 +433,9 @@ class NotifyService : Service() {
 
     /** [ms] интизор мешавад; ҳангоми interrupt ё қатъи хидмат false медиҳад. */
     private fun sleep(ms: Long): Boolean = try {
-        synchronized(wakeLock) {
-            if (!wakeRequested) wakeLock.wait(ms)
-            wakeRequested = false
-        }
+        if (!wakeRequested) pollWake.tryAcquire(ms, java.util.concurrent.TimeUnit.MILLISECONDS)
+        pollWake.drainPermits()
+        wakeRequested = false
         running
     } catch (_: InterruptedException) {
         false
