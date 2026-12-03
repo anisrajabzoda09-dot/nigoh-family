@@ -6,9 +6,11 @@ import 'package:latlong2/latlong.dart';
 
 import '../../core/models.dart';
 import '../../ui/avatar.dart';
+import '../../ui/map_tiles.dart';
 import '../../ui/nigoh_design.dart';
 import '../../ui/widgets.dart';
 import '../../core/api.dart';
+import 'day_route.dart';
 import 'family_controller.dart';
 import 'parent_logic.dart';
 import 'places_sheets.dart';
@@ -32,12 +34,14 @@ class _MapScreenState extends State<MapScreen> {
   LatLng? _shown;
   bool _refreshing = false;
 
-  /// Қимати _showHistory-ро барои харита, ҷойгиршавӣ ва таърихи ҳаракати фарзанд нигоҳ медорад.
+  /// «Роҳи рӯз»: хати кабуди тамоми рӯз ва ҷойҳои ташрифшуда.
   bool _showHistory = false;
   bool _historyLoading = false;
   int? _historyChild;
-  List<HistoryPoint>? _history;
+  DateTime _routeDay = DateUtils.dateOnly(DateTime.now());
+  DayTrail? _trail;
   String? _historyError;
+  int? _selectedStop;
 
   /// Controller ва listener-ҳои MapScreen-ро озод мекунад.
   @override
@@ -58,67 +62,119 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   /// refresh додаҳои харита ва ҷойгиршавӣ-ро боз мехонад ва MapScreen-ро нав мекунад.
+  ///
+  /// Аввал аз телефони фарзанд мавқеи навро мепурсад («Ҳозир пурс»): агар GPS хомӯш бошад,
+  /// ба фарзанд огоҳинома меравад, ки онро фаъол кунад. Баъд ду бор маълумотро нав мекунад.
   Future<void> _refresh() async {
+    final child = widget.controller.selected;
     setState(() => _refreshing = true);
+    var asked = false;
+    if (child != null && child.paired) {
+      try {
+        await widget.controller.api.locateNow(child.id);
+        asked = true;
+      } catch (_) {
+        // Агар дархост нарасид, ҳадди ақал маълумоти охиринро нишон медиҳем.
+      }
+    }
     await widget.controller.refresh();
     if (!mounted) return;
+    if (asked) {
+      showMessage(
+        context,
+        tr('Аз телефони {name} ҷойи нав пурсида шуд…', {'name': child!.name}),
+      );
+      await Future<void>.delayed(const Duration(seconds: 8));
+      if (!mounted) return;
+      await widget.controller.refresh();
+      if (!mounted) return;
+    }
     setState(() => _refreshing = false);
     final error = widget.controller.error;
     if (error != null) showMessage(context, error, error: true);
   }
 
-  /// toggleHistory ҳолатро тағйир дода, интерфейс ё server-ро нав мекунад.
+  /// «Роҳи рӯз»-ро фаъол ё хомӯш мекунад.
   Future<void> _toggleHistory(FamilyChild child) async {
     if (_showHistory) {
-      setState(() => _showHistory = false);
+      setState(() {
+        _showHistory = false;
+        _selectedStop = null;
+      });
       return;
     }
     setState(() => _showHistory = true);
-    await _loadHistory(child);
+    await _loadHistory(child, DateUtils.dateOnly(DateTime.now()));
   }
 
-  /// loadHistory додаҳоро мехонад ва ҳолати экранро нав мекунад.
-  Future<void> _loadHistory(FamilyChild child) async {
+  /// Роҳи рӯзи [day]-ро аз сервер мегирад ва харитаро ба он ҷо мекунад.
+  Future<void> _loadHistory(FamilyChild child, DateTime day) async {
     setState(() {
       _historyLoading = true;
       _historyError = null;
+      _routeDay = day;
+      _selectedStop = null;
     });
     try {
-      final raw = await widget.controller.api.locationHistory(child.id);
+      final raw = await widget.controller.api.dayTrail(child.id, day);
       if (!mounted) return;
+      final trail = DayTrail.fromJson(day, raw);
       setState(() {
-        _history = HistoryPoint.listFromJson(raw);
+        _trail = trail;
         _historyChild = child.id;
       });
-      if (_history!.isEmpty) {
-        showMessage(context, tr('Дар 24 соати охир нуқтаҳо нестанд'));
-      }
+      _fitTrail(trail);
     } catch (e) {
       if (!mounted) return;
       final text = e is ApiException
           ? e.message
           : tr('Таърих гирифта нашуд: {e}', {'e': e});
-      setState(() {
-        _historyError = text;
-        _showHistory = false;
-      });
-      showMessage(context, text, error: true);
+      setState(() => _historyError = text);
     } finally {
       if (mounted) setState(() => _historyLoading = false);
     }
   }
 
-  /// openTimeline экран, dialog ё танзимоти мувофиқро мекушояд.
-  void _openTimeline(List<HistoryPoint> points) {
+  /// Харитаро тавре ҷо мекунад, ки тамоми роҳи рӯз намоён бошад.
+  void _fitTrail(DayTrail trail) {
+    final pts = trail.bounds;
+    if (!_mapReady || pts.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_mapReady) return;
+      if (pts.length == 1) {
+        _map.move(pts.first, 16);
+        return;
+      }
+      _map.fitCamera(
+        CameraFit.coordinates(
+          coordinates: pts,
+          padding: const EdgeInsets.fromLTRB(40, 150, 40, 230),
+          maxZoom: 17,
+        ),
+      );
+    });
+  }
+
+  /// Ҷойи [index]-ро дар харита интихоб мекунад.
+  void _selectStop(int index) {
+    final trail = _trail;
+    if (trail == null || index >= trail.stops.length) return;
+    setState(() => _selectedStop = index);
+    if (_mapReady) _map.move(trail.stops[index].point, 17);
+  }
+
+  /// Рӯйхати ҷойҳои рӯзро бо вақт мекушояд.
+  void _openTimeline(FamilyChild child, DayTrail trail) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => HistoryTimelineSheet(
-        points: points,
-        onSelect: (p) {
-          Navigator.pop(context);
-          if (_mapReady) _map.move(LatLng(p.latitude, p.longitude), 17);
+      builder: (sheetContext) => DayStopsSheet(
+        trail: trail,
+        childName: child.name,
+        onSelect: (i) {
+          Navigator.pop(sheetContext);
+          _selectStop(i);
         },
       ),
     );
@@ -223,10 +279,7 @@ class _MapScreenState extends State<MapScreen> {
       _follow(point);
       final places = widget.controller.placesFor(child.id);
       final routes = widget.controller.routesFor(child.id);
-      final history = _showHistory && _historyChild == child.id
-          ? (_history ?? const <HistoryPoint>[])
-          : const <HistoryPoint>[];
-      final path = [for (final h in history) LatLng(h.latitude, h.longitude)];
+      final trail = _showHistory && _historyChild == child.id ? _trail : null;
       final status = placeStatus(location, places);
       return Stack(
         children: [
@@ -243,10 +296,7 @@ class _MapScreenState extends State<MapScreen> {
               onLongPress: (_, latLng) => _addPlace(child, latLng),
             ),
             children: [
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'tj.nigoh.nigoh_family_parent',
-              ),
+              osmTileLayer(),
               if (places.isNotEmpty)
                 CircleLayer(
                   circles: [
@@ -259,16 +309,6 @@ class _MapScreenState extends State<MapScreen> {
                         borderColor: NigohDesign.mint,
                         borderStrokeWidth: 2,
                       ),
-                  ],
-                ),
-              if (path.length >= 2)
-                PolylineLayer(
-                  polylines: [
-                    Polyline(
-                      points: path,
-                      strokeWidth: 4,
-                      color: NigohDesign.violet.withValues(alpha: .85),
-                    ),
                   ],
                 ),
               if (routes.isNotEmpty)
@@ -290,6 +330,12 @@ class _MapScreenState extends State<MapScreen> {
                       ),
                   ],
                 ),
+              if (trail != null)
+                ...dayRouteLayers(
+                  trail,
+                  selectedStop: _selectedStop,
+                  onStopTap: _selectStop,
+                ),
               MarkerLayer(
                 markers: [
                   for (final place in places)
@@ -303,26 +349,6 @@ class _MapScreenState extends State<MapScreen> {
                         child: _PlaceLabel(name: place.name),
                       ),
                     ),
-                  if (path.length >= 2) ...[
-                    Marker(
-                      point: path.first,
-                      width: 22,
-                      height: 22,
-                      child: const _PathDot(
-                        color: NigohDesign.mint,
-                        icon: Icons.play_arrow_rounded,
-                      ),
-                    ),
-                    Marker(
-                      point: path.last,
-                      width: 22,
-                      height: 22,
-                      child: const _PathDot(
-                        color: NigohDesign.coral,
-                        icon: Icons.stop_rounded,
-                      ),
-                    ),
-                  ],
                   Marker(
                     point: point,
                     width: 58,
@@ -355,26 +381,15 @@ class _MapScreenState extends State<MapScreen> {
                         children: [
                           _MapChip(
                             key: const ValueKey('history-toggle'),
-                            icon: Icons.timeline_rounded,
-                            label: tr('Таърихи 24 соат'),
+                            icon: Icons.route_rounded,
+                            label: tr('Роҳи рӯз'),
                             tooltip: tr(
-                              'Роҳи фарзанд дар 24 соати охир дар харита',
+                              'Тамоми роҳи фарзанд дар рӯз бо хати кабуд ва ҷойҳое, ки дар онҳо буд',
                             ),
                             selected: _showHistory,
-                            busy: _historyLoading,
+                            busy: _historyLoading && trail == null,
                             onTap: () => _toggleHistory(child),
                           ),
-                          if (_showHistory && history.isNotEmpty) ...[
-                            const SizedBox(width: 8),
-                            _MapChip(
-                              icon: Icons.list_rounded,
-                              label: tr('{count} нуқта', {
-                                'count': history.length,
-                              }),
-                              tooltip: tr('Рӯйхати нуқтаҳо бо вақт'),
-                              onTap: () => _openTimeline(history),
-                            ),
-                          ],
                           const SizedBox(width: 8),
                           _MapChip(
                             key: const ValueKey('places-open'),
@@ -431,7 +446,19 @@ class _MapScreenState extends State<MapScreen> {
                       reverse: true,
                       physics: const ClampingScrollPhysics(),
                       child: _AnimatedBox(
-                        child: _LocationCard(
+                        child: _showHistory
+                            ? DayRouteCard(
+                                day: _routeDay,
+                                trail: trail,
+                                loading: _historyLoading,
+                                error: _historyError,
+                                onDay: (d) => _loadHistory(child, d),
+                                onList: () {
+                                  final t = trail;
+                                  if (t != null) _openTimeline(child, t);
+                                },
+                              )
+                            : _LocationCard(
                           child: child,
                           avatarUrl: widget.controller.api.fileUrl(
                             child.childAvatar,
@@ -844,24 +871,6 @@ class _MapChip extends StatelessWidget {
     final hint = tooltip;
     return hint == null ? chip : Tooltip(message: hint, child: chip);
   }
-}
-
-/// PathDot додаҳо ва рафтори харита ва ҷойгиршавӣ-ро ифода мекунад.
-class _PathDot extends StatelessWidget {
-  const _PathDot({required this.color, required this.icon});
-  final Color color;
-  final IconData icon;
-
-  /// Widget-и PathDot-ро барои харита, ҷойгиршавӣ ва ҷойҳои бехатар месозад.
-  @override
-  Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      color: color,
-      shape: BoxShape.circle,
-      border: Border.all(color: Colors.white, width: 2),
-    ),
-    child: Icon(icon, size: 13, color: Colors.white),
-  );
 }
 
 /// PlaceLabel додаҳо ва рафтори харита ва ҷойгиршавӣ-ро ифода мекунад.
