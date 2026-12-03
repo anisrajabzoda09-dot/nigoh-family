@@ -195,6 +195,12 @@ class AppBlockMonitorService : Service() {
         val limitExceeded = rule?.optInt("dailyLimitMinutes", 0)?.let {
             it > 0 && todayUsageMillis(prefs, openedPackage) >= it * 60_000L
         } == true
+        // Экотрафик: агар мегабайтҳои рӯзонаи барнома тамом шуда бошанд.
+        val dataLimitMb = rule?.optInt("dailyDataLimitMb", 0) ?: 0
+        val dataUsedMb = if (dataLimitMb > 0) {
+            (DataUsage.todayBytes(this, openedPackage) / 1_048_576L).toInt()
+        } else 0
+        val dataExceeded = dataLimitMb > 0 && dataUsedMb >= dataLimitMb
         // Барнома кушода намешавад: ба ҷояш экрани пурраи NIGOH бо сабаб меояд.
         // Overlay танҳо вақте истифода мешавад, ки Android кушодани экранро манъ кунад.
         when {
@@ -212,6 +218,11 @@ class AppBlockMonitorService : Service() {
                 openedPackage, BlockedActivity.KIND_LIMIT, UiStrings.reasonLimit(this),
                 usedMinutes = (todayUsageMillis(prefs, openedPackage) / 60_000L).toInt(),
                 limitMinutes = rule?.optInt("dailyLimitMinutes", 0) ?: 0,
+            )
+            dataExceeded -> blockScreen(
+                openedPackage, BlockedActivity.KIND_DATA, UiStrings.reasonData(this),
+                usedMinutes = dataUsedMb,
+                limitMinutes = dataLimitMb,
             )
             else -> removeOverlay()
         }

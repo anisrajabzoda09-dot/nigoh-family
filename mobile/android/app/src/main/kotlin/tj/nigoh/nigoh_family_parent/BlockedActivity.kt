@@ -205,6 +205,9 @@ class BlockedActivity : Activity() {
             if (kind == KIND_LIMIT && usedMinutes >= 0 && limitMinutes > 0) {
                 add(UiStrings.usedOfLimit(this@BlockedActivity, usedMinutes, limitMinutes))
             }
+            if (kind == KIND_DATA && usedMinutes >= 0 && limitMinutes > 0) {
+                add(UiStrings.usedOfData(this@BlockedActivity, usedMinutes, limitMinutes))
+            }
             if (!until.isNullOrBlank()) add(UiStrings.closedUntil(this@BlockedActivity, until))
         }
         facts.forEach { fact ->
@@ -291,6 +294,8 @@ class BlockedActivity : Activity() {
         const val KIND_PLACE = "place"
         const val KIND_SCHEDULE = "schedule"
         const val KIND_LIMIT = "limit"
+        /** Экотрафик: мегабайтҳои рӯзонаи барнома тамом шуданд (used/limit — бо МБ). */
+        const val KIND_DATA = "data"
 
         private const val RELAUNCH_GAP_MS = 400L
         private var lastPackage: String? = null
@@ -304,6 +309,7 @@ class BlockedActivity : Activity() {
             KIND_STUDY -> "📚"
             KIND_BEDTIME -> "🌙"
             KIND_LIMIT -> "⏰"
+            KIND_DATA -> "📶"
             KIND_SCHEDULE -> "🗓"
             KIND_PLACE -> "📍"
             else -> "🛡"
@@ -314,6 +320,7 @@ class BlockedActivity : Activity() {
                 KIND_STUDY -> if (dark) "#52D6C4" else "#0C9F94"
                 KIND_BEDTIME -> if (dark) "#B49CFF" else "#6D4CE0"
                 KIND_LIMIT -> if (dark) "#FFC15E" else "#C77700"
+                KIND_DATA -> if (dark) "#5CC8FF" else "#0A7BC2"
                 KIND_SCHEDULE, KIND_PLACE -> if (dark) "#8E9DFF" else "#4357E0"
                 else -> if (dark) "#FF7A85" else "#D93A45"
             }

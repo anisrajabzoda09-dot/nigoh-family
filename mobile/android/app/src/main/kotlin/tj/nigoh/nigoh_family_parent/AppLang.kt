@@ -89,6 +89,7 @@ object UiStrings {
         BlockedActivity.KIND_STUDY -> t(c, "Ҳозир вақти дарс аст", "Сейчас время учёбы", "It's study time")
         BlockedActivity.KIND_BEDTIME -> t(c, "Вақти хоб аст", "Пора спать", "It's bedtime")
         BlockedActivity.KIND_LIMIT -> t(c, "Вақти бозӣ тамом шуд", "Время на игры закончилось", "Play time is over")
+        BlockedActivity.KIND_DATA -> t(c, "Интернети имрӯз тамом шуд", "Интернет на сегодня закончился", "Today's internet is used up")
         BlockedActivity.KIND_SCHEDULE -> t(c, "Ин барнома ҳозир маҳкам аст", "Сейчас приложение закрыто", "This app is closed right now")
         BlockedActivity.KIND_PLACE -> t(c, "Дар ин ҷо маҳкам аст", "Здесь приложение закрыто", "Closed in this place")
         else -> t(c, "Волидайн ин барномаро маҳкам кардаанд", "Родители закрыли это приложение", "Your parent closed this app")
@@ -107,6 +108,10 @@ object UiStrings {
             "Вақти имрӯзаи «$label», ки волидайн иҷозат дода буданд, тамом шуд. Пагоҳ боз кушода мешавад.",
             "Время на «$label», которое разрешили родители, на сегодня закончилось. Завтра снова откроется.",
             "Today's time for “$label” that your parent allowed is used up. It opens again tomorrow.")
+        BlockedActivity.KIND_DATA -> t(c,
+            "Мегабайтҳое, ки волидайн барои «$label» дар як рӯз доданд, тамом шуданд. Пагоҳ боз кушода мешавад.",
+            "Мегабайты, которые родители выделили для «$label» на день, закончились. Завтра снова откроется.",
+            "The megabytes your parent gave “$label” for today are used up. It opens again tomorrow.")
         BlockedActivity.KIND_SCHEDULE -> t(c,
             "Волидайн «$label»-ро барои ин соатҳо маҳкам кардаанд.",
             "Родители закрыли «$label» на эти часы.",
@@ -123,6 +128,12 @@ object UiStrings {
     /** Сатри истифодаи имрӯза бар зидди лимит. */
     fun usedOfLimit(c: Context, used: Int, limit: Int) = t(c,
         "Имрӯз: $used дақ аз $limit дақ", "Сегодня: $used мин из $limit мин", "Today: $used of $limit min")
+    /** Сатри «чанд МБ аз чанд МБ» барои экотрафик. */
+    fun usedOfData(c: Context, used: Int, limit: Int) = t(c,
+        "Имрӯз: $used МБ аз $limit МБ", "Сегодня: $used МБ из $limit МБ", "Today: $used of $limit MB")
+    /** Сабаби маҳкамшавӣ дар overlay: лимити интернет. */
+    fun reasonData(c: Context) = t(c,
+        "Лимити интернети имрӯз тамом шуд", "Лимит интернета на сегодня исчерпан", "Today's data limit is used up")
     /** Сатри то кай маҳкам будан. */
     fun closedUntil(c: Context, time: String) = t(c, "Маҳкам то $time", "Закрыто до $time", "Closed until $time")
     /** Тугмаи кушодани NIGOH барои дархости вақт. */

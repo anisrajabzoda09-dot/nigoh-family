@@ -143,6 +143,7 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "getInstalledApps" -> getInstalledAppsAsync(result)
                     "getUsageStats" -> result.success(runCatching { todayUsageStats() }.getOrDefault(emptyList()))
+                    "getDataUsage" -> result.success(runCatching { DataUsage.todayForFlutter(this) }.getOrDefault(emptyList()))
                     "takeWebVisits" -> result.success(runCatching { WebVisitStore.take(this) }.getOrDefault(emptyList()))
                     "takeMediaViews" -> result.success(runCatching { MediaViewStore.take(this) }.getOrDefault(emptyList()))
                     "restoreMediaViews" -> {
@@ -673,6 +674,10 @@ class MainActivity : FlutterActivity() {
     private fun configureNotifyChannel(flutterEngine: FlutterEngine) {
         val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "tj.nigoh/notify")
         notifyChannel = channel
+        // Интернет пайдо шуд / волидайн ҷойгиршавиро пурсиданд → Flutter фавран амал мекунад.
+        NotifyService.flutterListener = { event ->
+            runOnUiThread { runCatching { channel.invokeMethod(event, null) } }
+        }
         channel.setMethodCallHandler { call, result ->
             try {
                 when (call.method) {
@@ -812,6 +817,7 @@ class MainActivity : FlutterActivity() {
 
     /** Кори background-ро қатъ ва package receiver-ро хориҷ мекунад. */
     override fun onDestroy() {
+        NotifyService.flutterListener = null
         activityScope.cancel()
         unregisterPackageReceiver()
         super.onDestroy()
