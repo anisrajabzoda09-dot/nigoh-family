@@ -115,3 +115,72 @@ def search_answer(question: str, language: str) -> tuple[str, list[dict]]:
             seen.add(url)
             sources.append({"title": str(web.get("title") or url)[:120], "url": url})
     return text, sources[:5]
+
+
+def chat(
+    system: str,
+    contents: list[dict],
+    *,
+    search: bool = True,
+    temperature: float = 0.4,
+) -> tuple[str, list[dict]]:
+    """Сӯҳбати бисёрқадамаи NIGOH AI: дастур + таърихи гуфтугӯ + ҷустуҷӯи Google (ихтиёрӣ).
+
+    Як бор аз нав мекӯшад (хатои муваққатии 429/5xx ё timeout) ва агар ҷустуҷӯ ҷавоб надиҳад,
+    бе ҷустуҷӯ ҷавоб мегирад. Матн ва манбаъҳои веб (title, url)-ро бармегардонад.
+    """
+
+    key = settings.GEMINI_API_KEY.strip()
+    if not key:
+        raise GeminiUnavailable("NIGOH AI ҳоло дар сервер фаъол нашудааст")
+    endpoint = (
+        f"{settings.GEMINI_API_URL.rstrip('/')}/models/"
+        f"{settings.GEMINI_MODEL}:generateContent"
+    )
+    attempts = [search, False] if search else [False]
+    last_error: Exception | None = None
+    for use_search in attempts:
+        body = {
+            "systemInstruction": {"parts": [{"text": system}]},
+            "contents": contents,
+            "generationConfig": {"temperature": temperature, "maxOutputTokens": 1400},
+        }
+        if use_search:
+            body["tools"] = [{"google_search": {}}]
+        for _ in range(2):
+            try:
+                response = httpx.post(
+                    endpoint,
+                    headers={"x-goog-api-key": key, "Content-Type": "application/json"},
+                    json=body,
+                    timeout=settings.GEMINI_TIMEOUT_SECONDS,
+                )
+                if response.status_code in (429, 500, 502, 503, 504):
+                    last_error = GeminiUnavailable(f"HTTP {response.status_code}")
+                    continue
+                response.raise_for_status()
+                payload = response.json()
+            except httpx.TimeoutException as exc:
+                last_error = exc
+                continue
+            except httpx.HTTPError as exc:
+                last_error = exc
+                break
+            try:
+                candidate = payload["candidates"][0]
+                text = "".join(part.get("text", "") for part in candidate["content"]["parts"]).strip()
+            except (KeyError, IndexError, TypeError, AttributeError) as exc:
+                last_error = exc
+                break
+            if not text:
+                last_error = GeminiUnavailable("empty")
+                break
+            sources, seen = [], set()
+            for chunk in (candidate.get("groundingMetadata") or {}).get("groundingChunks") or []:
+                web = chunk.get("web") or {}
+                url = str(web.get("uri") or "")
+                if url.startswith("https://") and url not in seen:
+                    seen.add(url)
+                    sources.append({"title": str(web.get("title") or url)[:120], "url": url})
+            return text, sources[:5]
+    raise GeminiUnavailable("NIGOH AI муваққатан дастнорас аст") from last_error
