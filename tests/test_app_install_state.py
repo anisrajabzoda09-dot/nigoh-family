@@ -138,10 +138,11 @@ class InstalledAppSnapshotTests(unittest.TestCase):
         update = self.client.get(
             "/api/mobile/version?current_version_code=49"
         ).json()
-        self.assertEqual(update["version"], "2.26.0")
-        self.assertEqual(update["version_code"], 54)
+        from app.core.config import settings
+        self.assertEqual(update["version"], settings.APP_VERSION)
+        self.assertEqual(update["version_code"], settings.APP_VERSION_CODE)
         self.assertTrue(update["update_available"])
-        self.assertTrue(update["release_notes"].startswith("v2.26.0:"))
+        self.assertTrue(update["release_notes"].startswith(f"v{settings.APP_VERSION}:"))
 
 
 if __name__ == "__main__":
