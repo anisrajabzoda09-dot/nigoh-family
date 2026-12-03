@@ -27,6 +27,8 @@ class Child(Base):
     longitude = Column(Float, default=68.7870)
     address = Column(String, default="ш. Душанбе, хиёбони Рӯдакӣ")
     location_updated_at = Column(DateTime, nullable=True)
+    # Охирин бор телефони фарзанд бо сервер пайваст шуд (ҳатто бе ҷойгиршавии нав).
+    seen_at = Column(DateTime, nullable=True)
     bedtime_json = Column(String, nullable=True)
     study_json = Column(String, nullable=True)
     # Филтри сайтҳо: {"level": "off|kids|teen", "blocked": [...]} ва ҳолате, ки телефон хабар дод.

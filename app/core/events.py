@@ -53,11 +53,34 @@ def on_seen(child: Child) -> None:
     child.offline_notified = 0
 
 
+def last_contact(child: Child) -> Optional[datetime]:
+    """Вақти охирин алоқаи телефон: ҷойгиршавӣ ё пайвасти оддӣ ба сервер (UTC)."""
+    stamps = []
+    for value in (child.location_updated_at, getattr(child, "seen_at", None)):
+        if value is not None:
+            stamps.append(value if value.tzinfo else value.replace(tzinfo=timezone.utc))
+    return max(stamps) if stamps else None
+
+
+def mark_seen(child: Child) -> bool:
+    """Телефони фарзандро ҳамчун онлайн қайд мекунад; агар чизе иваз шуд, True медиҳад."""
+    now = datetime.now(timezone.utc)
+    seen = child.seen_at
+    if seen is not None and seen.tzinfo is None:
+        seen = seen.replace(tzinfo=timezone.utc)
+    if seen is not None and now - seen < timedelta(seconds=20) and child.is_online:
+        return False
+    child.seen_at = now
+    child.is_online = 1
+    on_seen(child)
+    return True
+
+
 def check_offline(db: Session, children: list) -> None:
     """Пас аз 20 дақиқа хомӯш будани телефон волидро огоҳ мекунад."""
     now = datetime.now(timezone.utc)
     for child in children:
-        seen = child.location_updated_at
+        seen = last_contact(child)
         if seen is None or child.offline_notified or not child.is_paired:
             continue
         if seen.tzinfo is None:

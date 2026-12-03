@@ -58,9 +58,14 @@ def events(
             if routes:
                 places = db.query(SafePlace).filter(SafePlace.child_id == child.id).all()
                 routes_changed = safe_routes.check_overdue(db, child, routes, places) or routes_changed
+        seen_changed = False
+        if role == "child":
+            # Пайвасти телефони фарзанд (масалан баъди фаъол шудани интернет ё Wi-Fi) — онлайн.
+            for child in children:
+                seen_changed = family_events.mark_seen(child) or seen_changed
         if role == "parent" and children:
             family_events.check_offline(db, children)
-        if (role == "parent" and children) or routes_changed:
+        if (role == "parent" and children) or routes_changed or seen_changed:
             db.commit()
         query = db.query(FamilyEvent).filter(
             FamilyEvent.child_id.in_(ids or [-1]),
