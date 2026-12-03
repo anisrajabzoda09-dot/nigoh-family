@@ -79,6 +79,7 @@ flutter:
     - assets/permissions/permissions_hero.jpg
     - assets/permissions/location.jpg
     - assets/permissions/apps.jpg
+    - assets/clips/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

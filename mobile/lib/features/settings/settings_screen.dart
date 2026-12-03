@@ -1,5 +1,6 @@
 // Файл: танзимоти ҳисоб, забон, theme ва амният.
 
+import 'all_features_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -262,6 +263,28 @@ class _SettingsScreenState extends State<SettingsScreen>
                     'Дар ин ҷо PIN-и волидайн, иҷозатҳо, забон ва намуди барномаро танзим кунед.',
                   ),
             icon: Icons.info_outline_rounded,
+          ),
+          SectionTitle(
+            tr('NIGOH'),
+            subtitle: tr('Ҳама имкониятҳо бо видеои кӯтоҳ.'),
+          ),
+          FadeIn(
+            index: i++,
+            child: _Group(
+              children: [
+                _Tile(
+                  key: const ValueKey('settings-all-features'),
+                  icon: Icons.auto_awesome_motion_rounded,
+                  color: NigohDesign.violet,
+                  title: tr('Ҳамаи функсияҳо'),
+                  subtitle: tr('NIGOH чӣ дорад ва чӣ тавр кор мекунад'),
+                  trailing: const Icon(Icons.play_circle_fill_rounded, color: NigohDesign.violet),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const AllFeaturesScreen()),
+                  ),
+                ),
+              ],
+            ),
           ),
           SectionTitle(
             tr('Амният'),
