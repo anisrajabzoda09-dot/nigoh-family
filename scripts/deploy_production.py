@@ -30,7 +30,7 @@ REMOTE_USER = os.environ.get("NIGOH_DEPLOY_USER", "root")
 REMOTE_HOST = os.environ.get("NIGOH_DEPLOY_HOST", "161.97.138.84")
 REMOTE_PASS = os.environ.get("NIGOH_DEPLOY_PASSWORD", "")
 ANDROID_PROJECT = Path(os.environ.get("NIGOH_ANDROID_PROJECT", str(PROJECT_ROOT / "mobile")))
-APK_FILENAME = os.environ.get("NIGOH_APK_FILENAME", "NIGOH_Family_Android_v3.1.0.apk")
+APK_FILENAME = os.environ.get("NIGOH_APK_FILENAME", "NIGOH_Family_Android_v3.2.0.apk")
 DOWNLOADS = PROJECT_ROOT / "app" / "static" / "downloads"
 # ServerAlive: пайвасти суст ҳангоми фиристодани APK-и калон худ аз худ канда нашавад.
 SSH_OPTS = ("ssh -F /dev/null -o StrictHostKeyChecking=accept-new "
@@ -111,7 +111,9 @@ def build_release_apk() -> Path:
     env = os.environ.copy()
     find_jdk(env)
     print(f"-> flutter build apk --release ({ANDROID_PROJECT})")
-    subprocess.run([flutter, "build", "apk", "--release"], cwd=ANDROID_PROJECT, check=True, env=env)
+    # Танҳо телефонҳои ARM (x86_64 — эмулятор): APK ~22 МБ хурдтар.
+    subprocess.run([flutter, "build", "apk", "--release", "--target-platform", "android-arm,android-arm64"],
+                   cwd=ANDROID_PROJECT, check=True, env=env)
     built = ANDROID_PROJECT / "build" / "app" / "outputs" / "flutter-apk" / "app-release.apk"
     if not built.is_file():
         raise RuntimeError(f"Release APK was not produced: {built}")
