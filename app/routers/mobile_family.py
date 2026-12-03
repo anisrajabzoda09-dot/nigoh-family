@@ -12,17 +12,17 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core import events as family_events
-from app.core import gemini_ai, nigoh_ml, place_rules, web_filter
+from app.core import day_trail, gemini_ai, nigoh_ml, place_rules, web_filter
 from app.core.i18n import request_lang
 from app.core.mobile_auth import require_mobile_user
 from app.core.security import check_rate_limit
 from app.db.session import get_db
 from app.models.app_rule import AppRule
-from app.models.app_usage import AppUsageDaily
+from app.models.app_usage import AppDataDaily, AppUsageDaily
 from app.models.chat import ChatMessage
 from app.models.child import Child
 from app.models.extension_request import AppExtensionRequest
-from app.models.family_extras import LocationPoint, SafePlace, SafeRoute
+from app.models.family_extras import FamilyEvent, LocationPoint, SafePlace, SafeRoute
 from app.models.web_visit import MediaView, WebVisitDaily
 from app.core import safe_routes
 
@@ -125,8 +125,26 @@ class AiInstruction(BaseModel):
     instruction: str = Field(min_length=5, max_length=1000)
 
 
+class AiTurn(BaseModel):
+    role: Literal["user", "model"]
+    text: str = Field(min_length=1, max_length=2000)
+
+
 class AiHelpRequest(BaseModel):
-    question: str = Field(min_length=3, max_length=800)
+    question: str = Field(min_length=1, max_length=800)
+    # Қадамҳои охирини гуфтугӯ, то NIGOH AI саволҳои пайдарпайро фаҳмад.
+    history: List[AiTurn] = Field(default_factory=list, max_length=16)
+
+
+class DataUsageItem(BaseModel):
+    package_name: str = Field(min_length=1, max_length=255)
+    mobile_bytes: int = Field(ge=0, le=1_000_000_000_000)
+    wifi_bytes: int = Field(ge=0, le=1_000_000_000_000)
+
+
+class DataUsageReport(BaseModel):
+    usage_date: Optional[date] = None
+    apps: List[DataUsageItem] = Field(default_factory=list, max_length=600)
 
 
 class AiCategoryAction(BaseModel):
@@ -412,56 +430,235 @@ def preview_ai_rules(child_id: int, payload: AiInstruction, request: Request, db
     return {"status": "success", "proposal": proposal.model_dump(), "applied": False}
 
 
+_APP_GUIDE = """NIGOH Family app guide (parent phone), use it to explain where things are:
+- Home (Оила): children cards, online status, battery, today's screen time, requests from the child.
+- Apps (Барномаҳо): every installed app; tap an app (App info) to block it, set a daily time limit, a schedule,
+  "always allowed", and Eco-traffic: a daily internet limit in MB for that app. Traffic report shows MB per app
+  (mobile data vs Wi-Fi).
+- Map (Харита): live location, "Day route" — the whole day's path as a blue line with visited places and times,
+  safe places (home, school) with arrive/leave alerts, safe routes, and "Locate now" which asks the child's phone
+  for a fresh GPS fix (and asks the child to turn location on if it is off).
+- Chat (Чат): messages, voice calls, SOS from the child.
+- Settings (Танзимот): "All features" with short videos, PIN, bedtime, study mode, web filter, two-step login.
+- NIGOH AI (this assistant): floating button on every screen.
+The child's phone reconnects automatically as soon as mobile internet or Wi-Fi comes back."""
+
+
+def _mb(value: int) -> float:
+    return round((value or 0) / 1_048_576, 1)
+
+
+def _agent_context(db: Session, child: Child, facts: dict) -> dict:
+    """Маълумоти зиндаи иловагӣ барои NIGOH AI: роҳи имрӯз, трафик, дархостҳо ва ҳодисаҳо.
+
+    Координатаҳои дақиқ фиристода намешаванд — танҳо номи ҷой ва суроға.
+    """
+
+    today = datetime.now(_DUSHANBE).date()
+    start, end = day_trail.day_bounds_utc(today)
+    rows = db.query(LocationPoint).filter(
+        LocationPoint.child_id == child.id,
+        LocationPoint.created_at >= start,
+        LocationPoint.created_at < end,
+    ).order_by(LocationPoint.created_at.asc()).limit(5000).all()
+    places = db.query(SafePlace).filter(SafePlace.child_id == child.id).all()
+    trail = day_trail.build(rows, places, today)
+
+    def local(value: Optional[str]) -> Optional[str]:
+        return datetime.fromisoformat(value).astimezone(_DUSHANBE).strftime("%H:%M") if value else None
+
+    visited = [
+        {
+            "place": stop["place_name"] or stop["address"] or "unnamed place",
+            "from": local(stop["arrived_at"]),
+            "to": None if stop["ongoing"] else local(stop["left_at"]),
+            "minutes": stop["minutes"],
+        }
+        for stop in trail["stops"]
+    ]
+    names = dict(db.query(AppRule.package_name, AppRule.app_name).filter(AppRule.child_id == child.id).all())
+    data_rows = db.query(AppDataDaily).filter(
+        AppDataDaily.child_id == child.id, AppDataDaily.usage_date == date.today(),
+    ).all()
+    data_rows.sort(key=lambda r: (r.mobile_bytes or 0) + (r.wifi_bytes or 0), reverse=True)
+    limits = {
+        rule.app_name: rule.daily_data_limit_mb
+        for rule in db.query(AppRule).filter(AppRule.child_id == child.id, AppRule.daily_data_limit_mb > 0).all()
+    }
+    pending = db.query(AppExtensionRequest).filter(
+        AppExtensionRequest.child_id == child.id, AppExtensionRequest.status == "pending",
+    ).all()
+    recent = db.query(FamilyEvent).filter(
+        FamilyEvent.child_id == child.id,
+        FamilyEvent.target_role == "parent",
+        FamilyEvent.created_at >= datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=24),
+    ).order_by(FamilyEvent.id.desc()).limit(8).all()
+    location = dict(facts.get("location") or {})
+    location.pop("latitude", None)
+    location.pop("longitude", None)
+    last = family_events.last_contact(child)
+    return {
+        "now_local": datetime.now(_DUSHANBE).strftime("%Y-%m-%d %H:%M (Asia/Dushanbe)"),
+        "child": {"name": child.name, "age": child.age, "device": facts.get("device_name")},
+        "online": facts.get("online") or bool(last and datetime.now(timezone.utc) - last <= timedelta(minutes=3)),
+        "last_contact_local": last.astimezone(_DUSHANBE).strftime("%Y-%m-%d %H:%M") if last else None,
+        "battery_percent": facts.get("battery_level"),
+        "location_now": location or None,
+        "today_route": {
+            "distance_km": round(trail["distance_m"] / 1000, 2),
+            "moving_minutes": trail["moving_minutes"],
+            "first_seen": local(trail["first_at"]),
+            "last_seen": local(trail["last_at"]),
+            "visited_places": visited[:12],
+        },
+        "screen_time_minutes_today": facts.get("screen_time_minutes_today"),
+        "top_apps_today": facts.get("top_apps_today"),
+        "blocked_apps": facts.get("blocked_apps"),
+        "installed_apps_count": len(facts.get("installed_apps") or []),
+        "internet_today_mb": {
+            "total": _mb(sum((r.mobile_bytes or 0) + (r.wifi_bytes or 0) for r in data_rows)),
+            "mobile": _mb(sum(r.mobile_bytes or 0 for r in data_rows)),
+            "wifi": _mb(sum(r.wifi_bytes or 0 for r in data_rows)),
+            "top_apps": [
+                {"app": names.get(r.package_name, r.package_name), "mb": _mb((r.mobile_bytes or 0) + (r.wifi_bytes or 0))}
+                for r in data_rows[:6] if (r.mobile_bytes or 0) + (r.wifi_bytes or 0) > 0
+            ],
+            "daily_limits_mb": limits,
+        },
+        "pending_time_requests": [
+            {"app": names.get(r.package_name, r.package_name), "minutes": r.requested_minutes, "reason": r.reason}
+            for r in pending[:5]
+        ],
+        "last_24h_events": [{"kind": e.kind, "title": e.title} for e in recent],
+        "safe_places": [p.name for p in places],
+        "protection_missing": facts.get("protection_missing"),
+        "screen_time_model": facts.get("ml"),
+    }
+
+
+_SUGGEST = {
+    "tg": {
+        "status": "Ҳоло {name} куҷост ва чӣ ҳол дорад?",
+        "route": "Имрӯз {name} дар куҷоҳо буд?",
+        "screen": "Чӣ тавр вақти экрани {name}-ро кам кунам?",
+        "data": "Кадом барнома интернетро бештар харҷ кард?",
+        "fix": "Чаро муҳофизат пурра фаъол нест?",
+        "requests": "Дархостҳои вақтро чӣ кунам?",
+    },
+    "ru": {
+        "status": "Где сейчас {name} и как дела?",
+        "route": "Где {name} был(а) сегодня?",
+        "screen": "Как сократить экранное время {name}?",
+        "data": "Какое приложение потратило больше интернета?",
+        "fix": "Почему защита включена не полностью?",
+        "requests": "Что делать с запросами времени?",
+    },
+    "en": {
+        "status": "Where is {name} now and how are things?",
+        "route": "Where has {name} been today?",
+        "screen": "How can I reduce {name}'s screen time?",
+        "data": "Which app used the most internet?",
+        "fix": "Why isn't protection fully on?",
+        "requests": "What should I do with time requests?",
+    },
+}
+
+
+def _suggestions(context: dict, lang: str) -> list[str]:
+    """Саволҳои навбатии муфид аз рӯи ҳолати воқеии фарзанд."""
+
+    table = _SUGGEST.get(lang, _SUGGEST["tg"])
+    keys = ["status", "route"]
+    if context.get("protection_missing"):
+        keys.insert(0, "fix")
+    if context.get("pending_time_requests"):
+        keys.append("requests")
+    if (context.get("internet_today_mb") or {}).get("total"):
+        keys.append("data")
+    keys.append("screen")
+    name = (context.get("child") or {}).get("name") or ""
+    return [table[k].replace("{name}", name) for k in keys][:4]
+
+
 @router.post("/ai/agent")
 def ai_agent(child_id: int, payload: AiHelpRequest, request: Request, db: Session = Depends(get_db)):
-    """Агенти ягона: ҳолати зинда, ҷавоби ёрӣ ва preview-и фармонҳои барнома."""
+    """NIGOH AI: ҷавоби зинда бо маълумоти воқеии фарзанд, таърихи гуфтугӯ ва ҷустуҷӯи веб.
 
-    check_rate_limit(request, "gemini_agent", max_requests=30, window_seconds=3600)
+    Фармонҳои «банд кун / лимит гузор» ҳамчун preview бармегарданд ва танҳо пас аз тасдиқи волидайн
+    татбиқ мешаванд.
+    """
+
+    check_rate_limit(request, "gemini_agent", max_requests=40, window_seconds=3600)
     user = require_mobile_user(request, db)
     _parent_only(user)
     child = _child(db, user, child_id)
     lang, language = _reply_language(request)
     question = payload.question.strip()
-    wants_status = _contains_any(question, _STATUS_TERMS)
-    wants_rules = _contains_any(question, _RULE_TERMS)
-    answer_parts = []
+    if not question:
+        raise HTTPException(status_code=422, detail="Савол холӣ аст")
+    facts = _agent_facts(db, child)
+    context = _agent_context(db, child, facts)
+    suggestions = _suggestions(context, lang)
     actions = []
-    facts = {}
-    if wants_status:
-        facts = _agent_facts(db, child)
-        answer_parts.append(_agent_status_answer(facts, lang))
-    if wants_rules:
+    if _contains_any(question, _RULE_TERMS):
         proposal = _rule_proposal(db, child, question, language)
-        answer_parts.append(proposal.summary)
         actions = [action.model_dump() for action in proposal.actions]
-    sources = []
-    if not answer_parts:
-        # Савол дар бораи дунё: ҷустуҷӯи Google бо манбаъҳо. Маълумоти фарзанд фиристода намешавад.
-        try:
-            answer, sources = gemini_ai.search_answer(question, language)
-            answer_parts.append(answer[:2400])
-        except gemini_ai.GeminiUnavailable:
-            sources = []
-    if not answer_parts:
-        schema = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
-        raw = _ai_call(
-            f"Answer in {language} as NIGOH AI by Munis. Explain parental-control settings, safe places, "
-            "screen-time limits, web filter, permissions, location freshness, and battery alerts. "
-            "Never claim you changed a setting and never invent child data. Question: " + question,
-            schema,
-        )
-        answer = str(raw.get("answer", "")).strip()[:1600]
-        if not answer:
-            raise HTTPException(status_code=502, detail="AI ҷавоби дуруст барнагардонд")
-        answer_parts.append(answer)
+        return {
+            "status": "success",
+            "answer": proposal.summary[:3000],
+            "actions": actions,
+            "facts": facts,
+            "sources": [],
+            "suggestions": suggestions,
+            "assistant": "NIGOH AI by Munis",
+            "requires_confirmation": bool(actions),
+        }
+    system = (
+        gemini_ai.PERSONA
+        + f" You are talking with the parent of {child.name}. Always reply in {language}."
+        " LIVE FAMILY DATA (JSON, collected by NIGOH right now) is below — use it to answer questions"
+        " about the child precisely, quoting real numbers, places and times. If something is missing or"
+        " old (phone offline, GPS off, no data yet), say so honestly and give the exact steps to fix it."
+        " For general questions (parenting, safety, news, prices, technology) use Google Search and be factual."
+        " When explaining how to do something in NIGOH, give short numbered steps using the app guide."
+        " If the parent asks to block, unblock or limit an app, tell them to say it as a command, e.g."
+        " 'block YouTube' — NIGOH will show buttons to confirm. Never claim you changed a setting."
+        " Keep answers clear: short paragraphs or bullets, usually under 170 words, no tables."
+        "\n\n" + _APP_GUIDE
+        + "\n\nLIVE FAMILY DATA:\n" + json.dumps(context, ensure_ascii=False, default=str)
+    )
+    contents = []
+    for turn in payload.history[-12:]:
+        text = turn.text.strip()[:1500]
+        if not text:
+            continue
+        if contents and contents[-1]["role"] == turn.role:
+            contents[-1]["parts"][0]["text"] += "\n" + text
+        else:
+            contents.append({"role": turn.role, "parts": [{"text": text}]})
+    while contents and contents[0]["role"] != "user":
+        contents.pop(0)
+    if contents and contents[-1]["role"] == "user":
+        contents[-1]["parts"][0]["text"] += "\n" + question
+    else:
+        contents.append({"role": "user", "parts": [{"text": question}]})
+    sources: list = []
+    try:
+        answer, sources = gemini_ai.chat(system, contents, search=True)
+    except gemini_ai.GeminiUnavailable as exc:
+        if _contains_any(question, _STATUS_TERMS) or not gemini_ai.settings.GEMINI_API_KEY.strip():
+            answer = _agent_status_answer(facts, lang)
+        else:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
     return {
         "status": "success",
-        "answer": "\n\n".join(part for part in answer_parts if part)[:3000],
+        "answer": answer[:4000],
         "actions": actions,
         "facts": facts,
         "sources": sources,
+        "suggestions": suggestions,
         "assistant": "NIGOH AI by Munis",
-        "requires_confirmation": bool(actions),
+        "requires_confirmation": False,
     }
 
 
@@ -624,6 +821,142 @@ def location_history(
         LocationPoint.created_at >= since.replace(tzinfo=None),
     ).order_by(LocationPoint.id.asc()).limit(1000).all()
     return {"status": "success", "points": [r.to_dict() for r in rows]}
+
+
+@router.get("/day-trail")
+def day_trail_view(
+    child_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    day: Optional[date] = Query(default=None, alias="date"),
+):
+    """«Роҳи рӯз»: хати пурраи ҳаракати фарзанд дар як рӯз ва ҷойҳое, ки дар онҳо истод."""
+
+    user = require_mobile_user(request, db)
+    _parent_only(user)
+    child = _child(db, user, child_id)
+    today = datetime.now(_DUSHANBE).date()
+    day = day or today
+    if day > today or day < today - timedelta(days=29):
+        raise HTTPException(status_code=422, detail="Санаи нодуруст")
+    start, end = day_trail.day_bounds_utc(day)
+    rows = db.query(LocationPoint).filter(
+        LocationPoint.child_id == child.id,
+        LocationPoint.created_at >= start,
+        LocationPoint.created_at < end,
+    ).order_by(LocationPoint.created_at.asc()).limit(5000).all()
+    places = db.query(SafePlace).filter(SafePlace.child_id == child.id).all()
+    return {"status": "success", **day_trail.build(rows, places, day)}
+
+
+@router.post("/locate")
+def request_locate(child_id: int, request: Request, db: Session = Depends(get_db)):
+    """Аз телефони фарзанд ҳамин ҳозир ҷойгиршавии навро мепурсад.
+
+    Агар GPS дар телефони фарзанд хомӯш бошад, телефон аз фарзанд хоҳиш мекунад, ки онро фаъол кунад
+    (Android ба барномаҳо иҷозат намедиҳад GPS-ро худсарона фаъол кунанд).
+    """
+
+    check_rate_limit(request, "locate_now", max_requests=30, window_seconds=3600)
+    user = require_mobile_user(request, db)
+    _parent_only(user)
+    child = _child(db, user, child_id)
+    if not child.is_paired:
+        raise HTTPException(status_code=409, detail="Телефони фарзанд ҳоло пайваст нашудааст")
+    family_events.emit(db, child, "child", "locate", "NIGOH", "", {})
+    db.commit()
+    return {"status": "success"}
+
+
+@router.post("/data-usage")
+def report_data_usage(child_id: int, payload: DataUsageReport, request: Request, db: Session = Depends(get_db)):
+    """Телефони фарзанд трафики интернети имрӯзаи ҳар барномаро мефиристад (мобилӣ ва Wi-Fi)."""
+
+    user = require_mobile_user(request, db)
+    if user.get("role") != "child":
+        raise HTTPException(status_code=403, detail="Танҳо телефони фарзанд трафикро мефиристад")
+    child = _child(db, user, child_id)
+    day = payload.usage_date or date.today()
+    if abs((day - date.today()).days) > 1:
+        raise HTTPException(status_code=422, detail="Санаи нодуруст")
+    existing = {
+        row.package_name: row for row in db.query(AppDataDaily).filter(
+            AppDataDaily.child_id == child.id, AppDataDaily.usage_date == day,
+        ).all()
+    }
+    for item in payload.apps:
+        row = existing.get(item.package_name)
+        if row is None:
+            row = AppDataDaily(child_id=child.id, package_name=item.package_name, usage_date=day)
+            db.add(row)
+            existing[item.package_name] = row
+        # Ҳисобкунаки Android дар як рӯз танҳо зиёд мешавад; қимати калонтар мемонад.
+        row.mobile_bytes = max(row.mobile_bytes or 0, item.mobile_bytes)
+        row.wifi_bytes = max(row.wifi_bytes or 0, item.wifi_bytes)
+    family_events.mark_seen(child)
+    db.commit()
+    return {"status": "success", "saved": len(payload.apps)}
+
+
+@router.get("/data-usage")
+def data_usage_report(
+    child_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    days: int = Query(default=7, ge=1, le=31),
+):
+    """Ҳисоботи трафик: чанд МБ дар кадом барнома рафт (мобилӣ / Wi-Fi), аз рӯи рӯзҳо."""
+
+    user = require_mobile_user(request, db)
+    child = _child(db, user, child_id)
+    start = date.today() - timedelta(days=days - 1)
+    rows = db.query(AppDataDaily).filter(
+        AppDataDaily.child_id == child.id, AppDataDaily.usage_date >= start,
+    ).all()
+    rules = {
+        rule.package_name: rule
+        for rule in db.query(AppRule).filter(AppRule.child_id == child.id).all()
+    }
+    per_day: dict = {}
+    per_app: dict = {}
+    for row in rows:
+        day = per_day.setdefault(row.usage_date, {"mobile": 0, "wifi": 0})
+        day["mobile"] += row.mobile_bytes or 0
+        day["wifi"] += row.wifi_bytes or 0
+        app = per_app.setdefault(row.package_name, {"mobile": 0, "wifi": 0, "today_mobile": 0, "today_wifi": 0})
+        app["mobile"] += row.mobile_bytes or 0
+        app["wifi"] += row.wifi_bytes or 0
+        if row.usage_date == date.today():
+            app["today_mobile"] += row.mobile_bytes or 0
+            app["today_wifi"] += row.wifi_bytes or 0
+    apps = []
+    for package, value in per_app.items():
+        if value["mobile"] + value["wifi"] <= 0:
+            continue
+        rule = rules.get(package)
+        apps.append({
+            "package_name": package,
+            "app_name": rule.app_name if rule and rule.app_name else package,
+            "app_icon": rule.app_icon if rule else None,
+            "mobile_bytes": value["mobile"],
+            "wifi_bytes": value["wifi"],
+            "today_mobile_bytes": value["today_mobile"],
+            "today_wifi_bytes": value["today_wifi"],
+            "daily_data_limit_mb": (rule.daily_data_limit_mb or 0) if rule else 0,
+        })
+    apps.sort(key=lambda a: a["mobile_bytes"] + a["wifi_bytes"], reverse=True)
+    return {
+        "status": "success",
+        "days": [
+            {
+                "date": (start + timedelta(days=i)).isoformat(),
+                "mobile_bytes": per_day.get(start + timedelta(days=i), {}).get("mobile", 0),
+                "wifi_bytes": per_day.get(start + timedelta(days=i), {}).get("wifi", 0),
+            }
+            for i in range(days)
+        ],
+        "apps": apps[:100],
+    }
 
 
 # ---------- Screen time history ----------
