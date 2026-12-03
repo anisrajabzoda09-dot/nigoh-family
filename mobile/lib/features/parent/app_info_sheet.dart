@@ -7,6 +7,7 @@ import '../../core/api.dart';
 import '../../core/app_categories.dart';
 import '../../core/models.dart';
 import '../../l10n/l10n.dart';
+import 'traffic_report.dart';
 import '../../ui/nigoh_design.dart';
 import '../../ui/widgets.dart';
 import 'family_controller.dart';
@@ -117,6 +118,7 @@ Future<void> showAppInfoSheet(
   required NigohApi api,
   required int childId,
   required ChildApp app,
+  Future<void> Function(int mb)? onDataLimit,
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
@@ -132,6 +134,7 @@ Future<void> showAppInfoSheet(
       childId: childId,
       app: app,
       scrollController: scroll,
+      onDataLimit: onDataLimit,
     ),
   ),
 );
@@ -144,7 +147,11 @@ class AppInfoSheet extends StatefulWidget {
     required this.childId,
     required this.app,
     this.scrollController,
+    this.onDataLimit,
   });
+
+  /// Экотрафик: лимити рӯзонаи МБ-ро иваз мекунад (null — бахш нишон дода намешавад).
+  final Future<void> Function(int mb)? onDataLimit;
 
   final NigohApi api;
   final int childId;
@@ -251,6 +258,10 @@ class _AppInfoSheetState extends State<AppInfoSheet> {
         _SectionTitle(tr('Вақти истифода дар 7 рӯз')),
         const SizedBox(height: 10),
         _WeekBars(days: info.days, limit: app.effectiveLimitMinutes),
+      ],
+      if (widget.onDataLimit != null) ...[
+        const SizedBox(height: 18),
+        EcoTrafficSection(app: app, onLimit: widget.onDataLimit!),
       ],
       const SizedBox(height: 18),
       _SectionTitle(tr('Маълумот')),

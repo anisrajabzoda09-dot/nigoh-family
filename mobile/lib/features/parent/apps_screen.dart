@@ -2,12 +2,14 @@
 
 import 'package:flutter/material.dart';
 
+import '../../core/api.dart';
 import '../../core/models.dart';
 import '../../core/user_journey_logic.dart';
 import '../../ui/nigoh_design.dart';
 import '../../ui/widgets.dart';
 import 'family_controller.dart';
 import 'ai_rules_sheet.dart';
+import 'traffic_report.dart';
 import 'app_info_sheet.dart';
 import 'parent_logic.dart';
 import 'parent_sheets.dart';
@@ -380,6 +382,8 @@ class _AppsScreenState extends State<AppsScreen> {
             filter: child.webFilter,
             onTap: () => _openWebFilter(child),
           ),
+          const SizedBox(height: 10),
+          TrafficTile(child: child, onTap: () => _openTraffic(child)),
           const SizedBox(height: 12),
           _PauseCard(
             busy: _bulkDone != null,
@@ -529,6 +533,35 @@ class _AppsScreenState extends State<AppsScreen> {
         api: controller.api,
         childId: child.id,
         app: app,
+        onDataLimit: (mb) => controller.setDataLimit(
+          controller.childById(child.id) ?? child,
+          controller.childById(child.id)?.apps.firstWhere(
+                (a) => a.packageName == app.packageName,
+                orElse: () => app,
+              ) ??
+              app,
+          mb,
+        ),
+      ),
+    );
+  }
+
+  /// Ҳисоботи трафик: МБ-и ҳар барнома ва экотрафик.
+  void _openTraffic(FamilyChild child) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TrafficReportScreen(
+          api: controller.api,
+          child: child,
+          onLimit: (package, mb) async {
+            final current = controller.childById(child.id) ?? child;
+            final app = current.apps.where((a) => a.packageName == package).firstOrNull;
+            if (app == null) {
+              throw ApiException(tr('Барнома дар телефони фарзанд ёфт нашуд'));
+            }
+            await controller.setDataLimit(current, app, mb);
+          },
+        ),
       ),
     );
   }
