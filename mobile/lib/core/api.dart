@@ -464,6 +464,40 @@ class NigohApi {
     return _list(data['points']);
   }
 
+  /// «Роҳи рӯз»: хати ҳаракат ва ҷойҳое, ки фарзанд дар рӯзи [day] дар онҳо буд.
+  Future<Map<String, dynamic>> dayTrail(int childId, DateTime day) => _send(
+    'GET',
+    '/api/mobile/v2/children/$childId/day-trail',
+    query: {
+      'date':
+          '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}',
+    },
+  );
+
+  /// Аз телефони фарзанд ҳамин ҳозир ҷойгиршавии навро мепурсад.
+  Future<void> locateNow(int childId) async {
+    await _send('POST', '/api/mobile/v2/children/$childId/locate');
+  }
+
+  /// Ҳисоботи трафик: МБ-и ҳар барнома (мобилӣ / Wi-Fi) дар [days] рӯзи охир.
+  Future<Map<String, dynamic>> dataUsage(int childId, {int days = 7}) => _send(
+    'GET',
+    '/api/mobile/v2/children/$childId/data-usage',
+    query: {'days': '$days'},
+  );
+
+  /// Телефони фарзанд трафики имрӯзаи барномаҳоро мефиристад.
+  Future<void> reportDataUsage(
+    int childId,
+    List<Map<String, dynamic>> apps,
+  ) async {
+    await _send(
+      'POST',
+      '/api/mobile/v2/children/$childId/data-usage',
+      body: {'apps': apps},
+    );
+  }
+
   /// usageHistory мантиқи зарурии муштарии REST-и NIGOH барои воридшавӣ, оила, қоидаҳо, chat, ҷойгиршавӣ ва зангҳоро иҷро мекунад.
   Future<List<Map<String, dynamic>>> usageHistory(
     int childId, {
@@ -504,11 +538,17 @@ class NigohApi {
   );
 
   /// Савол, ҳолати зинда ва фармони барномаро ба агенти ягонаи NIGOH мефиристад.
-  Future<Map<String, dynamic>> aiAgent(int childId, String question) => _send(
+  ///
+  /// [history] — қадамҳои охирини гуфтугӯ (`role`: `user` ё `model`, `text`), то AI контекстро донад.
+  Future<Map<String, dynamic>> aiAgent(
+    int childId,
+    String question, {
+    List<Map<String, String>> history = const [],
+  }) => _send(
     'POST',
     '/api/mobile/v2/children/$childId/ai/agent',
-    body: {'question': question},
-    timeout: const Duration(seconds: 65),
+    body: {'question': question, 'history': history},
+    timeout: const Duration(seconds: 75),
   );
 
   /// Категорияҳои барномаҳои насбшударо аз AI ҳамчун preview мегирад.

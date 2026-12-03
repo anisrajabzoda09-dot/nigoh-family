@@ -165,6 +165,12 @@ class FamilyController extends ChangeNotifier with WidgetsBindingObserver {
     'schedule': schedule.toJson(),
   });
 
+  /// Экотрафик: лимити рӯзонаи интернет (МБ) барои барнома; 0 — бе лимит.
+  Future<void> setDataLimit(FamilyChild child, ChildApp app, int mb) =>
+      _updateApp(child, app, _copyApp(app, dailyDataLimitMb: mb), {
+        'daily_data_limit_mb': mb,
+      });
+
   /// setAlwaysAllowed ҳолатро тағйир дода, интерфейс ё server-ро нав мекунад.
   Future<void> setAlwaysAllowed(FamilyChild child, ChildApp app, bool value) =>
       _updateApp(child, app, _copyApp(app, alwaysAllowed: value), {
@@ -575,6 +581,7 @@ class FamilyController extends ChangeNotifier with WidgetsBindingObserver {
     AppSchedule? schedule,
     bool? alwaysAllowed,
     int? bonusMinutesToday,
+    int? dailyDataLimitMb,
   }) => ChildApp(
     packageName: app.packageName,
     name: app.name,
@@ -587,6 +594,9 @@ class FamilyController extends ChangeNotifier with WidgetsBindingObserver {
     bonusMinutesToday: bonusMinutesToday ?? app.bonusMinutesToday,
     firstSeenAt: app.firstSeenAt,
     aiCategory: app.aiCategory,
+    dailyDataLimitMb: dailyDataLimitMb ?? app.dailyDataLimitMb,
+    dataMobileBytesToday: app.dataMobileBytesToday,
+    dataWifiBytesToday: app.dataWifiBytesToday,
   );
 
   /// copyChild мантиқи зарурии боркунӣ ва навсозии ҳолати оиларо иҷро мекунад.

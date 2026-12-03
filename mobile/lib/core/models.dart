@@ -56,7 +56,20 @@ class ChildApp {
     this.bonusMinutesToday = 0,
     this.firstSeenAt,
     this.aiCategory,
+    this.dailyDataLimitMb = 0,
+    this.dataMobileBytesToday = 0,
+    this.dataWifiBytesToday = 0,
   });
+
+  /// Экотрафик: чанд МБ интернет дар як рӯз ба ин барнома дода шудааст (0 — бе лимит).
+  final int dailyDataLimitMb;
+
+  /// Трафики имрӯза бо байт: интернети мобилӣ ва Wi-Fi.
+  final int dataMobileBytesToday;
+  final int dataWifiBytesToday;
+
+  /// Ҳамаи трафики имрӯз бо байт.
+  int get dataBytesToday => dataMobileBytesToday + dataWifiBytesToday;
 
   final bool alwaysAllowed;
   final int bonusMinutesToday;
@@ -93,6 +106,9 @@ class ChildApp {
     bonusMinutesToday: (j['bonus_minutes_today'] as num?)?.toInt() ?? 0,
     firstSeenAt: parseServerTime(j['first_seen_at']),
     aiCategory: j['category']?.toString(),
+    dailyDataLimitMb: (j['daily_data_limit_mb'] as num?)?.toInt() ?? 0,
+    dataMobileBytesToday: (j['data_mobile_bytes_today'] as num?)?.toInt() ?? 0,
+    dataWifiBytesToday: (j['data_wifi_bytes_today'] as num?)?.toInt() ?? 0,
   );
 
   /// toNativeRule мантиқи зарурии model-ҳои додаҳои фарзанд, қоидаҳо, chat ва ҷойгиршавӣро иҷро мекунад.
@@ -112,6 +128,7 @@ class ChildApp {
         'packageName': packageName,
         'blocked': false,
         'dailyLimitMinutes': 0,
+        'dailyDataLimitMb': 0,
         'schedule': null,
       };
     }
@@ -141,6 +158,7 @@ class ChildApp {
       'packageName': packageName,
       'blocked': blocked || bedtimeBlocks || studyBlocks || placeBlocks,
       'dailyLimitMinutes': limit,
+      'dailyDataLimitMb': dailyDataLimitMb,
       'schedule': schedule.enabled ? schedule.toJson() : null,
       'reason': ?reason,
       if (until != null && until.isNotEmpty) 'until': until,
@@ -155,7 +173,11 @@ class ChildLocation {
     required this.longitude,
     this.batteryLevel,
     this.updatedAt,
+    this.seenAt,
   });
+
+  /// Охирин пайвасти телефон бо сервер (ҳатто бе ҷойгиршавии нав).
+  final DateTime? seenAt;
 
   final double latitude;
   final double longitude;
@@ -173,13 +195,20 @@ class ChildLocation {
       longitude: lng,
       batteryLevel: (raw['battery_level'] as num?)?.toInt(),
       updatedAt: parseServerTime(raw['updated_at']),
+      seenAt: parseServerTime(raw['seen_at']),
     );
   }
 
   /// Қимати online-ро барои model-ҳои додаҳои фарзанд, қоидаҳо, chat ва ҷойгиршавӣ нигоҳ медорад.
-  bool get online =>
-      updatedAt != null &&
-      DateTime.now().toUtc().difference(updatedAt!.toUtc()).inMinutes < 15;
+  ///
+  /// Телефон баъди пайдо шудани интернет ҳамон дам ба сервер пайваст мешавад (`seen_at`),
+  /// бинобар ин онлайн будан аз пайвасти охирин ҳисоб мешавад.
+  bool get online {
+    final now = DateTime.now().toUtc();
+    final seen = seenAt;
+    if (seen != null && now.difference(seen.toUtc()).inSeconds < 180) return true;
+    return updatedAt != null && now.difference(updatedAt!.toUtc()).inMinutes < 15;
+  }
 }
 
 /// Барномаи маҳкам ё маҳдуд, ки фарзанд аз телефон нест кардааст.
