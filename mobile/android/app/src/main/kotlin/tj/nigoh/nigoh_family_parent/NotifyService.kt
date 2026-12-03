@@ -17,6 +17,11 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.RingtoneManager
+import android.location.Location
+import android.location.LocationManager
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -78,6 +83,16 @@ class NotifyService : Service() {
         @Volatile
         var instance: NotifyService? = null
             private set
+
+        /**
+         * Пули ба Flutter: MainActivity онро танзим мекунад. Рӯйдодҳо: «networkAvailable»
+         * (интернет ё Wi-Fi пайдо шуд) ва «locateNow» (волидайн ҷойгиршавии навро пурсид).
+         */
+        @Volatile
+        var flutterListener: ((String) -> Unit)? = null
+
+        private const val FLUTTER_CHILD_ID = "flutter.nigoh.child_id"
+        private const val ID_LOCATE = 7302
 
         /** Аз рӯйи token-и Flutter ворид будани корбарро месанҷад. */
         fun hasToken(context: Context): Boolean =
@@ -156,6 +171,14 @@ class NotifyService : Service() {
     }
 
     private val main = Handler(Looper.getMainLooper())
+
+    // Бедор кардани даври long-poll ҳангоми пайдо шудани интернет.
+    private val wakeLock = Object()
+    @Volatile private var wakeRequested = false
+    @Volatile private var activeConn: HttpURLConnection? = null
+    @Volatile private var lastNetwork: Network? = null
+    @Volatile private var lastWakeAt = 0L
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
     @Volatile private var running = false
     private var worker: Thread? = null
 
@@ -189,6 +212,45 @@ class NotifyService : Service() {
         lang = AppLang.of(this)
         createChannels(this)
         flutterPrefs().registerOnSharedPreferenceChangeListener(langListener)
+        watchNetwork()
+    }
+
+    /**
+     * Ҳамин ки интернети мобилӣ ё Wi-Fi пайдо шавад, ба сервер фавран пайваст мешавад
+     * (бе интизори backoff) ва ба Flutter хабар медиҳад, то ҷойгиршавӣ ва ҳолатро фиристад.
+     */
+    private fun watchNetwork() {
+        val cm = getSystemService(ConnectivityManager::class.java) ?: return
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) = onNetwork(network, changed = network != lastNetwork)
+
+            override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
+                if (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
+                    onNetwork(network, changed = network != lastNetwork)
+                }
+            }
+
+            override fun onLost(network: Network) {
+                if (network == lastNetwork) lastNetwork = null
+            }
+        }
+        runCatching { cm.registerDefaultNetworkCallback(callback) }
+            .onSuccess { networkCallback = callback }
+            .onFailure { Log.w(TAG, "network callback failed", it) }
+    }
+
+    private fun onNetwork(network: Network, changed: Boolean) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (!changed && now - lastWakeAt < 15_000L) return
+        lastWakeAt = now
+        lastNetwork = network
+        // Дархости кӯҳна дар шабакаи мурда овезон намонад: аз нав дар шабакаи нав.
+        if (changed) runCatching { activeConn?.disconnect() }
+        synchronized(wakeLock) {
+            wakeRequested = true
+            wakeLock.notifyAll()
+        }
+        main.post { runCatching { flutterListener?.invoke("networkAvailable") } }
     }
 
     /** Баъди иваз шудани забон channel ва корти ongoing-ро нав мекунад. */
@@ -239,6 +301,10 @@ class NotifyService : Service() {
     override fun onDestroy() {
         running = false
         worker?.interrupt()
+        networkCallback?.let { cb ->
+            runCatching { getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) }
+        }
+        networkCallback = null
         runCatching { flutterPrefs().unregisterOnSharedPreferenceChangeListener(langListener) }
         stopRinging()
         instance = null
@@ -280,12 +346,13 @@ class NotifyService : Service() {
     private class HttpStatus(val code: Int) : Exception("HTTP $code")
 
     /** Дархости authenticated ба сервер фиристода, ҷавоби JSON-ро мехонад. */
-    private fun request(method: String, path: String, timeoutMs: Int): JSONObject {
+    private fun request(method: String, path: String, timeoutMs: Int, body: String = "{}"): JSONObject {
         val token = flutterPrefs().getString(FLUTTER_TOKEN, null)
             ?: throw HttpStatus(401)
         val role = flutterPrefs().getString(FLUTTER_ROLE, null)
         val base = prefs().getString(KEY_BASE_URL, null) ?: DEFAULT_BASE_URL
         val conn = URL(base + path).openConnection() as HttpURLConnection
+        activeConn = conn
         try {
             conn.requestMethod = method
             conn.connectTimeout = 15_000
@@ -297,13 +364,14 @@ class NotifyService : Service() {
             if (method == "POST") {
                 conn.doOutput = true
                 conn.setRequestProperty("Content-Type", "application/json")
-                conn.outputStream.use { it.write("{}".toByteArray()) }
+                conn.outputStream.use { it.write(body.toByteArray()) }
             }
             val code = conn.responseCode
             if (code !in 200..299) throw HttpStatus(code)
             val text = conn.inputStream.bufferedReader().use { it.readText() }
             return if (text.isBlank()) JSONObject() else JSONObject(text)
         } finally {
+            if (activeConn === conn) activeConn = null
             conn.disconnect()
         }
     }
@@ -351,8 +419,9 @@ class NotifyService : Service() {
                 break
             } catch (e: Exception) {
                 Log.w(TAG, "poll failed: ${e.message}")
-                if (!sleep(backoff)) break
-                backoff = (backoff * 2).coerceAtMost(60_000L)
+                val woke = wakeRequested
+                if (!sleep(if (woke) 300L else backoff)) break
+                backoff = if (woke) 5_000L else (backoff * 2).coerceAtMost(60_000L)
             }
         }
         running = false
@@ -366,7 +435,11 @@ class NotifyService : Service() {
 
     /** [ms] интизор мешавад; ҳангоми interrupt ё қатъи хидмат false медиҳад. */
     private fun sleep(ms: Long): Boolean = try {
-        Thread.sleep(ms); running
+        synchronized(wakeLock) {
+            if (!wakeRequested) wakeLock.wait(ms)
+            wakeRequested = false
+        }
+        running
     } catch (_: InterruptedException) {
         false
     }
@@ -440,6 +513,81 @@ class NotifyService : Service() {
         }
     }
 
+    /**
+     * Волидайн ҷойгиршавии навро пурсиданд. Агар GPS хомӯш бошад, аз фарзанд хоҳиш мекунад,
+     * ки онро фаъол кунад (Android ба барнома иҷозат намедиҳад GPS-ро худаш фаъол кунад).
+     * Агар Flutter кор кунад, ӯ мавқеи навро мефиристад; вагарна худи хидмат мефиристад.
+     */
+    private fun locateNow(s: NotifyStrings) {
+        val lm = getSystemService(LocationManager::class.java)
+        val enabled = lm != null && runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) lm.isLocationEnabled
+            else lm.isProviderEnabled(LocationManager.GPS_PROVIDER) ||
+                lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+        }.getOrDefault(false)
+        if (!enabled) {
+            val open = PendingIntent.getActivity(
+                this, ID_LOCATE,
+                Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            val n = NotificationCompat.Builder(this, CH_FAMILY)
+                .setSmallIcon(R.drawable.ic_stat_nigoh)
+                .setContentTitle(s.locateTitle)
+                .setContentText(s.locateBody)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(s.locateBody))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setAutoCancel(true)
+                .setContentIntent(open)
+                .addAction(0, s.locateAction, open)
+                .build()
+            post(ID_LOCATE, n)
+            return
+        }
+        val listener = flutterListener
+        if (listener != null) {
+            runCatching { listener("locateNow") }
+            return
+        }
+        Thread({ runCatching { sendNativeFix(lm!!) }.onFailure { Log.w(TAG, "native fix failed", it) } },
+            "nigoh-locate").start()
+    }
+
+    /** Бе Flutter: мавқеи охирини дақиқро аз Android гирифта, ба сервер мефиристад. */
+    @Suppress("MissingPermission")
+    private fun sendNativeFix(lm: LocationManager) {
+        val childId = flutterPrefs().all[FLUTTER_CHILD_ID]?.toString()?.toLongOrNull() ?: return
+        var best: Location? = null
+        for (provider in listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.FUSED_PROVIDER)) {
+            val loc = runCatching { lm.getLastKnownLocation(provider) }.getOrNull() ?: continue
+            if (best == null || loc.time > best!!.time) best = loc
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val latch = java.util.concurrent.CountDownLatch(1)
+            runCatching {
+                lm.getCurrentLocation(LocationManager.GPS_PROVIDER, null, mainExecutor) { loc ->
+                    if (loc != null) best = loc
+                    latch.countDown()
+                }
+            }.onFailure { latch.countDown() }
+            latch.await(20, java.util.concurrent.TimeUnit.SECONDS)
+        }
+        val loc = best ?: return
+        val battery = runCatching {
+            (getSystemService(Context.BATTERY_SERVICE) as android.os.BatteryManager)
+                .getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        }.getOrNull()
+        val body = JSONObject().apply {
+            put("latitude", loc.latitude)
+            put("longitude", loc.longitude)
+            if (loc.hasAccuracy()) put("accuracy", loc.accuracy.toDouble())
+            if (battery != null && battery in 0..100) put("battery_level", battery)
+            put("is_online", true)
+        }
+        request("POST", "/api/mobile/v2/children/$childId/location", 20_000, body.toString())
+    }
+
     /** Як event-и серверро ба огоҳиномаи мувофиқ табдил медиҳад. */
     private fun handleEvent(event: JSONObject) {
         val kind = event.optString("kind")
@@ -477,6 +625,7 @@ class NotifyService : Service() {
                     ?: childName ?: title
                 main.post { showCall(callId, childId ?: 0, peer, s.voiceCall, s) }
             }
+            "locate" -> main.post { locateNow(s) }
             "call_end" -> {
                 val callId = data.optInt("call_id", -1)
                 if (callId >= 0) main.post { endCallUi(callId) }

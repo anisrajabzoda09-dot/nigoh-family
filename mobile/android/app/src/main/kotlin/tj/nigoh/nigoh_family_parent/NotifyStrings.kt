@@ -17,6 +17,17 @@ class NotifyStrings(val lang: String) {
         "Сообщения, SOS и звонки приходят сразу",
         "Messages, SOS and calls arrive instantly")
 
+    // «Ҷойгиршавиро ҳозир пурс»: GPS дар телефони фарзанд хомӯш аст.
+    val locateTitle get() = t(
+        "Волидайн ҷойи туро мепурсанд",
+        "Родители спрашивают, где ты",
+        "Your parent is asking where you are")
+    val locateBody get() = t(
+        "Ҷойгиршавӣ (GPS) хомӯш аст. Лутфан онро фаъол кун, то волидайн бидонанд, ки ту бехатар ҳастӣ.",
+        "Геолокация (GPS) выключена. Пожалуйста, включи её, чтобы родители знали, что ты в безопасности.",
+        "Location (GPS) is off. Please turn it on so your parent knows you are safe.")
+    val locateAction get() = t("Фаъол кардан", "Включить", "Turn on")
+
     // Ном ва тавсифи channel-ҳо.
     val chService get() = t("Хизмати огоҳиномаҳо", "Служба уведомлений", "Notification service")
     val chMessages get() = t("Паёмҳо", "Сообщения", "Messages")

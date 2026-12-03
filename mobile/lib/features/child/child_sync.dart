@@ -3,6 +3,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/notify_bridge.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
@@ -24,6 +26,7 @@ class ChildSync extends ChangeNotifier {
     Future<ChildProfile?> Function()? loadProfile,
     this.trackLocation = true,
     this.listenPackageEvents = true,
+    Stream<String>? nativeEvents,
 
     /// Function мантиқи зарурии ҳамоҳангсозии заминавии барномаҳо, ҷойгиршавӣ ва event-ҳоро иҷро мекунад.
     DateTime Function()? clock,
@@ -31,7 +34,13 @@ class ChildSync extends ChangeNotifier {
        device = deviceChannel ?? const MethodChannel('tj.nigoh/device_control'),
        _packageEventsChannel =
            packageEvents ?? const EventChannel('tj.nigoh/package_events'),
-       _loadProfile = loadProfile ?? ChildProfile.load;
+       _loadProfile = loadProfile ?? ChildProfile.load,
+       _nativeEvents = nativeEvents ?? NotifyBridge.nativeEvents.stream;
+
+  /// Рӯйдодҳои Android: интернет пайдо шуд ё волидайн ҷойгиршавиро пурсиданд.
+  final Stream<String> _nativeEvents;
+  StreamSubscription<String>? _nativeSub;
+  DateTime? _lastDataUpload;
 
   final NigohApi api;
   final MethodChannel device;
@@ -148,6 +157,16 @@ class ChildSync extends ChangeNotifier {
     _appsDirty = true;
     unawaited(tick());
     _timer = Timer.periodic(pollInterval, (_) => unawaited(tick()));
+    _nativeSub = _nativeEvents.listen((event) {
+      if (event == 'networkAvailable') {
+        // Интернет баргашт: ҳамон дам ҳолат, барномаҳо ва ҷойгиршавиро мефиристад.
+        _lastLocationPost = null;
+        unawaited(tick().then((_) => requestFix()));
+      } else if (event == 'locateNow') {
+        _triedLastKnown = true;
+        unawaited(requestFix());
+      }
+    });
     if (listenPackageEvents) {
       try {
         _packageSub = _packageEventsChannel.receiveBroadcastStream().listen(
@@ -175,6 +194,8 @@ class ChildSync extends ChangeNotifier {
     _triedLastKnown = false;
     _packageSub?.cancel();
     _packageSub = null;
+    _nativeSub?.cancel();
+    _nativeSub = null;
   }
 
   /// Controller ва listener-ҳои ChildSync-ро озод мекунад.
@@ -257,6 +278,7 @@ class ChildSync extends ChangeNotifier {
     final child = FamilyChild.fromJson(raw);
     this.child = child;
     final wasPaired = paired;
+    if (childId != child.id) unawaited(_rememberChildId(child.id));
     childId = child.id;
     pairingCode = child.pairingCode.isEmpty ? pairingCode : child.pairingCode;
     paired = child.paired;
@@ -535,6 +557,7 @@ class ChildSync extends ChangeNotifier {
       await api.syncApps(id, apps);
       unawaited(uploadWebVisits());
       unawaited(uploadMediaViews());
+      unawaited(uploadDataUsage());
       appsCount = apps.length;
       lastAppsSync = DateTime.now();
       _appsDirty = false;
@@ -548,6 +571,44 @@ class ChildSync extends ChangeNotifier {
       );
     } finally {
       _notify();
+    }
+  }
+
+  /// ID-и фарзандро барои хидмати Android нигоҳ медорад (ҷойгиршавӣ бе Flutter).
+  Future<void> _rememberChildId(int id) async {
+    try {
+      await (await SharedPreferences.getInstance()).setInt('nigoh.child_id', id);
+    } catch (_) {}
+  }
+
+  /// Экотрафик: МБ-и имрӯзаи ҳар барнома (мобилӣ ва Wi-Fi) ба сервер, на зиёда аз ҳар 5 дақиқа.
+  Future<void> uploadDataUsage({bool force = false}) async {
+    final id = childId;
+    if (id == null) return;
+    final last = _lastDataUpload;
+    if (!force && last != null && now().difference(last) < const Duration(minutes: 5)) {
+      return;
+    }
+    try {
+      final raw =
+          await device.invokeListMethod<Object?>('getDataUsage') ??
+          const <Object?>[];
+      final apps = [
+        for (final item in raw)
+          if (item is Map && '${item['packageName'] ?? ''}'.isNotEmpty)
+            {
+              'package_name': '${item['packageName']}',
+              'mobile_bytes': (item['mobileBytes'] as num?)?.toInt() ?? 0,
+              'wifi_bytes': (item['wifiBytes'] as num?)?.toInt() ?? 0,
+            },
+      ];
+      _lastDataUpload = now();
+      if (apps.isEmpty) return;
+      await api.reportDataUsage(id, apps);
+    } on MissingPluginException {
+      // Дар test ё платформаи бе plugin трафик хонда намешавад.
+    } catch (e) {
+      debugPrint('data usage: $e');
     }
   }
 

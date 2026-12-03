@@ -1,5 +1,6 @@
 // Файл: пайванди notification-и Android бо Flutter.
 
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -86,6 +87,11 @@ abstract final class NotifyBridge {
 
   static bool _listening = false;
 
+  /// Рӯйдодҳои Android барои телефони фарзанд: `networkAvailable` (интернет ё Wi-Fi пайдо шуд)
+  /// ва `locateNow` (волидайн ҷойгиршавии навро пурсиданд).
+  static final StreamController<String> nativeEvents =
+      StreamController<String>.broadcast();
+
   /// Қимати _supported-ро барои пайванди notification-и Android бо Flutter нигоҳ медорад.
   static bool get _supported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
@@ -99,6 +105,9 @@ abstract final class NotifyBridge {
         if (call.method == 'launch') {
           final action = LaunchAction.fromMap(call.arguments);
           if (action != null) launch.value = action;
+        } else if (call.method == 'networkAvailable' ||
+            call.method == 'locateNow') {
+          nativeEvents.add(call.method);
         }
         return null;
       });
