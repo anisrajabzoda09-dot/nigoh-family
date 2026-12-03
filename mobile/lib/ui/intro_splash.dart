@@ -69,7 +69,10 @@ class _IntroSplashState extends State<IntroSplash>
 
   @override
   Widget build(BuildContext context) {
-    if (_done) return widget.child;
+    // Сохтор ҳамеша Stack аст, то [child] (навигатор ва NIGOH AI) пас аз аниматсия аз нав сохта нашавад.
+    if (_done) {
+      return Stack(fit: StackFit.expand, children: [widget.child]);
+    }
     final taglines = [
       tr('Оромии дили волидайн'),
       tr('Вақти экран, ҷой ва бехатарӣ — дар як ҷо'),

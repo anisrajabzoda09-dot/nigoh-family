@@ -152,9 +152,7 @@ class _ParentHomeState extends State<ParentHome> {
     }
     controller.start();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && aiAssistantPortalMounted) {
-        parentAiController.value = controller;
-      }
+      if (mounted) registerParentAi(controller);
     });
   }
 
@@ -163,11 +161,7 @@ class _ParentHomeState extends State<ParentHome> {
   void dispose() {
     homeTarget.removeListener(_onHomeTarget);
     final current = controller;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (identical(parentAiController.value, current)) {
-        parentAiController.value = null;
-      }
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => unregisterParentAi(current));
     if (_owned) _controller?.dispose();
     super.dispose();
   }
