@@ -3,9 +3,36 @@
 # Ҳар сабт: версия, сана (YYYY-MM-DD), сарлавҳаи кӯтоҳ ва рӯйхати тағйирот бо се забон.
 RELEASES = [
     {
+        "version": "3.3.0",
+        "date": "2026-12-04",
+        "highlight": True,
+        "title": {
+            "tg": "Раҳнамои аввал ва видеоҳои кӯтоҳи иҷозатҳо",
+            "ru": "Обучение для новичков и короткие видео разрешений",
+            "en": "A first-run guide and short permission videos",
+        },
+        "items": {
+            "tg": [
+                "Раҳнамои аввал: баъди насби нав барнома экрани худро равшан карда, нишон медиҳад, ки ҳар бахш (Оила, Барномаҳо, Харита, Чат, Танзимот) чӣ кор мекунад. Аз «Танзимот → Раҳнамои барнома» боз дидан мумкин аст.",
+                "Дар ҳар қадами иҷозат видеои кӯтоҳ: кадом экрани Android мебарояд ва куҷоро пахш кардан лозим аст.",
+                "Баҳо ва отзив: барнома кам-кам ва дар вақти мувофиқ мепурсад, ки NIGOH ба шумо маъқул аст ё не. Отзив баъди санҷиш дар сайт нашр мешавад.",
+            ],
+            "ru": [
+                "Обучение для новичков: после установки приложение подсвечивает экран и объясняет, что делает каждый раздел (Семья, Приложения, Карта, Чат, Настройки). Посмотреть снова — «Настройки → Обучение».",
+                "На каждом шаге разрешений — короткое видео: какой экран Android появится и куда нажать.",
+                "Оценка и отзыв: приложение изредка и в подходящий момент спрашивает, нравится ли вам NIGOH. Отзыв после проверки появится на сайте.",
+            ],
+            "en": [
+                "First-run guide: after a fresh install the app highlights the screen and explains what each section does (Family, Apps, Map, Chat, Settings). Watch it again from “Settings → App guide”.",
+                "Each permission step has a short video showing which Android screen appears and where to tap.",
+                "Rate and review: now and then, at a good moment, the app asks whether you like NIGOH. Reviews appear on the website after a check.",
+            ],
+        },
+    },
+    {
         "version": "3.2.0",
         "date": "2026-12-03",
-        "highlight": True,
+        "highlight": False,
         "title": {
             "tg": "Роҳи рӯз, экотрафик ва NIGOH AI-и нав",
             "ru": "Маршрут дня, экотрафик и новый NIGOH AI",
