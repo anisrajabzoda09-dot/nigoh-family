@@ -8,6 +8,7 @@ import '../../ui/nigoh_design.dart';
 import '../../ui/widgets.dart';
 import 'family_controller.dart';
 import '../../l10n/l10n.dart';
+import '../settings/review_prompt.dart';
 
 /// Додаҳо ва рафтори марбут ба баррасии дархостҳои вақти иловагӣро ифода мекунад.
 class _Entry {
@@ -109,6 +110,7 @@ class _TimeRequestsScreenState extends State<TimeRequestsScreen> {
               })
             : tr('Дархост рад карда шуд'),
       );
+      if (approve) ReviewPrompt.recordWin(context);
       await _load();
     } catch (e) {
       if (mounted) showMessage(context, e, error: true);

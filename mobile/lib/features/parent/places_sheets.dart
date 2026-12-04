@@ -10,6 +10,7 @@ import 'family_controller.dart';
 import 'place_rules_sheet.dart';
 import 'parent_logic.dart';
 import '../../l10n/l10n.dart';
+import '../settings/review_prompt.dart';
 
 /// Равзанаи AddPlaceSheet-ро барои эҷод ва таҳрири ҷойҳои бехатар нишон медиҳад.
 class AddPlaceSheet extends StatefulWidget {
@@ -66,6 +67,7 @@ class _AddPlaceSheetState extends State<AddPlaceSheet> {
       );
       if (!mounted) return;
       showMessage(context, tr('«{name}» илова шуд', {'name': name}));
+      ReviewPrompt.recordWin(context);
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;

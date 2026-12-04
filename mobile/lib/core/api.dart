@@ -847,4 +847,15 @@ class NigohApi {
     query: {'current_version_code': '$currentVersionCode'},
     auth: false,
   );
+
+  /// Отзиви корбар дар бораи барнома (баъди санҷиши админ дар сайт нашр мешавад).
+  Future<Map<String, dynamic>> submitReview({
+    required int rating,
+    String comment = '',
+    List<String> liked = const [],
+  }) => _send(
+    'POST',
+    '/api/mobile/review',
+    body: {'rating': rating, 'comment': comment, 'liked': liked},
+  );
 }

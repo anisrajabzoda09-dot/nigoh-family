@@ -17,6 +17,7 @@ import 'study_sheet.dart';
 import 'web_filter_sheet.dart';
 import 'weekly_report.dart';
 import '../../l10n/l10n.dart';
+import '../settings/review_prompt.dart';
 
 const _weekdayLabels = ['Дш', 'Сш', 'Чш', 'Пш', 'Ҷм', 'Шб', 'Яш'];
 
@@ -147,6 +148,7 @@ class _AppsScreenState extends State<AppsScreen> {
         if (!mounted) return;
         setState(() => _bulkDone = (_bulkDone ?? 0) + 1);
       }
+      if (mounted) ReviewPrompt.recordWin(context);
       if (mounted) {
         showMessage(
           context,

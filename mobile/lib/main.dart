@@ -18,6 +18,7 @@ import 'features/onboarding/role_screen.dart';
 import 'features/parent/parent_home.dart';
 import 'features/parent/ai_assistant_overlay.dart';
 import 'features/settings/app_update.dart';
+import 'ui/coach_guide.dart';
 import 'features/settings/theme_mode.dart';
 import 'ui/intro_splash.dart';
 import 'ui/theme.dart';
@@ -277,6 +278,8 @@ class _RootGateState extends State<RootGate> {
   void onWizardDone() {
     // Огоҳиномаи воридшударо дар RootGate ба амали мувофиқ равона мекунад.
     notifyPermissionsAsked = true;
+    // Насби нав: баъди иҷозатҳо экрани асосӣ раҳнаморо нишон медиҳад.
+    GuideFlags.markPending(wizardRole == 'child' ? 'child' : 'parent');
     setState(() => wizardDone = true);
   }
 

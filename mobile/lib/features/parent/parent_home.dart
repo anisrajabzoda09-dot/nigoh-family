@@ -18,6 +18,7 @@ import '../settings/settings_screen.dart';
 import 'add_child_screen.dart';
 import 'ai_assistant_overlay.dart';
 import 'apps_screen.dart';
+import '../../ui/coach_guide.dart';
 import 'family_controller.dart';
 import 'overview_widgets.dart';
 import 'map_screen.dart';
@@ -55,6 +56,9 @@ class _ParentHomeState extends State<ParentHome> {
   /// Қимати _readMarked-ро барои саҳифаи асосии волид ва бахшҳои назорат нигоҳ медорад.
   String? _readMarked;
 
+  /// Калиди панели поён — раҳнамо тугмаҳои онро равшан мекунад.
+  final GlobalKey _barKey = GlobalKey();
+
   /// Қимати ҳисобшудаи controller-ро аз ҳолати ҷорӣ бармегардонад.
   FamilyController get controller => _controller!;
 
@@ -63,8 +67,81 @@ class _ParentHomeState extends State<ParentHome> {
   void initState() {
     super.initState();
     homeTarget.addListener(_onHomeTarget);
+    GuideFlags.replay.addListener(_showGuide);
     // Огоҳиномаи воридшударо дар ParentHome ба амали мувофиқ равона мекунад.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _onHomeTarget());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _onHomeTarget();
+      _maybeGuide();
+    });
+  }
+
+  /// Бори аввал баъди насб ва иҷозатҳо раҳнаморо нишон медиҳад.
+  Future<void> _maybeGuide() async {
+    if (!await GuideFlags.takePending('parent')) return;
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    _showGuide();
+  }
+
+  /// Раҳнамои волид: ҳар тугмаи панели поён чӣ кор мекунад.
+  void _showGuide() {
+    if (!mounted) return;
+    Rect? tab(int i) => bottomBarItemRect(_barKey, i, 5);
+    final noChildren = _controller?.children.isEmpty ?? true;
+    showCoachGuide(context, [
+      GuideTip(
+        icon: Icons.waving_hand_rounded,
+        color: NigohDesign.amber,
+        title: tr('Хуш омадед ба NIGOH!'),
+        body: tr('Дар як дақиқа нишон медиҳем, ки ҳар бахш чӣ кор мекунад. Ҳар вақт аз «Танзимот → Раҳнамои барнома» боз дидан мумкин аст.'),
+      ),
+      GuideTip(
+        icon: Icons.family_restroom_rounded,
+        target: () => tab(0),
+        title: tr('Оила'),
+        body: tr('Ҳолати ҳар фарзанд дар як ҷо: онлайн ё не, батарея, вақти экран ва дархостҳои вақт. Тугмаҳои зуд — дарс, хоб ва ҳисоботи ҳафта.'),
+      ),
+      GuideTip(
+        icon: Icons.apps_rounded,
+        color: NigohDesign.violet,
+        target: () => tab(1),
+        title: tr('Барномаҳо'),
+        body: tr('Барномаро маҳкам кунед ё лимити рӯзона гузоред. Тугмаи «i» нишон медиҳад, ки барнома чанд вақт ва дар кадом сайтҳо истифода шуд.'),
+      ),
+      GuideTip(
+        icon: Icons.map_rounded,
+        color: NigohDesign.mint,
+        target: () => tab(2),
+        title: tr('Харита'),
+        body: tr('Ҷойи фарзанд, «Роҳи рӯз» ва ҷойҳои бехатар (хона, мактаб). Вақте фарзанд меояд ё меравад, огоҳӣ мегиред.'),
+      ),
+      GuideTip(
+        icon: Icons.chat_bubble_rounded,
+        color: NigohDesign.sky,
+        target: () => tab(3),
+        title: tr('Чат ва занг'),
+        body: tr('Паём ва занг бо фарзанд бе барномаҳои бегона. Агар фарзанд SOS пахш кунад, фавран огоҳӣ мегиред.'),
+      ),
+      GuideTip(
+        icon: Icons.settings_rounded,
+        color: NigohDesign.coral,
+        target: () => tab(4),
+        title: tr('Танзимот'),
+        body: tr('PIN-и волидайн, ҳимояи дуқабата, забон, мавзӯи торик ва ҳамин раҳнамо.'),
+      ),
+      noChildren
+          ? GuideTip(
+              icon: Icons.person_add_alt_1_rounded,
+              color: NigohDesign.mint,
+              title: tr('Қадами аввал: фарзандро пайваст кунед'),
+              body: tr('Дар телефони фарзанд NIGOH-ро насб кунед, нақши «Фарзанд»-ро интихоб кунед ва рамзеро, ки дар ин ҷо мебинед, ворид кунед.'),
+            )
+          : GuideTip(
+              icon: Icons.auto_awesome_rounded,
+              color: NigohDesign.violet,
+              title: tr('Тайёр!'),
+              body: tr('Агар савол дошта бошед, NIGOH AI-ро пурсед — ӯ бо забони шумо ҷавоб медиҳад.'),
+            ),
+    ]);
   }
 
   /// onHomeTarget рӯйдодро коркард карда, ҳолати вобастаро нав мекунад.
@@ -160,6 +237,7 @@ class _ParentHomeState extends State<ParentHome> {
   @override
   void dispose() {
     homeTarget.removeListener(_onHomeTarget);
+    GuideFlags.replay.removeListener(_showGuide);
     final current = controller;
     WidgetsBinding.instance.addPostFrameCallback((_) => unregisterParentAi(current));
     if (_owned) _controller?.dispose();
@@ -380,10 +458,13 @@ class _ParentHomeState extends State<ParentHome> {
           body: SafeArea(top: _tab >= 3, bottom: false, child: content),
           bottomNavigationBar: wide
               ? null
-              : NigohBottomBar(
-                  selectedIndex: _tab,
-                  items: items,
-                  onSelected: (i) => setState(() => _tab = i),
+              : KeyedSubtree(
+                  key: _barKey,
+                  child: NigohBottomBar(
+                    selectedIndex: _tab,
+                    items: items,
+                    onSelected: (i) => setState(() => _tab = i),
+                  ),
                 ),
         );
         final Widget shell;

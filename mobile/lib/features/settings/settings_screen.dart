@@ -15,7 +15,9 @@ import '../../ui/language_picker.dart';
 import '../../ui/nigoh_design.dart';
 import '../../ui/day_night_switch.dart';
 import '../../ui/widgets.dart';
+import '../../ui/coach_guide.dart';
 import 'app_update.dart';
+import 'review_prompt.dart';
 import 'parent_pin.dart';
 import 'profile_photo.dart';
 import 'theme_mode.dart';
@@ -488,6 +490,26 @@ class _SettingsScreenState extends State<SettingsScreen>
                         session.user?['id']?.toString() ??
                         (session.email.isEmpty ? 'this-device' : session.email),
                   ),
+                ),
+                const Divider(height: 1),
+                _Tile(
+                  key: const ValueKey('settings-guide'),
+                  icon: Icons.tips_and_updates_outlined,
+                  color: NigohDesign.amber,
+                  title: tr('Раҳнамои барнома'),
+                  subtitle: tr('Ҳар бахш чӣ кор мекунад'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => GuideFlags.replay.value++,
+                ),
+                const Divider(height: 1),
+                _Tile(
+                  key: const ValueKey('settings-review'),
+                  icon: Icons.star_rate_rounded,
+                  color: const Color(0xFFFFB400),
+                  title: tr('Баҳо додан ба NIGOH'),
+                  subtitle: tr('Фикри худро нависед'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => ReviewPrompt.show(context),
                 ),
                 const Divider(height: 1),
                 _Tile(

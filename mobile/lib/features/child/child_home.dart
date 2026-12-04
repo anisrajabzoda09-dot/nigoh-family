@@ -6,6 +6,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../core/home_target.dart';
 import '../../core/models.dart';
 import '../../core/session.dart';
+import '../../ui/coach_guide.dart';
 import '../../ui/nigoh_design.dart';
 import '../../ui/nigoh_bottom_bar.dart';
 import '../../ui/widgets.dart';
@@ -49,8 +50,62 @@ class _ChildHomeState extends State<ChildHome> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     homeTarget.addListener(_onHomeTarget);
+    GuideFlags.replay.addListener(_showGuide);
     // Огоҳиномаи воридшударо дар ChildHome ба амали мувофиқ равона мекунад.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _onHomeTarget());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _onHomeTarget();
+      _maybeGuide();
+    });
+  }
+
+  /// Калиди панели поён — раҳнамо тугмаҳои онро равшан мекунад.
+  final GlobalKey _barKey = GlobalKey();
+
+  /// Бори аввал баъди насб ва иҷозатҳо раҳнаморо нишон медиҳад.
+  Future<void> _maybeGuide() async {
+    if (!await GuideFlags.takePending('child')) return;
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    _showGuide();
+  }
+
+  /// Раҳнамои фарзанд: ҳар тугма чӣ кор мекунад ва барномаи маҳкам чӣ гуна аст.
+  void _showGuide() {
+    if (!mounted) return;
+    Rect? tab(int i) => bottomBarItemRect(_barKey, i, 4);
+    showCoachGuide(context, [
+      GuideTip(
+        icon: Icons.waving_hand_rounded,
+        color: NigohDesign.amber,
+        title: tr('Салом! Ин NIGOH аст'),
+        body: tr('NIGOH ба оилаи шумо кӯмак мекунад, ки бо ҳам дар тамос бошед. Дар як дақиқа нишон медиҳем, ки чӣ дар куҷост.'),
+      ),
+      GuideTip(
+        icon: Icons.home_rounded,
+        target: () => tab(0),
+        title: tr('Асосӣ'),
+        body: tr('Ҳолати телефон ва вақти экрани имрӯз. Агар ёрӣ лозим шавад, тугмаи сурхи SOS-ро пахш кунед — волидайн фавран огоҳ мешаванд.'),
+      ),
+      GuideTip(
+        icon: Icons.rule_rounded,
+        color: NigohDesign.violet,
+        target: () => tab(1),
+        title: tr('Қоидаҳо'),
+        body: tr('Кадом барнома маҳкам аст, лимити вақт, вақти хоб ва дарс. Агар вақт лозим бошад, аз ҳамин ҷо «Дархости вақт» фиристед.'),
+      ),
+      GuideTip(
+        icon: Icons.chat_bubble_rounded,
+        color: NigohDesign.sky,
+        target: () => tab(2),
+        title: tr('Чат'),
+        body: tr('Бо волидайн паём нависед ё занг занед.'),
+      ),
+      GuideTip(
+        icon: Icons.lock_rounded,
+        color: NigohDesign.coral,
+        title: tr('Агар барнома маҳкам бошад'),
+        body: tr('Экрани NIGOH мегӯяд, ки чаро: вақти дарс, хоб ё лимит тамом шуд. Ин ҷазо нест — қоидаи оилаи шумост.'),
+      ),
+    ]);
   }
 
   /// onHomeTarget рӯйдодро коркард карда, ҳолати вобастаро нав мекунад.
@@ -82,6 +137,7 @@ class _ChildHomeState extends State<ChildHome> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     homeTarget.removeListener(_onHomeTarget);
+    GuideFlags.replay.removeListener(_showGuide);
     _sync?.removeListener(_onSync);
     if (_ownsSync) _sync?.dispose();
     super.dispose();
@@ -170,6 +226,7 @@ class _ChildHomeState extends State<ChildHome> with WidgetsBindingObserver {
         child: KeyedSubtree(key: ValueKey(_tab), child: page),
       ),
       bottomNavigationBar: NigohBottomBar(
+        key: _barKey,
         selectedIndex: _tab,
         onSelected: (i) => setState(() => _tab = i),
         items: [
