@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../ui/nigoh_design.dart';
 import '../../ui/widgets.dart';
+import 'permission_demo.dart';
 import 'permission_steps.dart';
 import '../../l10n/l10n.dart';
 
@@ -716,6 +717,13 @@ class _StepPage extends StatelessWidget {
             onToggle: onToggleHelp,
           ),
         ),
+        if (!granted) ...[
+          const SizedBox(height: 14),
+          FadeIn(
+            index: 4,
+            child: PermissionDemo(id: step.id, always: step.always),
+          ),
+        ],
       ],
     );
   }

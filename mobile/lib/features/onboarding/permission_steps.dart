@@ -179,6 +179,7 @@ class WizardStep {
     required this.reason,
     required this.help,
     required this.summaryTitle,
+    this.always = false,
   });
 
   final WizardStepId id;
@@ -188,6 +189,9 @@ class WizardStep {
   final String reason;
   final List<String> help;
   final String summaryTitle;
+
+  /// Қадами «Ҳамеша» барои ҷойгиршавӣ (видеояш экрани дигари Android аст).
+  final bool always;
 
   /// Қимати locationAlways-ро барои қадамҳои иҷозатҳои Android ва санҷиши онҳо нигоҳ медорад.
   static WizardStep get locationAlways => WizardStep(
@@ -207,6 +211,7 @@ class WizardStep {
       tr('Бо тугмаи «Бозгашт» ба NIGOH баргардед.'),
     ],
     summaryTitle: tr('Ҷойгиршавӣ'),
+    always: true,
   );
 
   /// of мантиқи зарурии қадамҳои иҷозатҳои Android ва санҷиши онҳоро иҷро мекунад.

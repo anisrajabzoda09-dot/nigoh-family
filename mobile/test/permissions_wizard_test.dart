@@ -297,10 +297,11 @@ void main() {
     expect(find.textContaining('тугма аввал'), findsOneWidget);
     final help = find.byKey(const Key('wizard-help'));
     await tapIt(tester, help);
-    // Now both the card and the expanded help mention the restricted setting.
+    // The expanded help mentions the restricted setting too (the App info card
+    // above may be scrolled out of the lazily built list by the short video).
     expect(
       find.textContaining('Разрешить ограниченные настройки'),
-      findsNWidgets(2),
+      findsWidgets,
     );
     expect(find.textContaining('Доступ запрещен'), findsWidgets);
     expect(find.textContaining('Автоблокировка'), findsOneWidget);
