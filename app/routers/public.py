@@ -183,7 +183,7 @@ def _register_translated(lang: str) -> None:
 
             extra = {}
             if _name == "home":
-                extra["reviews"] = [r.to_dict() for r in db.query(Review).order_by(Review.id.desc()).limit(6).all()]
+                extra["reviews"] = [r.to_dict() for r in db.query(Review).filter(Review.is_published == 1).order_by(Review.id.desc()).limit(6).all()]
             return _site_page(request, _name, _active, lang=lang, **extra)
 
         route = f"/{lang}{suffix}" or f"/{lang}"
@@ -231,7 +231,7 @@ for _lang in SITE_LANGS:
 def landing_page(request: Request, db: Session = Depends(get_db)):
     """Дархости `GET /`-ро барои landing саҳифа коркард мекунад."""
 
-    reviews = [r.to_dict() for r in db.query(Review).order_by(Review.id.desc()).limit(6).all()]
+    reviews = [r.to_dict() for r in db.query(Review).filter(Review.is_published == 1).order_by(Review.id.desc()).limit(6).all()]
     return _site_page(request, "home", "home", reviews=reviews)
 
 

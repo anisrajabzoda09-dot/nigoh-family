@@ -117,6 +117,20 @@ def init_db():
                 conn.execute(text(f"ALTER TABLE children ADD COLUMN {column} {ddl}"))
                 conn.commit()
 
+    # Отзивҳо: манбаъ (сайт/барнома), тасдиқи нашр ва муаллиф.
+    with engine.connect() as conn:
+        review_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(reviews)"))}
+        for column, ddl in (
+            ("is_published", "INTEGER NOT NULL DEFAULT 1"),
+            ("source", "TEXT NOT NULL DEFAULT 'site'"),
+            ("user_id", "INTEGER"),
+            ("liked", "TEXT"),
+            ("created_at", "DATETIME"),
+        ):
+            if review_cols and column not in review_cols:
+                conn.execute(text(f"ALTER TABLE reviews ADD COLUMN {column} {ddl}"))
+                conn.commit()
+
     db = SessionLocal()
     try:
         # Admin account: the password comes only from the ADMIN_PASSWORD

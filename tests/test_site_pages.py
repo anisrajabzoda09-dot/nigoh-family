@@ -37,6 +37,7 @@ def url(lang: str, page: str) -> str:
 def run_checks() -> None:
     """Ҳар саҳифаро бо ҳар забон месанҷад."""
     main.log_analytics_event = lambda *a, **k: None  # омор ба база навишта нашавад
+    main.init_db()  # мисли оғози сервер: migration-ҳо (масалан, сутунҳои нави reviews)
     c = TestClient(main.app)
     titles = {}
     for page in PAGES:
