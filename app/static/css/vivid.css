@@ -1,0 +1,122 @@
+/* Файл: услуби «зинда» барои тамоми сайт — нурҳои рангаи оҳиста ҳаракаткунанда, сарлавҳаҳои
+   градиентӣ, кортҳои шишагӣ бо дурахши ранга, тугмаҳо бо дурахши гузаранда ва пайдоиши нарм.
+   Ҳама дар равшан ва торик; бо prefers-reduced-motion ҳаракатҳо хомӯш мешаванд. */
+
+:root {
+  --vv-1: #4357e0;
+  --vv-2: #7c5cf0;
+  --vv-3: #19c3a6;
+  --vv-4: #ff6fa8;
+  --vv-grad: linear-gradient(120deg, var(--vv-1), var(--vv-2) 55%, var(--vv-4));
+  --vv-glass: color-mix(in srgb, var(--surface) 80%, transparent);
+  --vv-glass-line: rgba(255, 255, 255, .7);
+  --vv-glow: 0 18px 44px -18px rgba(67, 87, 224, .45);
+}
+:root[data-theme="dark"] {
+  --vv-1: #8b9bff;
+  --vv-2: #b49bff;
+  --vv-3: #4fd8b8;
+  --vv-4: #ff8cc0;
+  --vv-glass: color-mix(in srgb, var(--surface) 78%, transparent);
+  --vv-glass-line: rgba(255, 255, 255, .08);
+  --vv-glow: 0 18px 44px -18px rgba(139, 155, 255, .45);
+}
+
+::selection { background: color-mix(in srgb, var(--vv-2) 30%, transparent); }
+
+/* ---------- Нурҳои ранга дар сари саҳифаҳо ---------- */
+.family-hero, .page-hero { position: relative; isolation: isolate; }
+.page-hero { overflow: hidden; }
+.family-hero::before, .page-hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
+  background:
+    radial-gradient(28% 34% at 18% 28%, color-mix(in srgb, var(--vv-1) 55%, transparent), transparent 70%),
+    radial-gradient(26% 30% at 82% 22%, color-mix(in srgb, var(--vv-4) 45%, transparent), transparent 70%),
+    radial-gradient(30% 34% at 62% 86%, color-mix(in srgb, var(--vv-3) 45%, transparent), transparent 70%);
+  filter: blur(30px);
+  animation: vv-aurora 22s ease-in-out infinite alternate;
+}
+@keyframes vv-aurora {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(3%, -2%, 0) rotate(6deg) scale(1.06); }
+  100% { transform: translate3d(-3%, 2%, 0) rotate(-5deg) scale(1.02); }
+}
+
+/* ---------- Сарлавҳаҳо ---------- */
+.hx-gradient, .page-hero h1 em, .family-hero h1 span {
+  background: var(--vv-grad); background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: vv-shift 9s ease-in-out infinite alternate;
+}
+@keyframes vv-shift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+.page-hero h1, .family-section h2, .section h2 { letter-spacing: -.03em; }
+.family-kicker, .eyebrow {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px;
+  background: color-mix(in srgb, var(--vv-1) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--vv-1) 22%, transparent);
+  color: var(--vv-1) !important; font-weight: 800;
+}
+.family-kicker::before, .eyebrow::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--vv-grad);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vv-2) 20%, transparent);
+}
+
+/* ---------- Кортҳои шишагӣ ---------- */
+.card, .family-feature, .faq details, .family-showcase-points li, .release-card {
+  background: var(--vv-glass) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.35); backdrop-filter: blur(14px) saturate(1.35);
+  border: 1px solid var(--vv-glass-line) !important;
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease, border-color .35s ease;
+}
+.card:hover, .family-feature:hover, .family-showcase-points li:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--vv-glow), 0 0 0 1px color-mix(in srgb, var(--vv-2) 35%, transparent) !important;
+}
+.card .icon, .family-feature-icon { transition: transform .35s cubic-bezier(.2, 1.4, .4, 1); }
+.card:hover .icon, .family-feature:hover .family-feature-icon { transform: scale(1.1) rotate(-6deg); }
+
+/* ---------- Тугмаҳо: градиент ва дурахши гузаранда ---------- */
+.btn-primary, .nav-actions .btn-primary {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: var(--vv-grad) !important; background-size: 160% 100% !important; color: #fff !important;
+  box-shadow: 0 10px 26px -8px color-mix(in srgb, var(--vv-2) 70%, transparent);
+  transition: background-position .5s ease, transform .2s ease, box-shadow .2s ease;
+}
+.btn-primary::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+.btn-primary:hover { background-position: 100% 0 !important; transform: translateY(-2px); }
+.btn-primary:hover::after { transform: translateX(120%); transition: transform .8s ease; }
+.family-final .btn-primary, .cta .btn-primary { background: #fff !important; color: #1d2a5c !important; }
+
+/* ---------- Сарлавҳаи сайт: шишагӣ ---------- */
+.site-header {
+  background: color-mix(in srgb, var(--bg) 72%, transparent) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+}
+.nav-links a { position: relative; }
+.nav-links a::after {
+  content: ""; position: absolute; left: 10%; right: 10%; bottom: -4px; height: 2px; border-radius: 2px;
+  background: var(--vv-grad); transform: scaleX(0); transform-origin: left; transition: transform .3s ease;
+}
+.nav-links a:hover::after, .nav-links a[aria-current="page"]::after { transform: scaleX(1); }
+
+/* ---------- Пайдоиши нарми кортҳо ҳангоми scroll (бо vivid.js) ---------- */
+.vv .vv-reveal { opacity: 0; transform: translateY(26px) scale(.98); }
+.vv .vv-reveal.vv-in {
+  opacity: 1; transform: none;
+  transition: opacity .7s ease var(--vv-delay, 0ms), transform .8s cubic-bezier(.2, .8, .2, 1) var(--vv-delay, 0ms);
+}
+
+/* Хати ҷудокунандаи градиентӣ зери сарлавҳаҳои бахшҳо. */
+.family-section-head h2::after, .section-head h2::after {
+  content: ""; display: block; width: 64px; height: 4px; margin-top: 14px; border-radius: 4px; background: var(--vv-grad);
+}
+.section-head.center h2::after { margin-left: auto; margin-right: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .family-hero::before, .page-hero::before, .hx-gradient, .page-hero h1 em, .family-hero h1 span { animation: none; }
+  .card:hover, .family-feature:hover, .family-showcase-points li:hover, .btn-primary:hover { transform: none; }
+  .vv .vv-reveal { opacity: 1; transform: none; }
+}
