@@ -173,8 +173,74 @@
          'replies': [['where', 'I’m at {place}, all good 🚶'], ['school', 'Yes, I’m here! Class is starting 👋'], ['home', 'Okay, straight home after class 🏠'], ['hi', 'Hi, Mum! 😊']],
          'saved': '{name} — safe zone', 'locked': '{app} blocked', 'unlocked': '{app} unblocked', 'granted': 'Madina got 15 more minutes'}
 }[lang | default('tg')] %}
+{% set F = {
+  'tg': {'all': 'Ҳамаи функсияҳо — пахш кунед',
+    'features': [['home', '👨‍👩‍👧', 'Оила'], ['map', '📍', 'Харита'], ['route', '🛣️', 'Роҳи рӯз'], ['place', '🏫', 'Ҷойи бехатар'],
+      ['apps', '⏱️', 'Вақти экран'], ['lock', '🔒', 'Маҳкам кардан'], ['schedule', '🌙', 'Хоб ва дарс'], ['web', '🛡️', 'Филтри сайтҳо'],
+      ['traffic', '📶', 'Экотрафик'], ['requests', '⏳', 'Дархости вақт'], ['chat', '💬', 'Чат'], ['call', '📞', 'Занг'],
+      ['sos', '🆘', 'SOS'], ['ai', '✨', 'NIGOH AI'], ['blocked', '📱', 'Телефони фарзанд'], ['devices', '🔋', 'Дастгоҳҳо']],
+    'route': 'Роҳи рӯз', 'route_sub': 'Алиҷон · имрӯз · 4.7 км',
+    'stops': [['07:40', 'Хона', 'баромад'], ['07:52 – 13:10', 'Мактаби №1', '5 с 18 д'], ['13:35', 'Мағоза', '12 дақ'], ['14:10', 'Хона', 'ҳозир']],
+    'ai_q': 'Алиҷон имрӯз чӣ қадар бозӣ кард?',
+    'ai_a': 'Алиҷон имрӯз 2 соату 14 дақиқа бо телефон буд: YouTube — 48 дақ, Roblox — 35 дақ. Roblox то 16:00 маҳкам аст. Мехоҳед ба YouTube лимити 1 соат гузорем?',
+    'ai_yes': 'Ҳа, 1 соат', 'ai_no': 'Не, ташаккур', 'ai_hint': 'Бо забони худ пурсед',
+    'sos': 'SOS!', 'sos_from': 'Мадина ёрӣ мехоҳад', 'sos_where': 'Мактаби №1 · 1 дақ пеш · батарея 54%', 'sos_call': 'Занг задан', 'sos_map': 'Дар харита',
+    'req_t': 'Дархости вақт', 'req_app': 'TikTok', 'req_ask': '+15 дақ', 'req_reason': '«Вазифаи хонагиро тамом кардам, илтимос»',
+    'req_yes': 'Иҷозат додан', 'req_no': 'Рад кардан', 'req_done': 'Ба Мадина 15 дақиқа илова шуд',
+    'sch': 'Хоб ва дарс', 'bed': 'Вақти хоб', 'bed_time': '21:30 – 07:00', 'study': 'Тамаркузи дарс', 'study_time': '14:00 – 16:00',
+    'sch_allow': 'Ҳамеша кушода: Занг, Чат, Харита', 'sch_on': 'Хоб фаъол шуд',
+    'web': 'Филтри сайтҳо', 'web_on': 'Филтр фаъол', 'web_level': 'То 12 сола',
+    'cats': [['Сайтҳои калонсолон', 1], ['Қимор ва казино', 1], ['Зӯроварӣ', 1], ['Шабакаҳои иҷтимоӣ', 0]],
+    'blocked_w': 'Баста', 'allowed_w': 'Иҷозат', 'web_stat': 'Имрӯз 12 сайт баста шуд',
+    'traffic': 'Экотрафик', 'traffic_total': 'Имрӯз 412 МБ', 'traffic_limit': 'Лимити YouTube: 200 МБ дар рӯз', 'traffic_over': 'YouTube лимитро гузашт — интернеташ баста шуд', 'mb': 'МБ',
+    'child_phone': 'Телефони фарзанд', 'blk_t': 'Барнома маҳкам аст', 'blk_reason': 'Ҳозир вақти дарс аст', 'blk_until': 'Roblox соати 16:00 боз мешавад',
+    'blk_btn': 'Дархости вақт', 'blk_sent': 'Дархост ба волидайн рафт'},
+  'ru': {'all': 'Все функции — нажмите',
+    'features': [['home', '👨‍👩‍👧', 'Семья'], ['map', '📍', 'Карта'], ['route', '🛣️', 'Маршрут дня'], ['place', '🏫', 'Безопасное место'],
+      ['apps', '⏱️', 'Экранное время'], ['lock', '🔒', 'Блокировка'], ['schedule', '🌙', 'Сон и учёба'], ['web', '🛡️', 'Фильтр сайтов'],
+      ['traffic', '📶', 'Экотрафик'], ['requests', '⏳', 'Запрос времени'], ['chat', '💬', 'Чат'], ['call', '📞', 'Звонок'],
+      ['sos', '🆘', 'SOS'], ['ai', '✨', 'NIGOH AI'], ['blocked', '📱', 'Телефон ребёнка'], ['devices', '🔋', 'Устройства']],
+    'route': 'Маршрут дня', 'route_sub': 'Алиджон · сегодня · 4,7 км',
+    'stops': [['07:40', 'Дом', 'вышел'], ['07:52 – 13:10', 'Школа №1', '5 ч 18 м'], ['13:35', 'Магазин', '12 мин'], ['14:10', 'Дом', 'сейчас']],
+    'ai_q': 'Сколько сегодня играл Алиджон?',
+    'ai_a': 'Сегодня Алиджон провёл с телефоном 2 ч 14 мин: YouTube — 48 мин, Roblox — 35 мин. Roblox закрыт до 16:00. Поставить на YouTube лимит 1 час?',
+    'ai_yes': 'Да, 1 час', 'ai_no': 'Нет, спасибо', 'ai_hint': 'Спросите на своём языке',
+    'sos': 'SOS!', 'sos_from': 'Мадине нужна помощь', 'sos_where': 'Школа №1 · 1 мин назад · батарея 54%', 'sos_call': 'Позвонить', 'sos_map': 'На карте',
+    'req_t': 'Запрос времени', 'req_app': 'TikTok', 'req_ask': '+15 мин', 'req_reason': '«Я сделала домашку, пожалуйста»',
+    'req_yes': 'Разрешить', 'req_no': 'Отклонить', 'req_done': 'Мадине добавлено 15 минут',
+    'sch': 'Сон и учёба', 'bed': 'Время сна', 'bed_time': '21:30 – 07:00', 'study': 'Режим учёбы', 'study_time': '14:00 – 16:00',
+    'sch_allow': 'Всегда доступны: звонки, чат, карта', 'sch_on': 'Режим сна включён',
+    'web': 'Фильтр сайтов', 'web_on': 'Фильтр включён', 'web_level': 'До 12 лет',
+    'cats': [['Сайты для взрослых', 1], ['Азартные игры', 1], ['Насилие', 1], ['Соцсети', 0]],
+    'blocked_w': 'Закрыто', 'allowed_w': 'Можно', 'web_stat': 'Сегодня закрыто 12 сайтов',
+    'traffic': 'Экотрафик', 'traffic_total': 'Сегодня 412 МБ', 'traffic_limit': 'Лимит YouTube: 200 МБ в день', 'traffic_over': 'YouTube превысил лимит — интернет для него закрыт', 'mb': 'МБ',
+    'child_phone': 'Телефон ребёнка', 'blk_t': 'Приложение закрыто', 'blk_reason': 'Сейчас время учёбы', 'blk_until': 'Roblox откроется в 16:00',
+    'blk_btn': 'Попросить время', 'blk_sent': 'Запрос отправлен родителям'},
+  'en': {'all': 'All features — tap one',
+    'features': [['home', '👨‍👩‍👧', 'Family'], ['map', '📍', 'Map'], ['route', '🛣️', 'Day route'], ['place', '🏫', 'Safe place'],
+      ['apps', '⏱️', 'Screen time'], ['lock', '🔒', 'Blocking'], ['schedule', '🌙', 'Bedtime & study'], ['web', '🛡️', 'Site filter'],
+      ['traffic', '📶', 'Eco-traffic'], ['requests', '⏳', 'Time request'], ['chat', '💬', 'Chat'], ['call', '📞', 'Call'],
+      ['sos', '🆘', 'SOS'], ['ai', '✨', 'NIGOH AI'], ['blocked', '📱', 'Child’s phone'], ['devices', '🔋', 'Devices']],
+    'route': 'Day route', 'route_sub': 'Alijon · today · 4.7 km',
+    'stops': [['07:40', 'Home', 'left'], ['07:52 – 13:10', 'School No. 1', '5 h 18 m'], ['13:35', 'Shop', '12 min'], ['14:10', 'Home', 'now']],
+    'ai_q': 'How long did Alijon play today?',
+    'ai_a': 'Alijon spent 2 h 14 min on his phone today: YouTube — 48 min, Roblox — 35 min. Roblox is blocked until 16:00. Shall I set a 1-hour limit on YouTube?',
+    'ai_yes': 'Yes, 1 hour', 'ai_no': 'No, thanks', 'ai_hint': 'Ask in your own language',
+    'sos': 'SOS!', 'sos_from': 'Madina needs help', 'sos_where': 'School No. 1 · 1 min ago · battery 54%', 'sos_call': 'Call', 'sos_map': 'On the map',
+    'req_t': 'Time request', 'req_app': 'TikTok', 'req_ask': '+15 min', 'req_reason': '“I finished my homework, please”',
+    'req_yes': 'Allow', 'req_no': 'Decline', 'req_done': 'Madina got 15 more minutes',
+    'sch': 'Bedtime & study', 'bed': 'Bedtime', 'bed_time': '21:30 – 07:00', 'study': 'Study focus', 'study_time': '14:00 – 16:00',
+    'sch_allow': 'Always open: calls, chat, map', 'sch_on': 'Bedtime is on',
+    'web': 'Site filter', 'web_on': 'Filter on', 'web_level': 'Up to 12',
+    'cats': [['Adult sites', 1], ['Gambling', 1], ['Violence', 1], ['Social media', 0]],
+    'blocked_w': 'Blocked', 'allowed_w': 'Allowed', 'web_stat': '12 sites blocked today',
+    'traffic': 'Eco-traffic', 'traffic_total': 'Today 412 MB', 'traffic_limit': 'YouTube limit: 200 MB a day', 'traffic_over': 'YouTube went over — its internet is paused', 'mb': 'MB',
+    'child_phone': 'Child’s phone', 'blk_t': 'This app is blocked', 'blk_reason': 'It’s study time now', 'blk_until': 'Roblox opens again at 16:00',
+    'blk_btn': 'Ask for time', 'blk_sent': 'Request sent to your parents'}
+}[lang | default('tg')] %}
 {% set D = {'kids': K.kids, 'units': K.units, 'default': K.default, 'replies': K.replies, 'calling': T.calling,
   'saved': K.saved, 'locked': K.locked, 'unlocked': K.unlocked, 'granted': K.granted, 'place': T.place_name,
+  'req_done': F.req_done, 'sch_on': F.sch_on, 'blk_sent': F.blk_sent,
   'apps': [
     [['YouTube', 48, '#ff3d3d', 0], ['Roblox', 35, '#e8384f', 0], ['Telegram', 22, '#2aa8e0', 0], ['Duolingo', 12, '#58cc02', 0]],
     [['Instagram', 34, '#d6249f', 0], ['TikTok', 28, '#25292f', 1], ['Khan Academy', 25, '#14bf96', 0], ['YouTube', 18, '#ff3d3d', 0]],
@@ -186,8 +252,8 @@
 {% block head %}<link rel="stylesheet" href="/static/css/home.css?v={{ app_version }}-3">
 <link rel="stylesheet" href="/static/css/home-motion.css?v={{ app_version }}-4">
 <script src="/static/js/home-motion.js?v={{ app_version }}-3" defer></script>
-<link rel="stylesheet" href="/static/css/phone-tour.css?v={{ app_version }}-2">
-<script src="/static/js/phone-tour.js?v={{ app_version }}-2" defer></script>{% endblock %}
+<link rel="stylesheet" href="/static/css/phone-tour.css?v={{ app_version }}-3">
+<script src="/static/js/phone-tour.js?v={{ app_version }}-3" defer></script>{% endblock %}
 {% block content %}
 <div class="nx-intro" aria-hidden="true">
   <div class="nx-intro-glow"></div>
@@ -226,7 +292,7 @@
               <div class="tour" data-tour>
                 <span class="tour-demo" aria-hidden="true">{{ K.demo }}</span>
 
-                <section class="tour-scene tour-home" data-name="home" aria-label="{{ T.nav[0] }}">
+                <section class="tour-scene tour-home" data-name="home" data-tab="home" aria-label="{{ T.nav[0] }}">
                   <div class="tour-top"><b>{{ T.nav[0] }}</b></div>
                   <div class="tour-hello"><span class="tour-av tour-av-p">{{ K.hello.split(' ')[-1][0] }}</span><span><b>{{ K.hello }}</b><small>{{ K.state }}</small></span></div>
                   <small class="tour-h">{{ K.tasks }}</small>
@@ -237,7 +303,7 @@
                   <div class="tour-sum">{% for v in K.sum %}<span><b>{{ v[0] }}</b><small>{{ v[1] }}</small></span>{% endfor %}</div>
                 </section>
 
-                <section class="tour-scene tour-stats" data-name="apps" aria-label="{{ T.nav[1] }}">
+                <section class="tour-scene tour-stats" data-name="apps" data-tab="apps" aria-label="{{ T.nav[1] }}">
                   <div class="tour-top"><b>{{ T.screen_time }}</b><span class="tour-chiprow">{% for k in K.kids %}<button type="button" class="tour-kchip" data-act="kid" data-kid="{{ loop.index0 }}"><span class="tour-av tour-av-{{ loop.index0 }}">{{ k[0][0] }}</span>{{ k[0] }}</button>{% endfor %}</span></div>
                   <div class="tour-card">
                     <small>{{ T.today }}</small><strong data-total></strong>
@@ -246,7 +312,7 @@
                   <div class="tour-card tour-apps" data-apps></div>
                 </section>
 
-                <section class="tour-scene tour-map" data-name="map" aria-label="{{ T.nav[2] }}">
+                <section class="tour-scene tour-map" data-name="map" data-tab="map" aria-label="{{ T.nav[2] }}">
                   <div class="tour-top"><b>{{ T.map }}</b><span class="tour-chiprow">{% for k in K.kids %}<button type="button" class="tour-kchip" data-act="kid" data-kid="{{ loop.index0 }}"><span class="tour-av tour-av-{{ loop.index0 }}">{{ k[0][0] }}</span>{{ k[0] }}</button>{% endfor %}</span></div>
                   <svg class="tour-mapsvg" viewBox="555 -150 320 650" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                     <rect class="tour-mapbg" x="0" y="-400" width="1110" height="1200"/>
@@ -270,14 +336,14 @@
                   <div class="tour-toast" role="status">{{ icon('check') }}<span data-toast></span></div>
                 </section>
 
-                <section class="tour-scene tour-chat" data-name="chat" aria-label="{{ T.nav[3] }}">
+                <section class="tour-scene tour-chat" data-name="chat" data-tab="chat" aria-label="{{ T.nav[3] }}">
                   <div class="tour-chathead"><span class="tour-av" data-chat-av></span><span><b data-chat-name></b><small><i></i>{{ T.online }}</small></span><button type="button" class="tour-callbtn" data-act="call" aria-label="{{ K.call_btn }}">{{ icon('phone') }}</button></div>
                   <div class="tour-msgs" data-msgs aria-live="polite"></div>
                   <div class="tour-suggest">{% for q in K.suggest %}<button type="button" data-act="say">{{ q }}</button>{% endfor %}</div>
                   <form class="tour-compose" data-compose><input type="text" name="msg" placeholder="{{ T.compose }}" aria-label="{{ T.compose }}" maxlength="80" autocomplete="off"><button type="submit" class="tour-send" aria-label="{{ K.send }}"><svg viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg></button></form>
                 </section>
 
-                <section class="tour-scene tour-call" data-name="call" aria-label="{{ K.call_btn }}">
+                <section class="tour-scene tour-call" data-name="call" data-tab="none" aria-label="{{ K.call_btn }}">
                   <span class="tour-callav"><i></i><i></i><b data-call-av></b></span>
                   <b data-call-name></b>
                   <small class="tour-calltime" data-calltime></small>
@@ -285,11 +351,79 @@
                   <button type="button" class="tour-end" data-act="end" aria-label="{{ T.end }}">{{ icon('phone') }}</button>
                 </section>
 
-                <section class="tour-scene tour-devices" data-name="devices" aria-label="{{ K.devices }}">
+                <section class="tour-scene tour-devices" data-name="devices" data-tab="devices" aria-label="{{ K.devices }}">
                   <div class="tour-top"><b>{{ K.devices }}</b></div>
                   {% for k in K.kids %}<div class="tour-dev"><span class="tour-dev-i{{ ' tour-dev-tab' if 'Tab' in k[2] else '' }}"></span><span class="tour-kc"><b>{{ k[2] }}</b><small>{{ k[0] }} · {{ k[7] }}</small><small class="tour-seen"><i{% if loop.index0 == 0 %} class="on"{% endif %}></i>{{ k[8] }}</small></span><span class="tour-bat"><i style="--b:{{ k[3] }}"></i>{{ k[3] }}%</span></div>{% endfor %}
                   <span class="tour-guard">{{ icon('shield') }}{{ K.guard }}</span>
                   <span class="tour-adddev">+ {{ K.add_dev }}</span>
+                </section>
+
+                <section class="tour-scene tour-route" data-name="route" data-tab="map" aria-label="{{ F.route }}">
+                  <div class="tour-top"><b>{{ F.route }}</b><small class="tour-sub">{{ F.route_sub }}</small></div>
+                  <svg class="tour-routemap" viewBox="0 0 300 150" aria-hidden="true">
+                    <rect width="300" height="150" rx="14" class="tour-rm-bg"/>
+                    <path class="tour-rm-road" d="M0 40H300M0 110H300M70 0V150M190 0V150"/>
+                    <path class="tour-rm-trail" pathLength="1" d="M30 120 C 60 118 70 100 72 80 S 110 44 150 42 S 230 40 262 30 M262 30 C 240 60 200 70 190 96 S 120 124 30 120"/>
+                    <circle cx="30" cy="120" r="7" class="tour-rm-home"/><circle cx="262" cy="30" r="7" class="tour-rm-school"/><circle cx="190" cy="96" r="6" class="tour-rm-shop"/>
+                  </svg>
+                  <ol class="tour-stops">{% for s in F.stops %}<li><i></i><span><b>{{ s[1] }}</b><small>{{ s[0] }}</small></span><em>{{ s[2] }}</em></li>{% endfor %}</ol>
+                </section>
+
+                <section class="tour-scene tour-ai" data-name="ai" data-tab="home" aria-label="NIGOH AI">
+                  <div class="tour-top"><b>✨ NIGOH AI</b><small class="tour-sub">{{ F.ai_hint }}</small></div>
+                  <div class="tour-msgs tour-ai-msgs">
+                    <div class="tour-m out">{{ F.ai_q }}</div>
+                    <div class="tour-m in tour-typing" data-ai-typing><i></i><i></i><i></i></div>
+                    <div class="tour-m in tour-ai-a" data-ai-answer>{{ F.ai_a }}</div>
+                    <div class="tour-suggest tour-ai-sug" data-ai-sug><button type="button" data-act="ai-yes">{{ F.ai_yes }}</button><button type="button" data-act="go" data-go="home">{{ F.ai_no }}</button></div>
+                  </div>
+                </section>
+
+                <section class="tour-scene tour-sos" data-name="sos" data-tab="chat" aria-label="SOS">
+                  <span class="tour-sos-ring"><i></i><i></i><b>SOS</b></span>
+                  <b class="tour-sos-t">{{ F.sos_from }}</b>
+                  <small>{{ F.sos_where }}</small>
+                  <span class="tour-sos-btns"><button type="button" data-act="call" data-kid="1">{{ icon('phone') }}{{ F.sos_call }}</button><button type="button" data-act="kid-map" data-kid="1">{{ icon('location') }}{{ F.sos_map }}</button></span>
+                </section>
+
+                <section class="tour-scene tour-req-s" data-name="requests" data-tab="home" aria-label="{{ F.req_t }}">
+                  <div class="tour-top"><b>{{ F.req_t }}</b></div>
+                  <div class="tour-card tour-reqcard">
+                    <span class="tour-reqhead"><span class="tour-av tour-av-1">{{ K.kids[1][0][0] }}</span><span><b>{{ K.kids[1][0] }}</b><small>{{ F.req_app }} · {{ F.req_ask }}</small></span><i class="tour-ico" style="--c:#25292f">T</i></span>
+                    <p>{{ F.req_reason }}</p>
+                    <span class="tour-reqbtns"><button type="button" class="tour-btn" data-act="req-yes">{{ F.req_yes }}</button><button type="button" class="tour-btn-ghost" data-act="req-no">{{ F.req_no }}</button></span>
+                  </div>
+                </section>
+
+                <section class="tour-scene tour-sch" data-name="schedule" data-tab="apps" aria-label="{{ F.sch }}">
+                  <div class="tour-top"><b>{{ F.sch }}</b></div>
+                  <div class="tour-card tour-schcard"><span class="tour-schi">🌙</span><span><b>{{ F.bed }}</b><small>{{ F.bed_time }}</small></span><button type="button" class="tour-switch" data-act="switch" aria-pressed="false" aria-label="{{ F.bed }}"><i></i></button></div>
+                  <div class="tour-card tour-schcard"><span class="tour-schi">📚</span><span><b>{{ F.study }}</b><small>{{ F.study_time }}</small></span><button type="button" class="tour-switch" data-act="switch" aria-pressed="true" aria-label="{{ F.study }}"><i></i></button></div>
+                  <span class="tour-days">{% for d in T.days %}<i class="{{ 'on' if loop.index0 < 5 else '' }}">{{ d }}</i>{% endfor %}</span>
+                  <span class="tour-guard">{{ icon('check') }}{{ F.sch_allow }}</span>
+                </section>
+
+                <section class="tour-scene tour-web" data-name="web" data-tab="apps" aria-label="{{ F.web }}">
+                  <div class="tour-top"><b>{{ F.web }}</b></div>
+                  <div class="tour-card tour-schcard"><span class="tour-schi">🛡️</span><span><b>{{ F.web_on }}</b><small>{{ F.web_level }}</small></span><button type="button" class="tour-switch" data-act="switch" aria-pressed="true" aria-label="{{ F.web }}"><i></i></button></div>
+                  <div class="tour-card tour-cats">{% for c in F.cats %}<span><b>{{ c[0] }}</b><em class="{{ 'no' if c[1] else 'ok' }}">{{ F.blocked_w if c[1] else F.allowed_w }}</em></span>{% endfor %}</div>
+                  <span class="tour-guard">{{ icon('shield') }}{{ F.web_stat }}</span>
+                </section>
+
+                <section class="tour-scene tour-traffic" data-name="traffic" data-tab="apps" aria-label="{{ F.traffic }}">
+                  <div class="tour-top"><b>{{ F.traffic }}</b><small class="tour-sub">{{ F.traffic_total }}</small></div>
+                  <div class="tour-card tour-mb">{% for a in [['YouTube', 210, '#ff3d3d'], ['TikTok', 120, '#25292f'], ['Telegram', 52, '#2aa8e0'], ['Chrome', 30, '#34a853']] %}<span><i class="tour-ico" style="--c:{{ a[2] }}">{{ a[0][0] }}</i><span><b>{{ a[0] }}</b><em><i style="--w:{{ (a[1] / 2.2) | round | int }}%"></i></em></span><small>{{ a[1] }} {{ F.mb }}</small></span>{% endfor %}</div>
+                  <small class="tour-limit">{{ F.traffic_limit }}</small>
+                  <span class="tour-warn">⚠️ {{ F.traffic_over }}</span>
+                </section>
+
+                <section class="tour-scene tour-blocked" data-name="blocked" data-tab="none" aria-label="{{ F.child_phone }}">
+                  <span class="tour-childtag">{{ F.child_phone }}</span>
+                  <span class="tour-blk-ico"><i class="tour-ico" style="--c:#e8384f">R</i><b>🔒</b></span>
+                  <b class="tour-blk-t">{{ F.blk_t }}</b>
+                  <small>{{ F.blk_reason }}</small>
+                  <small class="tour-blk-until">{{ F.blk_until }}</small>
+                  <button type="button" class="tour-btn" data-act="blk-ask">{{ F.blk_btn }}</button>
                 </section>
 
                 <nav class="tour-nav" aria-label="{{ K.demo }}">{% for n in T.nav %}<button type="button" data-act="go" data-go="{{ ['home', 'apps', 'map', 'chat', 'devices'][loop.index0] }}"><i class="tour-navi tour-navi-{{ loop.index0 }}"></i>{{ n }}</button>{% endfor %}</nav>
@@ -298,7 +432,10 @@
               <span class="device-home" aria-hidden="true"></span>
             </div>
           </div>
-          <p class="tour-hint"><span>{{ K.demo }}</span>{{ K.try }}</p>
+          <div class="tour-feats" role="toolbar" aria-label="{{ F.all }}">
+            <p class="tour-feats-t"><span>{{ K.demo }}</span>{{ F.all }}</p>
+            <div class="tour-feats-row">{% for f in F.features %}<button type="button" class="tour-feat" data-feat="{{ f[0] }}" aria-pressed="false"><i aria-hidden="true">{{ f[1] }}</i>{{ f[2] }}</button>{% endfor %}</div>
+          </div>
         </div>
         <script type="application/json" id="tour-data">{{ D | tojson }}</script>
         <div class="hx-chip hx-chip-place" aria-hidden="true"><span class="hx-pulse"></span><div><b>{{ X.place }}</b><small>{{ X.now }}</small></div></div>

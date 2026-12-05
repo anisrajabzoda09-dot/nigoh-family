@@ -49,22 +49,59 @@
     function kid() { return D.kids[state.kid]; }
 
     /* ---------- Экранҳо ---------- */
-    function go(name) {
+    var feats = $$('[data-feat]', document);
+    var featRow = document.querySelector('.tour-feats-row');
+    // Чипи функсия, ки ба экрани ҷорӣ мувофиқ аст.
+    function markFeat(id) {
+      feats.forEach(function (b) {
+        var on = b.dataset.feat === id;
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (on && featRow) {
+          var left = b.offsetLeft - featRow.clientWidth / 2 + b.offsetWidth / 2;
+          featRow.scrollTo({ left: Math.max(0, left), behavior: reduced ? 'auto' : 'smooth' });
+        }
+      });
+    }
+
+    function go(name, feat) {
       state.scene = name;
       tour.dataset.scene = name;
+      var tab = name;
       scenes.forEach(function (s) {
         var on = s.dataset.name === name;
-        if (on) s.removeAttribute('inert'); else s.setAttribute('inert', '');
+        s.classList.toggle('is-on', on);
+        if (on) { s.removeAttribute('inert'); tab = s.dataset.tab || name; } else s.setAttribute('inert', '');
       });
       $$('.tour-nav [data-go]').forEach(function (b) {
-        var on = b.dataset.go === name;
+        var on = b.dataset.go === tab;
         b.classList.toggle('on', on);
         if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
       });
+      tour.dataset.tab = tab;
       if (name !== 'map') tour.classList.remove('is-sheet');
       if (name === 'apps') renderApps();
       if (name === 'chat') renderChat();
       if (name === 'map') renderMap();
+      if (name === 'ai') playAi();
+      if (name === 'requests') $('.tour-reqcard').classList.remove('is-done');
+      markFeat(feat || name);
+    }
+
+    /* NIGOH AI: аввал «менависад…», баъд ҷавоб ва пешниҳодҳо. */
+    var aiTimer = 0;
+    function playAi() {
+      var typing = $('[data-ai-typing]'), answer = $('[data-ai-answer]'), sug = $('[data-ai-sug]');
+      typing.hidden = false; answer.hidden = true; sug.hidden = true;
+      clearTimeout(aiTimer);
+      aiTimer = setTimeout(function () { typing.hidden = true; answer.hidden = false; sug.hidden = false; }, reduced ? 0 : 1100);
+    }
+
+    /* Нишон додани функсия аз рӯи чип (ё дар сайри худкор). */
+    function showFeature(id) {
+      if (id === 'place') { go('map', 'place'); tour.classList.add('is-sheet'); return; }
+      if (id === 'lock') { go('apps', 'lock'); return; }
+      if (id === 'call') { call(); markFeat('call'); return; }
+      go(id);
     }
 
     function selectKid(i) {
@@ -204,7 +241,15 @@
       else if (act === 'kid-map') { selectKid(+el.dataset.kid); go('map'); }
       else if (act === 'lock') toggleLock(+el.dataset.app);
       else if (act === 'chat') go('chat');
-      else if (act === 'call') call();
+      else if (act === 'call') { if (el.dataset.kid) selectKid(+el.dataset.kid); call(); }
+      else if (act === 'req-yes') { $('.tour-reqcard').classList.add('is-done'); tour.classList.add('is-granted'); say(D.req_done); }
+      else if (act === 'req-no') go('home');
+      else if (act === 'ai-yes') go('apps');
+      else if (act === 'switch') {
+        var on = el.getAttribute('aria-pressed') !== 'true';
+        el.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (on && el === $('.tour-sch .tour-switch')) say(D.sch_on);
+      } else if (act === 'blk-ask') say(D.blk_sent);
       else if (act === 'end') endCall();
       else if (act === 'say') { send(el.textContent); }
       else if (act === 'sheet') { tour.classList.toggle('is-sheet'); }
@@ -212,6 +257,9 @@
         $$('[data-act="radius"]').forEach(function (b) { b.classList.toggle('on', b === el); });
         tour.style.setProperty('--fr', { '100 м': .7, '200 м': 1, '300 м': 1.3 }[el.textContent] || 1);
       } else if (act === 'req') { tour.classList.add('is-granted'); say(D.granted); }
+    });
+    feats.forEach(function (b) {
+      b.addEventListener('click', function (e) { if (e.isTrusted) stopAuto(); showFeature(b.dataset.feat); });
     });
     $('[data-compose]').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -269,37 +317,29 @@
     var nav = function (name) { return $('.tour-nav [data-go="' + name + '"]'); };
 
     async function script() {
-      go('home'); selectKid(0);
-      await wait(1300);
-      await tap($('.tour-kidcard[data-kid="0"]'));                 // Алиҷон → харита
-      await wait(1100);
-      await tap($('[data-act="sheet"]'));
-      await wait(300);
+      selectKid(0);
+      go('home'); await wait(1300);
+      go('requests'); await wait(600); await tap($('[data-act="req-yes"]')); await wait(900);
+      go('map'); await wait(700); await tap($('.tour-map [data-act="kid"][data-kid="1"]')); await wait(800);
+      go('route'); await wait(1900);
+      showFeature('place'); await wait(300);
       await typeInto($('[data-sheet] input'), D.place);
-      await tap($('[data-sheet] .tour-btn'));
-      await wait(1300);
-      await tap($('.tour-map [data-act="kid"][data-kid="1"]'));    // Мадина дар мактаб
-      await wait(900);
-      await tap($('.tour-map [data-act="chat"]'));
-      await wait(500);
-      await typeInto($('[data-compose] input'), $('.tour-suggest button:nth-child(2)').textContent);
-      await tap($('.tour-send'));
-      await wait(2000);
-      await tap($('.tour-chat [data-act="call"]'));
-      await wait(2600);
-      await tap($('[data-act="end"]'));
-      await wait(400);
-      await tap(nav('apps'));
-      await wait(800);
-      await tap($('.tour-stats [data-act="kid"][data-kid="0"]'));
-      await wait(600);
+      await tap($('[data-sheet] .tour-btn')); await wait(1100);
+      selectKid(0); showFeature('lock'); await wait(600);
       var game = $('.tour-stats [data-act="lock"][data-app="1"]');
       if (game && game.getAttribute('aria-pressed') !== 'true') await tap(game);
-      await wait(1400);
-      await tap(nav('devices'));
-      await wait(1800);
-      await tap(nav('home'));
-      await wait(800);
+      await wait(900);
+      go('schedule'); await wait(500); await tap($('.tour-sch .tour-switch')); await wait(1000);
+      go('web'); await wait(1600);
+      go('traffic'); await wait(1600);
+      go('chat'); await wait(400);
+      await typeInto($('[data-compose] input'), $('.tour-chat .tour-suggest button:nth-child(1)').textContent);
+      await tap($('.tour-send')); await wait(1700);
+      go('ai'); await wait(2600);
+      showFeature('call'); await wait(1800); await tap($('[data-act="end"]')); await wait(300);
+      go('sos'); await wait(1800);
+      go('blocked'); await wait(700); await tap($('[data-act="blk-ask"]')); await wait(1100);
+      go('devices'); await wait(1500);
     }
 
     async function runAuto() {

@@ -41,8 +41,7 @@
   position: absolute; inset: 0; padding: 14cqw 4.5cqw 29cqw; background: var(--t-bg); overflow: hidden;
   opacity: 0; visibility: hidden; transform: translateX(6%); transition: opacity .3s ease, transform .3s cubic-bezier(.2, .8, .2, 1), visibility 0s .3s;
 }
-.tour[data-scene="home"] .tour-home, .tour[data-scene="apps"] .tour-stats, .tour[data-scene="map"] .tour-map,
-.tour[data-scene="chat"] .tour-chat, .tour[data-scene="call"] .tour-call, .tour[data-scene="devices"] .tour-devices {
+.tour-scene.is-on {
   opacity: 1; visibility: visible; transform: none; transition: opacity .3s ease, transform .3s cubic-bezier(.2, .8, .2, 1), visibility 0s;
 }
 .tour-top { display: flex; flex-direction: column; gap: 2.2cqw; margin-bottom: 3cqw; }
@@ -232,7 +231,7 @@
 /* ---------- Панели поён (мисли барнома) ---------- */
 .tour-nav { position: absolute; z-index: 6; left: 3.3cqw; right: 3.3cqw; bottom: 9.2cqw; height: 16.8cqw; display: flex; align-items: center;
   background: var(--t-card); border-radius: 7cqw; box-shadow: 0 1cqw 5cqw rgba(20, 24, 38, .14); padding: 0 1.4cqw; transition: opacity .2s; }
-.tour[data-scene="call"] .tour-nav { opacity: 0; visibility: hidden; }
+.tour[data-tab="none"] .tour-nav { opacity: 0; visibility: hidden; }
 .tour-nav button { flex: 1; height: 13.6cqw; display: flex; flex-direction: column; align-items: center !important; justify-content: center; gap: .8cqw;
   border-radius: 5cqw; font-size: 2.3cqw; font-weight: 600; color: var(--t-muted) !important; white-space: nowrap; transition: background .2s, color .2s; text-align: center !important; }
 .tour-nav button.on { background: var(--t-primary-soft) !important; color: var(--t-primary) !important; font-weight: 800; }
@@ -255,11 +254,11 @@
 @keyframes tour-tap { from { opacity: .9; transform: scale(.6); } to { opacity: 0; transform: scale(2.2); } }
 
 /* ---------- Матни зери телефон ---------- */
-.tour-hint { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 300px; margin: 18px auto 0; color: var(--muted); font-size: .78rem; font-weight: 600; text-align: center; }
-.tour-hint span { flex: none; padding: 3px 9px; border-radius: 99px; background: #f5a524; color: #2b1a00; font-size: .66rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 
 /* Чипҳои ороишӣ экрани демоҳоро напӯшонанд: батарея дар худи телефон аст. */
 .hx-chip-battery { display: none !important; }
+.hx-chip-safe { display: none !important; }
+.hx-chip-place { top: 3% !important; left: -12% !important; }
 @media (max-width: 860px) { .hx-chip-place { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -269,3 +268,128 @@
 .tour-sum span { display: flex; flex-direction: column; gap: .6cqw; padding: 2.8cqw 2.4cqw; border-radius: 4cqw; background: var(--t-card); box-shadow: 0 .6cqw 2.4cqw rgba(20, 24, 38, .07); }
 .tour-sum b { font-size: 3.6cqw; font-weight: 800; white-space: nowrap; }
 .tour-sum small { color: var(--t-muted); font-size: 2.5cqw; line-height: 1.2; }
+
+
+/* ---------- Экранҳои нав: Роҳи рӯз, AI, SOS, дархост, хоб ва дарс, филтр, трафик, телефони фарзанд ---------- */
+.tour-sub { color: var(--t-muted); font-size: 2.9cqw; font-weight: 600; }
+.tour-routemap { width: 100%; height: auto; margin-bottom: 3cqw; }
+.tour-rm-bg { fill: #eef0e8; }
+:root[data-theme="dark"] .tour-rm-bg { fill: #1d2236; }
+.tour-rm-road { stroke: #fff; stroke-width: 9; fill: none; }
+:root[data-theme="dark"] .tour-rm-road { stroke: #2b3150; }
+.tour-rm-trail { fill: none; stroke: var(--t-primary); stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.tour-route.is-on .tour-rm-trail { animation: tour-draw 1.8s ease forwards; }
+@keyframes tour-draw { to { stroke-dashoffset: 0; } }
+.tour-rm-home { fill: #ff4f9a; stroke: #fff; stroke-width: 3; }
+.tour-rm-school { fill: #17b27a; stroke: #fff; stroke-width: 3; }
+.tour-rm-shop { fill: #f5a524; stroke: #fff; stroke-width: 3; }
+.tour-stops { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2cqw; }
+.tour-stops li { position: relative; display: flex; align-items: center; gap: 2.6cqw; padding: 2.4cqw 3cqw; background: var(--t-card); border-radius: 3.6cqw; box-shadow: 0 .6cqw 2cqw rgba(20, 24, 38, .06); }
+.tour-stops li > i { width: 2.6cqw; height: 2.6cqw; border-radius: 50%; background: var(--t-primary); flex: none; }
+.tour-stops li:first-child > i, .tour-stops li:last-child > i { background: #ff4f9a; }
+.tour-stops li:nth-child(2) > i { background: #17b27a; }
+.tour-stops li:nth-child(3) > i { background: #f5a524; }
+.tour-stops li > span { flex: 1; display: flex; flex-direction: column; }
+.tour-stops b { font-size: 3.3cqw; }
+.tour-stops small { color: var(--t-muted); font-size: 2.7cqw; }
+.tour-stops em { font-style: normal; color: var(--t-muted); font-weight: 700; font-size: 2.7cqw; }
+
+.tour-ai .tour-top > b { background: linear-gradient(90deg, #4a5be0, #b04af0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tour-ai-msgs { padding-top: 1cqw; justify-content: flex-start; }
+.tour-ai-a { background: linear-gradient(135deg, var(--t-card), color-mix(in srgb, #b04af0 8%, var(--t-card))) !important; line-height: 1.45; }
+.tour-ai-sug { flex-wrap: wrap; }
+.tour-ai [hidden] { display: none !important; }
+
+.tour-sos { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4cqw; text-align: center; color: #fff;
+  background: radial-gradient(90% 60% at 50% 35%, #ff5a6a 0%, #c81e3a 60%, #7a0f24 100%); padding-bottom: 32cqw; }
+.tour-sos-ring { position: relative; display: grid; place-items: center; width: 30cqw; height: 30cqw; border-radius: 50%; background: #fff; color: #d6203f; margin-bottom: 3cqw; box-shadow: 0 3cqw 8cqw rgba(0, 0, 0, .3); }
+.tour-sos-ring b { font-size: 8cqw; font-weight: 900; letter-spacing: .04em; }
+.tour-sos-ring i { position: absolute; inset: 0; border-radius: 50%; border: .8cqw solid rgba(255, 255, 255, .7); animation: tour-ring 1.4s ease-out infinite; }
+.tour-sos-ring i + i { animation-delay: .7s; }
+.tour-sos-t { font-size: 6cqw; font-weight: 800; }
+.tour-sos small { color: rgba(255, 255, 255, .85); font-size: 3cqw; }
+.tour-sos-btns { display: flex; gap: 2.4cqw; margin-top: 4cqw; }
+.tour-sos-btns button { display: inline-flex; align-items: center; gap: 1.4cqw; padding: 2.6cqw 4cqw !important; border-radius: 99px; background: #fff !important; color: #c81e3a !important; font-weight: 800; font-size: 3.1cqw; }
+.tour-sos-btns svg { width: 4cqw; height: 4cqw; }
+
+.tour-reqcard p { margin: 2.6cqw 0; font-size: 3.3cqw; color: var(--t-muted); font-style: italic; }
+.tour-reqhead { display: flex; align-items: center; gap: 2.6cqw; }
+.tour-reqhead > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; }
+.tour-reqhead b { font-size: 3.8cqw; }
+.tour-reqhead small { color: var(--t-amber); font-weight: 800; font-size: 3cqw; }
+.tour-reqbtns { display: flex; gap: 2cqw; }
+.tour-reqbtns .tour-btn { flex: 1; }
+.tour-btn-ghost { flex: 1; text-align: center !important; padding: 3cqw !important; border-radius: 99px; border: .4cqw solid var(--t-line) !important; font-weight: 800; color: var(--t-muted) !important; }
+.tour-reqcard.is-done .tour-reqbtns { opacity: .35; pointer-events: none; }
+.tour-reqcard.is-done { box-shadow: 0 0 0 .6cqw var(--t-green), 0 .8cqw 3cqw rgba(20, 24, 38, .06); }
+
+.tour-schcard { display: flex; align-items: center; gap: 3cqw; }
+.tour-schcard > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; }
+.tour-schcard b { font-size: 3.7cqw; }
+.tour-schcard small { color: var(--t-muted); font-size: 3cqw; font-weight: 600; }
+.tour-schi { display: grid; place-items: center; width: 10cqw; height: 10cqw; border-radius: 3cqw; background: var(--t-primary-soft); font-size: 5cqw; flex: none; }
+.tour-switch { position: relative; width: 11cqw; height: 6.4cqw; border-radius: 99px; background: var(--t-line) !important; flex: none; transition: background .2s; }
+.tour-switch i { position: absolute; left: .8cqw; top: .8cqw; width: 4.8cqw; height: 4.8cqw; border-radius: 50%; background: #fff; box-shadow: 0 .4cqw 1cqw rgba(0, 0, 0, .2); transition: transform .2s; }
+.tour-switch[aria-pressed="true"] { background: var(--t-green) !important; }
+.tour-switch[aria-pressed="true"] i { transform: translateX(4.6cqw); }
+.tour-days { display: flex; gap: 1.4cqw; margin: 0 0 3cqw; }
+.tour-days i { flex: 1; text-align: center; padding: 1.6cqw 0; border-radius: 2.4cqw; font-style: normal; font-size: 2.7cqw; font-weight: 700; background: var(--t-card); color: var(--t-muted); }
+.tour-days i.on { background: var(--t-primary); color: #fff; }
+
+.tour-cats { display: flex; flex-direction: column; gap: 2.4cqw; }
+.tour-cats span { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; }
+.tour-cats b { font-size: 3.2cqw; font-weight: 600; }
+.tour-cats em { font-style: normal; font-size: 2.7cqw; font-weight: 800; padding: .8cqw 2.4cqw; border-radius: 99px; }
+.tour-cats em.no { background: #ffe1e6; color: #c81e3a; }
+.tour-cats em.ok { background: #dff6ee; color: #0e8a5f; }
+:root[data-theme="dark"] .tour-cats em.no { background: #3a1520; color: #ff8a9b; }
+:root[data-theme="dark"] .tour-cats em.ok { background: #12302a; color: #5ee0b0; }
+
+.tour-mb { display: flex; flex-direction: column; gap: 2.8cqw; }
+.tour-mb > span { display: flex; align-items: center; gap: 2.6cqw; }
+.tour-mb > span > span { flex: 1; display: flex; flex-direction: column; gap: 1cqw; }
+.tour-mb b { font-size: 3.2cqw; }
+.tour-mb em { height: 1.4cqw; border-radius: 1cqw; background: var(--t-line); overflow: hidden; }
+.tour-mb em i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #19c3a6, #4a5be0); transition: width .7s cubic-bezier(.2, .8, .2, 1); }
+.tour-traffic.is-on .tour-mb em i { width: var(--w); }
+.tour-mb > span:first-child em i { background: linear-gradient(90deg, #f5a524, #ef4459); }
+.tour-mb small { color: var(--t-muted); font-weight: 700; font-size: 2.8cqw; white-space: nowrap; }
+.tour-limit { display: block; color: var(--t-muted); font-size: 2.9cqw; font-weight: 600; margin-bottom: 2cqw; }
+.tour-warn { display: block; padding: 2.6cqw 3cqw; border-radius: 3.6cqw; background: #fff1dc; color: #8a4b00; font-size: 3cqw; font-weight: 700; }
+:root[data-theme="dark"] .tour-warn { background: #3a2a12; color: #ffc26b; }
+
+.tour-blocked { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2cqw; text-align: center; padding-bottom: 14cqw;
+  background: linear-gradient(170deg, #1f2a6b 0%, #4357e0 55%, #7c5cf0 100%); color: #fff; }
+.tour-childtag { position: absolute; top: 13cqw; left: 50%; transform: translateX(-50%); padding: 1cqw 3cqw; border-radius: 99px; background: rgba(255, 255, 255, .18); font-size: 2.6cqw; font-weight: 800; }
+.tour-blk-ico { position: relative; margin-bottom: 3cqw; }
+.tour-blk-ico .tour-ico { width: 20cqw; height: 20cqw; border-radius: 6cqw; font-size: 9cqw; filter: grayscale(.6); }
+.tour-blk-ico b { position: absolute; right: -3cqw; bottom: -2cqw; display: grid; place-items: center; width: 10cqw; height: 10cqw; border-radius: 50%; background: #fff; font-size: 5cqw; box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, .25); }
+.tour-blk-t { font-size: 6cqw; font-weight: 800; }
+.tour-blocked small { color: rgba(255, 255, 255, .85); font-size: 3.2cqw; }
+.tour-blk-until { margin-bottom: 4cqw; font-weight: 700; color: #fff !important; }
+.tour-blocked .tour-btn { background: #fff !important; color: #4357e0 !important; padding: 3cqw 7cqw !important; }
+
+/* ---------- Чипҳои ҳамаи функсияҳо зери телефон ---------- */
+.tour-feats { position: relative; width: 440px; max-width: 92vw; margin: 22px auto 0; min-width: 0; }
+.tour-feats-t { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px; color: var(--muted); font-size: .8rem; font-weight: 700; }
+.tour-feats-t span { padding: 3px 9px; border-radius: 99px; background: #f5a524; color: #2b1a00; font-size: .66rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.tour-feats-row { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 2px 12px; scrollbar-width: none;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
+.tour-feats-row::-webkit-scrollbar { display: none; }
+.tour-feat { flex: none; display: inline-flex; align-items: center; gap: 7px; scroll-snap-align: center; padding: 8px 14px 8px 10px; border-radius: 99px; cursor: pointer;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--ink); font: 700 .82rem/1 Inter, system-ui, sans-serif;
+  box-shadow: 0 6px 16px rgba(18, 24, 90, .07); transition: transform .2s, background .2s, color .2s, box-shadow .2s, border-color .2s; }
+.tour-feat i { font-style: normal; font-size: 1rem; }
+.tour-feat:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(18, 24, 90, .12); }
+.tour-feat:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.tour-feat[aria-pressed="true"] { background: linear-gradient(135deg, #4357e0, #7c5cf0); color: #fff; border-color: transparent; box-shadow: 0 10px 24px rgba(67, 87, 224, .35); }
+@media (max-width: 860px) { .tour-feats { width: calc(100vw - 32px); max-width: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .tour-route.is-on .tour-rm-trail { animation: none; stroke-dashoffset: 0; }
+  .tour-feat { transition: none; }
+}
+
+/* Қоидаи умумии svg-и сайт андозаи хурд медиҳад. */
+.tour .tour-routemap { width: 100% !important; height: auto !important; max-width: none !important; }
+/* Ҳангоми гузариши экранҳо акси статикии зер намоён нашавад. */
+.tour[data-scene] { background: var(--t-bg); }
