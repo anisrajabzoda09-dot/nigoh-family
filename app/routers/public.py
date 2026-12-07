@@ -1,6 +1,9 @@
 """Файл: саҳифаҳои оммавӣ, SEO, health ва endpoint-ҳои verification."""
 
-from fastapi import APIRouter, Request, Response, Depends
+import os
+import re
+
+from fastapi import APIRouter, Request, Response, Depends, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
@@ -314,3 +317,20 @@ def google_verification_url_prefix():
         content="google-site-verification: google4e211d699041db6f.html\n",
         media_type="text/plain; charset=utf-8"
     )
+
+
+# Охирин route: файлҳои тасдиқи Google, ки дар боло ҳамчун route-и алоҳида нестанд.
+_VERIFY_FILE = re.compile(r"^google[0-9a-f]{8,32}\.html$")
+
+
+@router.head("/{name}.html", include_in_schema=False)
+@router.get("/{name}.html", include_in_schema=False)
+def google_verification_file(name: str):
+    """Файли тасдиқи Google Search Console (`/googleXXXX.html`) аз `static/verify/`."""
+
+    filename = f"{name}.html"
+    path = os.path.join(settings.STATIC_DIR, "verify", filename)
+    if not _VERIFY_FILE.match(filename) or not os.path.isfile(path):
+        raise HTTPException(status_code=404, detail="Not found")
+    with open(path, encoding="utf-8") as handle:
+        return Response(content=handle.read(), media_type="text/html; charset=utf-8")
