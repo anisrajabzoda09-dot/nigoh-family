@@ -113,7 +113,7 @@ void main() {
     expect(session.avatar, '/static/avatars/u1.jpg');
     expect(find.text('Сурат нигоҳ дошта шуд.'), findsOneWidget);
     final view = tester.widget<AvatarView>(find.byType(AvatarView));
-    expect(view.url, 'https://nigoh.family.tj/static/avatars/u1.jpg');
+    expect(view.url, '$nigohServerIpUrl/static/avatars/u1.jpg');
   });
 
   testWidgets('camera uses the camera source', (tester) async {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nigoh_family_parent/core/api.dart' show nigohServerIpUrl;
 import 'package:nigoh_family_parent/core/session.dart';
 import 'package:nigoh_family_parent/features/parent/family_controller.dart';
 import 'package:nigoh_family_parent/features/parent/map_screen.dart';
@@ -196,7 +197,8 @@ void main() {
     final avatar = tester.widget<AvatarView>(
       find.descendant(of: marker, matching: find.byType(AvatarView)),
     );
-    expect(avatar.url, 'https://nigoh.family.tj/static/avatars/7.jpg');
+    // Аксҳо аз ҳамон сервере, ки API (аввал IP-и сервер).
+    expect(avatar.url, '$nigohServerIpUrl/static/avatars/7.jpg');
     await tester.pumpWidget(const SizedBox());
   });
 }

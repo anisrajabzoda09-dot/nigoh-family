@@ -81,7 +81,7 @@ void main() {
       find.descendant(of: greeting, matching: find.byType(AvatarView)),
     );
     expect(parentAvatar.url, endsWith('/static/avatars/1.jpg'));
-    expect(find.text('Салом, Модар!'), findsOneWidget);
+    expect(find.text(greetingFor(DateTime.now(), 'Модар')), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Фарзандон'),
       300,
