@@ -10,9 +10,35 @@ import '../../core/models.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/nigoh_design.dart';
 import '../../ui/widgets.dart';
+import 'ai_insights.dart';
 import 'family_controller.dart';
+import 'week_story.dart';
 
 final parentAiController = ValueNotifier<FamilyController?>(null);
+
+/// Чати NIGOH AI-ро аз ҳар ҷои барнома мекушояд; [question] фавран фиристода мешавад.
+Future<void> openAiChat(
+  BuildContext context,
+  FamilyController controller,
+  int childId, {
+  String? question,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  backgroundColor: Colors.transparent,
+  builder: (context) => Align(
+    alignment: Alignment.bottomCenter,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 680),
+      child: AiAssistantChat(
+        controller: controller,
+        initialChildId: childId,
+        initialQuestion: question,
+      ),
+    ),
+  ),
+);
 bool aiAssistantPortalMounted = false;
 
 /// Controller-и экрани волидайн, ки ҳоло фаъол аст; портали нав онро аз нав мегирад.
@@ -304,10 +330,14 @@ class AiAssistantChat extends StatefulWidget {
     super.key,
     required this.controller,
     required this.initialChildId,
+    this.initialQuestion,
   });
 
   final FamilyController controller;
   final int initialChildId;
+
+  /// Саволе, ки ҳангоми кушодан фавран фиристода мешавад (аз корти мушоҳида).
+  final String? initialQuestion;
 
   @override
   State<AiAssistantChat> createState() => _AiAssistantChatState();
@@ -331,6 +361,12 @@ class _AiAssistantChatState extends State<AiAssistantChat> {
     super.initState();
     _childId = widget.initialChildId;
     _messages = [_greeting()];
+    final question = widget.initialQuestion?.trim();
+    if (question != null && question.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _send(question);
+      });
+    }
   }
 
   _AssistantMessage _greeting() => _AssistantMessage(
@@ -593,6 +629,24 @@ class _AiAssistantChatState extends State<AiAssistantChat> {
                 controller: _scroll,
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
                 children: [
+                  if (_messages.length == 1) ...[
+                    AiInsightsPanel(
+                      key: ValueKey('chat-insights-$_childId'),
+                      api: widget.controller.api,
+                      childId: _childId,
+                      childName: _child.name,
+                      compact: true,
+                      onAsk: _loading ? (_) {} : _send,
+                      onOpenWeek: () => WeekStoryScreen.open(
+                        context,
+                        api: widget.controller.api,
+                        childId: _childId,
+                        childName: _child.name,
+                        onAsk: _send,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
                   Wrap(
                     spacing: 8,
                     runSpacing: 6,

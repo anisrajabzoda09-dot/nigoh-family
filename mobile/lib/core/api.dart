@@ -575,6 +575,17 @@ class NigohApi {
   );
 
   /// Хулосаи AI-и омори ҳафтаинаро мегирад.
+  /// NIGOH AI-и фаъол: мушоҳидаҳои муҳими имрӯз бо саволи тайёр.
+  Future<Map<String, dynamic>> aiInsights(int childId) =>
+      _send('GET', '/api/mobile/v2/children/$childId/ai/insights');
+
+  /// «Ҳафтаи фарзанд»: омори 7 рӯз ва хулосаи гарми NIGOH AI.
+  Future<Map<String, dynamic>> aiWeek(int childId) => _send(
+    'GET',
+    '/api/mobile/v2/children/$childId/ai/week',
+    timeout: const Duration(seconds: 30),
+  );
+
   Future<Map<String, dynamic>> aiWeeklySummary(int childId) => _send(
     'POST',
     '/api/mobile/v2/children/$childId/ai/weekly-summary',

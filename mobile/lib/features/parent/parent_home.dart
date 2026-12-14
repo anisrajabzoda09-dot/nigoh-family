@@ -19,7 +19,9 @@ import 'add_child_screen.dart';
 import 'ai_assistant_overlay.dart';
 import 'apps_screen.dart';
 import '../../ui/coach_guide.dart';
+import 'ai_insights.dart';
 import 'family_controller.dart';
+import 'week_story.dart';
 import 'overview_widgets.dart';
 import 'map_screen.dart';
 import 'parent_logic.dart';
@@ -780,6 +782,28 @@ class _Overview extends StatelessWidget {
                   onTap: onRequests,
                 ),
               ],
+            ),
+            const SizedBox(height: 18),
+            Builder(
+              builder: (context) {
+                final child = controller.selected?.paired == true
+                    ? controller.selected!
+                    : sorted.firstWhere((c) => c.paired);
+                return AiInsightsPanel(
+                  key: ValueKey('home-insights-${child.id}'),
+                  api: controller.api,
+                  childId: child.id,
+                  childName: child.name,
+                  onAsk: (q) => openAiChat(context, controller, child.id, question: q),
+                  onOpenWeek: () => WeekStoryScreen.open(
+                    context,
+                    api: controller.api,
+                    childId: child.id,
+                    childName: child.name,
+                    onAsk: (q) => openAiChat(context, controller, child.id, question: q),
+                  ),
+                );
+              },
             ),
           ],
           if (controller.error != null) ...[
