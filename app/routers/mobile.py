@@ -346,7 +346,13 @@ def get_app_version(request: Request, current_version_code: int = 0):
     """Дархости `GET /api/mobile/version`-ро барои get app version коркард мекунад; тағйиротро дар пойгоҳи додаҳо сабт мекунад."""
     latest_version_code = settings.APP_VERSION_CODE
     base_str = str(request.base_url).rstrip("/")
-    download_url = f"{settings.OFFICIAL_DOMAIN}/download/android" if ("qobus.tj" in base_str or "nigohfamily" in base_str or "nigoh.family.tj" in base_str) else f"{base_str}/download/android"
+    host = (request.headers.get("host") or request.url.hostname or "").strip()
+    # Пайванди зеркашӣ ба ҳамон суроғае, ки телефон ба он расид (IP ё домен) — агар DNS-и
+    # домен вайрон бошад, телефоне, ки бо IP омадааст, APK-ро низ бо IP мегирад.
+    if host and not host.startswith(("127.0.0.1", "localhost", "testserver")):
+        download_url = f"https://{host}/download/android"
+    else:
+        download_url = f"{base_str}/download/android"
 
     return {
         "version": settings.APP_VERSION,
