@@ -10,10 +10,17 @@ import 'models.dart';
 
 import '../l10n/l10n.dart';
 
-/// Қимати nigohApiBaseUrl-ро барои муштарии REST-и NIGOH барои воридшавӣ, оила, қоидаҳо, chat, ҷойгиршавӣ ва зангҳо нигоҳ медорад.
+/// Суроғаи асосии сервер — бевосита бо IP (сертификати Let's Encrypt барои IP).
+/// Ҳатто агар номи домен (DNS) кор накунад, барнома ба сервер мерасад.
+const nigohServerIpUrl = 'https://161.97.138.84';
+
+/// Суроғаи эҳтиётӣ — домени расмӣ, агар IP дастнорас бошад.
+const nigohDomainUrl = 'https://nigoh.family.tj';
+
+/// Суроғаи асосии API (бо `--dart-define=NIGOH_API_BASE_URL=...` иваз мешавад).
 const nigohApiBaseUrl = String.fromEnvironment(
   'NIGOH_API_BASE_URL',
-  defaultValue: 'https://nigoh.family.tj',
+  defaultValue: nigohServerIpUrl,
 );
 
 /// ApiException додаҳо ва рафтори API ва session-ро ифода мекунад.
@@ -96,11 +103,28 @@ class GitHubSignInConfig {
 
 /// NigohApi додаҳо ва рафтори API ва session-ро ифода мекунад.
 class NigohApi {
-  NigohApi({http.Client? client, this.baseUrl = nigohApiBaseUrl})
-    : _client = client ?? http.Client();
+  NigohApi({
+    http.Client? client,
+    String baseUrl = nigohApiBaseUrl,
+    List<String>? fallbackUrls,
+  }) : _client = client ?? http.Client(),
+       _bases = {
+         baseUrl,
+         ...?(fallbackUrls ??
+             (baseUrl == nigohApiBaseUrl ? const [nigohDomainUrl] : null)),
+       }.toList();
 
   final http.Client _client;
-  final String baseUrl;
+
+  /// Суроғаҳои сервер бо тартиби афзалият; [baseUrl] ҳамонест, ки охирин бор кор кард.
+  final List<String> _bases;
+  int _active = 0;
+
+  /// Суроғаи ҷории сервер.
+  String get baseUrl => _bases[_active];
+
+  /// Ҳамаи суроғаҳо (барои хидмати огоҳиҳои Android).
+  List<String> get baseUrls => List.unmodifiable(_bases);
 
   /// Қимати token-ро барои муштарии REST-и NIGOH барои воридшавӣ, оила, қоидаҳо, chat, ҷойгиршавӣ ва зангҳо нигоҳ медорад.
   String? token;
@@ -122,27 +146,55 @@ class NigohApi {
     bool auth = true,
     Duration timeout = _timeout,
   }) async {
-    final uri = Uri.parse('$baseUrl$path').replace(queryParameters: query);
-    final request = http.Request(method, uri)
-      ..headers.addAll({
-        'Accept': 'application/json',
-        'X-NIGOH-Device': 'android',
-        'X-NIGOH-Lang': appLanguage.value,
-        if (body != null) 'Content-Type': 'application/json',
-        if (auth && token != null) 'Authorization': 'Bearer $token',
-        'X-NIGOH-Role': ?role,
-      });
-    if (body != null) request.body = jsonEncode(body);
     http.Response response;
-    try {
-      final streamed = await _client.send(request).timeout(timeout);
-      response = await http.Response.fromStream(streamed).timeout(timeout);
-    } on TimeoutException {
-      throw ApiException(tr('Сервер ҷавоб надод. Интернетро санҷед.'));
-    } on SocketException {
-      throw ApiException(tr('Интернет нест. Пайвастшавиро санҷед.'));
-    } on http.ClientException {
-      throw ApiException(tr('Пайвастшавӣ ба сервер нашуд.'));
+    var attempt = 0;
+    while (true) {
+      final index = (_active + attempt) % _bases.length;
+      final uri = Uri.parse('${_bases[index]}$path').replace(queryParameters: query);
+      final request = http.Request(method, uri)
+        ..headers.addAll({
+          'Accept': 'application/json',
+          'X-NIGOH-Device': 'android',
+          'X-NIGOH-Lang': appLanguage.value,
+          if (body != null) 'Content-Type': 'application/json',
+          if (auth && token != null) 'Authorization': 'Bearer $token',
+          'X-NIGOH-Role': ?role,
+        });
+      if (body != null) request.body = jsonEncode(body);
+      final hasNext = attempt + 1 < _bases.length;
+      try {
+        final streamed = await _client.send(request).timeout(timeout);
+        response = await http.Response.fromStream(streamed).timeout(timeout);
+        _active = index;
+        break;
+      } on TimeoutException {
+        // Дархости GET-ро дар суроғаи дигар такрор кардан бехатар аст; POST-ро не
+        // (масалан, паём ду бор нарасад).
+        if (hasNext && method == 'GET') {
+          attempt++;
+          continue;
+        }
+        throw ApiException(tr('Сервер ҷавоб надод. Интернетро санҷед.'));
+      } on SocketException {
+        // Пайваст нашуд (DNS, роҳ ё порт) — дархост ба сервер нарасидааст, такрор бехатар аст.
+        if (hasNext) {
+          attempt++;
+          continue;
+        }
+        throw ApiException(tr('Интернет нест. Пайвастшавиро санҷед.'));
+      } on HandshakeException {
+        if (hasNext) {
+          attempt++;
+          continue;
+        }
+        throw ApiException(tr('Пайвастшавӣ ба сервер нашуд.'));
+      } on http.ClientException {
+        if (hasNext) {
+          attempt++;
+          continue;
+        }
+        throw ApiException(tr('Пайвастшавӣ ба сервер нашуд.'));
+      }
     }
     Map<String, dynamic> decoded = const {};
     if (response.body.isNotEmpty) {

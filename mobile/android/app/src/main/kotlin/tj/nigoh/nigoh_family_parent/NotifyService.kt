@@ -51,7 +51,9 @@ class NotifyService : Service() {
         const val KEY_BASE_URL = "nigoh_notify_base_url"
         private const val KEY_CURSOR = "cursor"
         private const val KEY_CURSOR_OWNER = "cursor_owner"
-        const val DEFAULT_BASE_URL = "https://nigohfamily.qobus.tj"
+        /** Аввал IP-и сервер (кор мекунад ҳатто вақте DNS-и домен вайрон аст), баъд домен. */
+        const val DEFAULT_BASE_URL = "https://161.97.138.84"
+        val FALLBACK_BASE_URLS = listOf("https://161.97.138.84", "https://nigoh.family.tj")
 
         private const val FLUTTER_PREFS = "FlutterSharedPreferences"
         private const val FLUTTER_TOKEN = "flutter.nigoh.token"
@@ -348,7 +350,28 @@ class NotifyService : Service() {
         val token = flutterPrefs().getString(FLUTTER_TOKEN, null)
             ?: throw HttpStatus(401)
         val role = flutterPrefs().getString(FLUTTER_ROLE, null)
-        val base = prefs().getString(KEY_BASE_URL, null) ?: DEFAULT_BASE_URL
+        val saved = prefs().getString(KEY_BASE_URL, null) ?: DEFAULT_BASE_URL
+        val bases = (listOf(saved) + FALLBACK_BASE_URLS).distinct()
+        var lastError: java.io.IOException? = null
+        for ((i, base) in bases.withIndex()) {
+            try {
+                val result = requestAt(base, method, path, timeoutMs, body, token, role)
+                // Суроғае, ки кор кард, барои дархостҳои навбатӣ дар хотир мемонад.
+                if (i > 0) prefs().edit().putString(KEY_BASE_URL, base).apply()
+                return result
+            } catch (e: java.net.SocketTimeoutException) {
+                // Long-poll ё POST-ро дар суроғаи дигар такрор намекунем.
+                throw e
+            } catch (e: java.io.IOException) {
+                // DNS, роҳ ё TLS — дархост ба сервер нарасид, суроғаи дигарро меозмоем.
+                lastError = e
+            }
+        }
+        throw lastError ?: java.io.IOException("no server")
+    }
+
+    private fun requestAt(base: String, method: String, path: String, timeoutMs: Int, body: String,
+                          token: String, role: String?): JSONObject {
         val conn = URL(base + path).openConnection() as HttpURLConnection
         activeConn = conn
         try {
