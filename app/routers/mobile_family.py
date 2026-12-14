@@ -12,7 +12,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core import events as family_events
-from app.core import day_trail, gemini_ai, nigoh_ml, place_rules, web_filter
+from app.core import day_trail, gemini_ai, insights, nigoh_ml, place_rules, web_filter
 from app.core.i18n import request_lang
 from app.core.mobile_auth import require_mobile_user
 from app.core.security import check_rate_limit
@@ -698,6 +698,51 @@ def ai_weekly_summary(child_id: int, request: Request, db: Session = Depends(get
     if not summary:
         raise HTTPException(status_code=502, detail="AI хулосаи дуруст барнагардонд")
     return {"status": "success", "summary": summary, "tips": tips}
+
+
+@router.get("/ai/insights")
+def ai_insights(child_id: int, request: Request, db: Session = Depends(get_db)):
+    """NIGOH AI-и фаъол: мушоҳидаҳои муҳими имрӯз бо саволи тайёр барои ҳар кадом."""
+
+    user = require_mobile_user(request, db)
+    _parent_only(user)
+    child = _child(db, user, child_id)
+    lang = request_lang(request.headers)
+    facts = _agent_facts(db, child)
+    return {"status": "success", "insights": insights.build_insights(db, child, facts, lang)}
+
+
+@router.get("/ai/week")
+def ai_week(child_id: int, request: Request, db: Session = Depends(get_db), ai: int = Query(1, ge=0, le=1)):
+    """«Ҳафтаи фарзанд»: омори 7 рӯз барои ҳикояҳо ва хулосаи гарми NIGOH AI."""
+
+    user = require_mobile_user(request, db)
+    _parent_only(user)
+    child = _child(db, user, child_id)
+    lang, language = _reply_language(request)
+    week = insights.build_week(db, child, lang)
+    note = insights.week_note(week, lang)
+    source = "nigoh"
+    if ai and week["total_minutes"] > 0 and gemini_ai.settings.GEMINI_API_KEY.strip():
+        try:
+            check_rate_limit(request, "gemini_week", max_requests=12, window_seconds=3600)
+            stats = {k: week[k] for k in ("minutes", "total_minutes", "prev_total_minutes", "change_percent",
+                                          "top_apps", "km", "messages", "new_apps")}
+            raw = _ai_call(
+                f"Write ONE warm, encouraging sentence (max 35 words) in {language} for a parent about their"
+                f" child's week, then one practical tip (max 25 words). Child's first name: {child.name}."
+                " Be supportive, never alarming or diagnostic. Weekly stats: "
+                + json.dumps(stats, ensure_ascii=False),
+                {"type": "object", "properties": {"note": {"type": "string"}}, "required": ["note"]},
+            )
+            text = str(raw.get("note", "")).strip()
+            if 10 <= len(text) <= 400:
+                note, source = text, "ai"
+        except HTTPException:
+            pass
+        except Exception:  # AI дастнорас — матни тайёр мемонад
+            pass
+    return {"status": "success", "week": week, "note": note, "note_source": source}
 
 
 @router.post("/ai/help")
