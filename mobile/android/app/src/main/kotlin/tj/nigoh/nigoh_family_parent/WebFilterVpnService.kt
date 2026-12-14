@@ -87,6 +87,8 @@ class WebFilterVpnService : VpnService() {
     private var pool: ExecutorService? = null
     @Volatile private var blocklist: Set<String> = emptySet()
     @Volatile private var upstreams: List<InetAddress> = emptyList()
+    /** Кэши ҷавобҳо: суроғаҳои такрорӣ фавран, бе интизории сервер, ҷавоб мегиранд. */
+    private val cache = DnsCache()
 
     /** Фармони оғоз ё қатъро иҷро мекунад; танзими навро бе бозоғозии VPN мегирад. */
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -103,7 +105,10 @@ class WebFilterVpnService : VpnService() {
             return START_NOT_STICKY
         }
         blocklist = WebFilterDns.effectiveBlocklist(level, prefs.getStringSet(KEY_BLOCKED, emptySet()).orEmpty())
-        upstreams = WebFilterDns.upstreams(level).map { InetAddress.getByName(it) }
+        val nextUpstreams = WebFilterDns.upstreams(level).map { InetAddress.getByName(it) }
+        // Сатҳи филтр иваз шуд — ҷавобҳои сервери пешина дигар дуруст нестанд.
+        if (nextUpstreams != upstreams) cache.clear()
+        upstreams = nextUpstreams
         if (tun == null && !establish()) {
             stopSelf()
             return START_NOT_STICKY
@@ -125,7 +130,7 @@ class WebFilterVpnService : VpnService() {
         }.onFailure { Log.w(TAG, "establish failed", it) }.getOrNull() ?: return false
         tun = iface
         running = true
-        pool = Executors.newFixedThreadPool(4)
+        pool = Executors.newFixedThreadPool(16)
         reader = Thread({ readLoop(iface) }, "nigoh-dns").also { it.start() }
         return true
     }
@@ -153,7 +158,7 @@ class WebFilterVpnService : VpnService() {
         val response = if (name != null && WebFilterDns.isBlocked(name, blocklist)) {
             WebFilterDns.nxDomain(query.dns)
         } else {
-            forward(query.dns)
+            cache.get(query.dns) ?: forward(query.dns)?.also { cache.put(query.dns, it) } ?: cache.getStale(query.dns)
         } ?: return
         val packet = WebFilterDns.wrapResponse(query, response)
         synchronized(output) {
@@ -161,22 +166,30 @@ class WebFilterVpnService : VpnService() {
         }
     }
 
-    /** Дархостро ба сервери филтр мефиристад; агар сервери асосӣ ҷавоб надиҳад, ба эҳтиётӣ. */
+    /** Дархостро ба ҳамаи серверҳои филтр якбора мефиристад ва ҷавоби аввалинро мегирад.
+     *  Пештар ба сервери дуюм танҳо пас аз 4 сонияи интизорӣ мерафт — бо интернети суст ҳар
+     *  сайт дер кушода мешуд. Ду кӯшиш, ҳар кадом то 2.5 сония. */
     private fun forward(dns: ByteArray): ByteArray? {
-        for (server in upstreams) {
+        val servers = upstreams
+        if (servers.isEmpty() || dns.size < 2) return null
+        repeat(2) {
             try {
                 DatagramSocket().use { socket ->
                     // protect: ин сокет аз худи VPN намегузарад (вагарна давра мешуд).
                     protect(socket)
-                    socket.soTimeout = 4000
-                    socket.send(DatagramPacket(dns, dns.size, server, 53))
+                    socket.soTimeout = 2500
+                    for (server in servers) socket.send(DatagramPacket(dns, dns.size, server, 53))
                     val buf = ByteArray(4096)
-                    val reply = DatagramPacket(buf, buf.size)
-                    socket.receive(reply)
-                    return buf.copyOf(reply.length)
+                    val deadline = System.currentTimeMillis() + 2500
+                    while (System.currentTimeMillis() < deadline) {
+                        val reply = DatagramPacket(buf, buf.size)
+                        socket.receive(reply)
+                        // Танҳо ҷавобе, ки ID-аш бо дархост мувофиқ аст.
+                        if (reply.length >= 2 && buf[0] == dns[0] && buf[1] == dns[1]) return buf.copyOf(reply.length)
+                    }
                 }
             } catch (_: SocketTimeoutException) {
-                continue
+                // кӯшиши дуюм
             } catch (e: Exception) {
                 Log.w(TAG, "forward failed", e)
             }
