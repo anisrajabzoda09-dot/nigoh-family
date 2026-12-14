@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:nigoh_family_parent/core/api.dart';
 import 'package:nigoh_family_parent/features/parent/ai_insights.dart';
+import 'package:nigoh_family_parent/features/parent/parent_home.dart' show greetingFor;
 import 'package:nigoh_family_parent/features/parent/week_story.dart';
 import 'package:nigoh_family_parent/l10n/l10n.dart';
 
@@ -146,5 +147,16 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text(tr('Аз нав кӯшиш')), findsOneWidget);
+  });
+
+  test('greeting follows the time of day in every language', () {
+    expect(greetingFor(DateTime(2026, 1, 1, 7), 'Фарида'), 'Субҳ ба хайр, Фарида!');
+    expect(greetingFor(DateTime(2026, 1, 1, 13), 'Фарида'), 'Рӯз ба хайр, Фарида!');
+    expect(greetingFor(DateTime(2026, 1, 1, 19), ''), 'Шом ба хайр!');
+    expect(greetingFor(DateTime(2026, 1, 1, 2), 'Фарида'), 'Шаби хуш, Фарида!');
+    appLanguage.value = 'ru';
+    expect(greetingFor(DateTime(2026, 1, 1, 7), 'Фарида'), 'Доброе утро, Фарида!');
+    appLanguage.value = 'en';
+    expect(greetingFor(DateTime(2026, 1, 1, 23), 'Farida'), 'Good night, Farida!');
   });
 }

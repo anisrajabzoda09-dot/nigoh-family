@@ -1,6 +1,7 @@
 // Файл: панели поёни NIGOH — сафеди ҳамвор бо тугмаи мудаввари барҷаста дар мобайн.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'widgets.dart';
 
@@ -31,6 +32,12 @@ class NigohBottomBar extends StatelessWidget {
   final int selectedIndex;
   final List<NigohBottomBarItem> items;
   final ValueChanged<int> onSelected;
+
+  /// Ҳангоми иваз кардани бахш телефон каме меларзад (ҳисси тугмаи воқеӣ).
+  void _select(int i) {
+    if (i != selectedIndex) HapticFeedback.selectionClick();
+    onSelected(i);
+  }
 
   static const double height = 68;
 
@@ -71,13 +78,13 @@ class NigohBottomBar extends StatelessWidget {
                           item: items[i],
                           selected: selectedIndex == i,
                           duration: duration,
-                          onTap: () => onSelected(i),
+                          onTap: () => _select(i),
                         )
                       : _BottomBarButton(
                           item: items[i],
                           selected: selectedIndex == i,
                           duration: duration,
-                          onTap: () => onSelected(i),
+                          onTap: () => _select(i),
                         ),
                 ),
             ],

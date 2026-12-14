@@ -4,68 +4,97 @@ const Map<String, List<String>> v5Strings = {
   // ---------- Раҳнамои аввал ----------
   'Фаҳмидам': ['Понятно', 'Got it'],
   'Раҳнамои барнома': ['Обучение', 'App guide'],
-  'Ҳар бахш чӣ кор мекунад': ['Что делает каждый раздел', 'What each section does'],
+  'Ҳар бахш чӣ кор мекунад': [
+    'Что делает каждый раздел',
+    'What each section does',
+  ],
   'Хуш омадед ба NIGOH!': ['Добро пожаловать в NIGOH!', 'Welcome to NIGOH!'],
-  'Дар як дақиқа нишон медиҳем, ки ҳар бахш чӣ кор мекунад. Ҳар вақт аз «Танзимот → Раҳнамои барнома» боз дидан мумкин аст.': [
-    'За минуту покажем, что делает каждый раздел. Посмотреть снова можно в «Настройки → Обучение».',
-    'In a minute we’ll show what each section does. You can watch it again in “Settings → App guide”.',
-  ],
-  'Ҳолати ҳар фарзанд дар як ҷо: онлайн ё не, батарея, вақти экран ва дархостҳои вақт. Тугмаҳои зуд — дарс, хоб ва ҳисоботи ҳафта.': [
-    'Состояние каждого ребёнка в одном месте: в сети ли, батарея, экранное время и запросы времени. Быстрые кнопки — учёба, сон и отчёт за неделю.',
-    'Each child at a glance: online or not, battery, screen time and time requests. Quick buttons — study, bedtime and the weekly report.',
-  ],
-  'Барномаро маҳкам кунед ё лимити рӯзона гузоред. Тугмаи «i» нишон медиҳад, ки барнома чанд вақт ва дар кадом сайтҳо истифода шуд.': [
-    'Закройте приложение или задайте дневной лимит. Кнопка «i» покажет, сколько времени и на каких сайтах его использовали.',
-    'Block an app or set a daily limit. The “i” button shows how long it was used and on which sites.',
-  ],
-  'Ҷойи фарзанд, «Роҳи рӯз» ва ҷойҳои бехатар (хона, мактаб). Вақте фарзанд меояд ё меравад, огоҳӣ мегиред.': [
-    'Где ребёнок, «Маршрут дня» и безопасные места (дом, школа). Когда ребёнок приходит или уходит, придёт уведомление.',
-    'Where your child is, the “Day route” and safe places (home, school). You’re notified when your child arrives or leaves.',
-  ],
-  'Паём ва занг бо фарзанд бе барномаҳои бегона. Агар фарзанд SOS пахш кунад, фавран огоҳӣ мегиред.': [
-    'Сообщения и звонки с ребёнком без сторонних приложений. Если ребёнок нажмёт SOS, вы сразу узнаете.',
-    'Messages and calls with your child, no third-party apps. If your child presses SOS, you’re alerted at once.',
-  ],
+  'Дар як дақиқа нишон медиҳем, ки ҳар бахш чӣ кор мекунад. Ҳар вақт аз «Танзимот → Раҳнамои барнома» боз дидан мумкин аст.':
+      [
+        'За минуту покажем, что делает каждый раздел. Посмотреть снова можно в «Настройки → Обучение».',
+        'In a minute we’ll show what each section does. You can watch it again in “Settings → App guide”.',
+      ],
+  'Ҳолати ҳар фарзанд дар як ҷо: онлайн ё не, батарея, вақти экран ва дархостҳои вақт. Тугмаҳои зуд — дарс, хоб ва ҳисоботи ҳафта.':
+      [
+        'Состояние каждого ребёнка в одном месте: в сети ли, батарея, экранное время и запросы времени. Быстрые кнопки — учёба, сон и отчёт за неделю.',
+        'Each child at a glance: online or not, battery, screen time and time requests. Quick buttons — study, bedtime and the weekly report.',
+      ],
+  'Барномаро маҳкам кунед ё лимити рӯзона гузоред. Тугмаи «i» нишон медиҳад, ки барнома чанд вақт ва дар кадом сайтҳо истифода шуд.':
+      [
+        'Закройте приложение или задайте дневной лимит. Кнопка «i» покажет, сколько времени и на каких сайтах его использовали.',
+        'Block an app or set a daily limit. The “i” button shows how long it was used and on which sites.',
+      ],
+  'Ҷойи фарзанд, «Роҳи рӯз» ва ҷойҳои бехатар (хона, мактаб). Вақте фарзанд меояд ё меравад, огоҳӣ мегиред.':
+      [
+        'Где ребёнок, «Маршрут дня» и безопасные места (дом, школа). Когда ребёнок приходит или уходит, придёт уведомление.',
+        'Where your child is, the “Day route” and safe places (home, school). You’re notified when your child arrives or leaves.',
+      ],
+  'Паём ва занг бо фарзанд бе барномаҳои бегона. Агар фарзанд SOS пахш кунад, фавран огоҳӣ мегиред.':
+      [
+        'Сообщения и звонки с ребёнком без сторонних приложений. Если ребёнок нажмёт SOS, вы сразу узнаете.',
+        'Messages and calls with your child, no third-party apps. If your child presses SOS, you’re alerted at once.',
+      ],
   'PIN-и волидайн, ҳимояи дуқабата, забон, мавзӯи торик ва ҳамин раҳнамо.': [
     'PIN родителя, двухфакторная защита, язык, тёмная тема и это обучение.',
     'Parent PIN, two-step protection, language, dark theme and this guide.',
   ],
-  'Қадами аввал: фарзандро пайваст кунед': ['Первый шаг: подключите ребёнка', 'First step: connect your child'],
-  'Дар телефони фарзанд NIGOH-ро насб кунед, нақши «Фарзанд»-ро интихоб кунед ва рамзеро, ки дар ин ҷо мебинед, ворид кунед.': [
-    'Установите NIGOH на телефон ребёнка, выберите роль «Ребёнок» и введите код, который вы видите здесь.',
-    'Install NIGOH on your child’s phone, choose the “Child” role and enter the code you see here.',
+  'Қадами аввал: фарзандро пайваст кунед': [
+    'Первый шаг: подключите ребёнка',
+    'First step: connect your child',
   ],
+  'Дар телефони фарзанд NIGOH-ро насб кунед, нақши «Фарзанд»-ро интихоб кунед ва рамзеро, ки дар ин ҷо мебинед, ворид кунед.':
+      [
+        'Установите NIGOH на телефон ребёнка, выберите роль «Ребёнок» и введите код, который вы видите здесь.',
+        'Install NIGOH on your child’s phone, choose the “Child” role and enter the code you see here.',
+      ],
   'Тайёр!': ['Готово!', 'All set!'],
-  'Агар савол дошта бошед, NIGOH AI-ро пурсед — ӯ бо забони шумо ҷавоб медиҳад.': [
-    'Если есть вопросы, спросите NIGOH AI — он ответит на вашем языке.',
-    'If you have a question, ask NIGOH AI — it answers in your language.',
-  ],
+  'Агар савол дошта бошед, NIGOH AI-ро пурсед — ӯ бо забони шумо ҷавоб медиҳад.':
+      [
+        'Если есть вопросы, спросите NIGOH AI — он ответит на вашем языке.',
+        'If you have a question, ask NIGOH AI — it answers in your language.',
+      ],
   'Салом! Ин NIGOH аст': ['Привет! Это NIGOH', 'Hi! This is NIGOH'],
-  'NIGOH ба оилаи шумо кӯмак мекунад, ки бо ҳам дар тамос бошед. Дар як дақиқа нишон медиҳем, ки чӣ дар куҷост.': [
-    'NIGOH помогает вашей семье быть на связи. За минуту покажем, что где находится.',
-    'NIGOH helps your family stay in touch. In a minute we’ll show you where everything is.',
+  'NIGOH ба оилаи шумо кӯмак мекунад, ки бо ҳам дар тамос бошед. Дар як дақиқа нишон медиҳем, ки чӣ дар куҷост.':
+      [
+        'NIGOH помогает вашей семье быть на связи. За минуту покажем, что где находится.',
+        'NIGOH helps your family stay in touch. In a minute we’ll show you where everything is.',
+      ],
+  'Ҳолати телефон ва вақти экрани имрӯз. Агар ёрӣ лозим шавад, тугмаи сурхи SOS-ро пахш кунед — волидайн фавран огоҳ мешаванд.':
+      [
+        'Состояние телефона и экранное время за сегодня. Если нужна помощь, нажмите красную кнопку SOS — родители сразу узнают.',
+        'Your phone status and today’s screen time. If you need help, press the red SOS button — your parents are alerted at once.',
+      ],
+  'Кадом барнома маҳкам аст, лимити вақт, вақти хоб ва дарс. Агар вақт лозим бошад, аз ҳамин ҷо «Дархости вақт» фиристед.':
+      [
+        'Какие приложения закрыты, лимиты, время сна и учёбы. Если нужно больше времени, отправьте отсюда «Запрос времени».',
+        'Which apps are blocked, limits, bedtime and study time. If you need more time, send a “Time request” from here.',
+      ],
+  'Бо волидайн паём нависед ё занг занед.': [
+    'Пишите родителям или звоните им.',
+    'Message or call your parents.',
   ],
-  'Ҳолати телефон ва вақти экрани имрӯз. Агар ёрӣ лозим шавад, тугмаи сурхи SOS-ро пахш кунед — волидайн фавран огоҳ мешаванд.': [
-    'Состояние телефона и экранное время за сегодня. Если нужна помощь, нажмите красную кнопку SOS — родители сразу узнают.',
-    'Your phone status and today’s screen time. If you need help, press the red SOS button — your parents are alerted at once.',
+  'Агар барнома маҳкам бошад': [
+    'Если приложение закрыто',
+    'If an app is blocked',
   ],
-  'Кадом барнома маҳкам аст, лимити вақт, вақти хоб ва дарс. Агар вақт лозим бошад, аз ҳамин ҷо «Дархости вақт» фиристед.': [
-    'Какие приложения закрыты, лимиты, время сна и учёбы. Если нужно больше времени, отправьте отсюда «Запрос времени».',
-    'Which apps are blocked, limits, bedtime and study time. If you need more time, send a “Time request” from here.',
-  ],
-  'Бо волидайн паём нависед ё занг занед.': ['Пишите родителям или звоните им.', 'Message or call your parents.'],
-  'Агар барнома маҳкам бошад': ['Если приложение закрыто', 'If an app is blocked'],
-  'Экрани NIGOH мегӯяд, ки чаро: вақти дарс, хоб ё лимит тамом шуд. Ин ҷазо нест — қоидаи оилаи шумост.': [
-    'Экран NIGOH объяснит почему: время учёбы, сна или закончился лимит. Это не наказание — это правило вашей семьи.',
-    'The NIGOH screen tells you why: study time, bedtime or the limit is over. It’s not a punishment — it’s your family’s rule.',
-  ],
+  'Экрани NIGOH мегӯяд, ки чаро: вақти дарс, хоб ё лимит тамом шуд. Ин ҷазо нест — қоидаи оилаи шумост.':
+      [
+        'Экран NIGOH объяснит почему: время учёбы, сна или закончился лимит. Это не наказание — это правило вашей семьи.',
+        'The NIGOH screen tells you why: study time, bedtime or the limit is over. It’s not a punishment — it’s your family’s rule.',
+      ],
 
   // ---------- Видеоҳои иҷозат ----------
   'Видеои кӯтоҳ': ['Короткое видео', 'Short video'],
-  'Видеои кӯтоҳ: чӣ тавр иҷозат додан': ['Короткое видео: как дать разрешение', 'Short video: how to grant the permission'],
+  'Видеои кӯтоҳ: чӣ тавр иҷозат додан': [
+    'Короткое видео: как дать разрешение',
+    'Short video: how to grant the permission',
+  ],
   '«{option}»-ро пахш кунед': ['Нажмите «{option}»', 'Tap “{option}”'],
   '«{option}»-ро интихоб кунед': ['Выберите «{option}»', 'Choose “{option}”'],
-  '«{option}»-ро ёбед ва пахш кунед': ['Найдите и нажмите «{option}»', 'Find and tap “{option}”'],
+  '«{option}»-ро ёбед ва пахш кунед': [
+    'Найдите и нажмите «{option}»',
+    'Find and tap “{option}”',
+  ],
   'Калидро фаъол кунед': ['Включите переключатель', 'Turn the switch on'],
 
   // ---------- Отзив ----------
@@ -81,7 +110,10 @@ const Map<String, List<String>> v5Strings = {
   'Миёна': ['Так себе', 'Okay'],
   'Хеле хуб': ['Очень хорошо', 'Very good'],
   'Аъло!': ['Отлично!', 'Excellent!'],
-  'Чӣ бештар маъқул аст?': ['Что нравится больше всего?', 'What do you like most?'],
+  'Чӣ бештар маъқул аст?': [
+    'Что нравится больше всего?',
+    'What do you like most?',
+  ],
   'Маҳкам кардани барномаҳо': ['Блокировка приложений', 'Blocking apps'],
   'Ҳимоя ва SOS': ['Защита и SOS', 'Protection and SOS'],
   'Зебоӣ ва осонӣ': ['Красиво и просто', 'Beautiful and simple'],
@@ -90,13 +122,17 @@ const Map<String, List<String>> v5Strings = {
     'Например: по карте я всегда знаю, где мой сын',
     'For example: with the map I always know where my son is',
   ],
-  'Масалан: чӣ кор накард ё чӣ намерасад': ['Например: что не работает или чего не хватает', 'For example: what didn’t work or what’s missing'],
+  'Масалан: чӣ кор накард ё чӣ намерасад': [
+    'Например: что не работает или чего не хватает',
+    'For example: what didn’t work or what’s missing',
+  ],
   'Дигар напурсед': ['Больше не спрашивать', 'Don’t ask again'],
   'Ташаккур!': ['Спасибо!', 'Thank you!'],
-  'Фикри шумо ба мо хеле муҳим аст. Баъди санҷиш он дар сайти NIGOH нашр мешавад.': [
-    'Ваш отзыв очень важен для нас. После проверки он появится на сайте NIGOH.',
-    'Your opinion matters a lot to us. After a check it will appear on the NIGOH website.',
-  ],
+  'Фикри шумо ба мо хеле муҳим аст. Баъди санҷиш он дар сайти NIGOH нашр мешавад.':
+      [
+        'Ваш отзыв очень важен для нас. После проверки он появится на сайте NIGOH.',
+        'Your opinion matters a lot to us. After a check it will appear on the NIGOH website.',
+      ],
   'Мо фикри шуморо хондем ва барномаро беҳтар мекунем.': [
     'Мы прочитали ваш отзыв и сделаем приложение лучше.',
     'We’ve read your feedback and will make the app better.',
@@ -108,32 +144,60 @@ const Map<String, List<String>> v5Strings = {
   'Ҳикояи 7 рӯз': ['История за 7 дней', '7-day story'],
   'Аз AI пурсед': ['Спросить AI', 'Ask AI'],
   'Ҳамааш ором аст': ['Всё спокойно', 'All calm'],
-  'Имрӯз чизи ташвишовар нест.': ['Сегодня поводов для тревоги нет.', 'Nothing to worry about today.'],
+  'Имрӯз чизи ташвишовар нест.': [
+    'Сегодня поводов для тревоги нет.',
+    'Nothing to worry about today.',
+  ],
   'с': ['ч', 'h'],
   'д': ['м', 'm'],
-  'Ҳафтаи {name} омода мешавад…': ['Готовим неделю: {name}…', 'Preparing {name}’s week…'],
-  'Ҳафтаи {name} дар як дақиқа': ['Неделя {name} за минуту', '{name}’s week in a minute'],
-  'Вақти экран, барномаҳо, роҳҳо ва хулосаи NIGOH AI. Барои гузаштан пахш кунед.': [
-    'Экранное время, приложения, маршруты и итог от NIGOH AI. Нажмите, чтобы листать.',
-    'Screen time, apps, routes and a NIGOH AI summary. Tap to continue.',
+  'Ҳафтаи {name} омода мешавад…': [
+    'Готовим неделю: {name}…',
+    'Preparing {name}’s week…',
   ],
+  'Ҳафтаи {name} дар як дақиқа': [
+    'Неделя {name} за минуту',
+    '{name}’s week in a minute',
+  ],
+  'Вақти экран, барномаҳо, роҳҳо ва хулосаи NIGOH AI. Барои гузаштан пахш кунед.':
+      [
+        'Экранное время, приложения, маршруты и итог от NIGOH AI. Нажмите, чтобы листать.',
+        'Screen time, apps, routes and a NIGOH AI summary. Tap to continue.',
+      ],
   'Дар ҳафта': ['За неделю', 'This week'],
-  'Ба ҳисоби миёна {avg} дар рӯз': ['В среднем {avg} в день', 'On average {avg} a day'],
-  '{pct}% камтар аз ҳафтаи гузашта': ['На {pct}% меньше, чем на прошлой неделе', '{pct}% less than last week'],
-  '{pct}% зиёдтар аз ҳафтаи гузашта': ['На {pct}% больше, чем на прошлой неделе', '{pct}% more than last week'],
-  'Барномаҳои дӯстдоштаи {name}': ['Любимые приложения: {name}', '{name}’s favourite apps'],
+  'Ба ҳисоби миёна {avg} дар рӯз': [
+    'В среднем {avg} в день',
+    'On average {avg} a day',
+  ],
+  '{pct}% камтар аз ҳафтаи гузашта': [
+    'На {pct}% меньше, чем на прошлой неделе',
+    '{pct}% less than last week',
+  ],
+  '{pct}% зиёдтар аз ҳафтаи гузашта': [
+    'На {pct}% больше, чем на прошлой неделе',
+    '{pct}% more than last week',
+  ],
+  'Барномаҳои дӯстдоштаи {name}': [
+    'Любимые приложения: {name}',
+    '{name}’s favourite apps',
+  ],
   'Ҳанӯз маълумот нест.': ['Данных пока нет.', 'No data yet.'],
   'Беҳтарин рӯз': ['Лучший день', 'Best day'],
   'Ҳамагӣ {time} бо телефон — {name} бештар бо оила ва дарс буд.': [
     'Всего {time} с телефоном — {name} больше времени провёл(а) с семьёй и учёбой.',
     'Only {time} on the phone — {name} spent more time with family and school.',
   ],
-  'Пурбортарин рӯз: {day} — {time}': ['Самый насыщенный день: {day} — {time}', 'Busiest day: {day} — {time}'],
+  'Пурбортарин рӯз: {day} — {time}': [
+    'Самый насыщенный день: {day} — {time}',
+    'Busiest day: {day} — {time}',
+  ],
   'Роҳҳо': ['Маршруты', 'Routes'],
   '{name} дар ҳаракат': ['{name} в движении', '{name} on the move'],
   'км': ['км', 'km'],
   'дар 7 рӯз': ['за 7 дней', 'in 7 days'],
-  'Ҷойҳо ҳанӯз сабт нашудаанд': ['Места пока не записаны', 'No places recorded yet'],
+  'Ҷойҳо ҳанӯз сабт нашудаанд': [
+    'Места пока не записаны',
+    'No places recorded yet',
+  ],
   'Дар тамос будед': ['Вы были на связи', 'You stayed in touch'],
   'паём дар чат': ['сообщений в чате', 'chat messages'],
   'барномаи нав': ['новых приложений', 'new apps'],
@@ -143,7 +207,10 @@ const Map<String, List<String>> v5Strings = {
     'Как прошла неделя {name} и что делать на следующей?',
     'How did {name}’s week go and what should we do next week?',
   ],
-  'Бо NIGOH AI муҳокима кунед': ['Обсудить с NIGOH AI', 'Discuss with NIGOH AI'],
+  'Бо NIGOH AI муҳокима кунед': [
+    'Обсудить с NIGOH AI',
+    'Discuss with NIGOH AI',
+  ],
   'Тамом': ['Готово', 'Done'],
   'Душанбе': ['Понедельник', 'Monday'],
   'Сешанбе': ['Вторник', 'Tuesday'],
@@ -152,4 +219,14 @@ const Map<String, List<String>> v5Strings = {
   'Ҷумъа': ['Пятница', 'Friday'],
   'Шанбе': ['Суббота', 'Saturday'],
   'Якшанбе': ['Воскресенье', 'Sunday'],
+
+  // ---------- Саломи вобаста ба вақт ----------
+  'Субҳ ба хайр': ['Доброе утро', 'Good morning'],
+  'Рӯз ба хайр': ['Добрый день', 'Good afternoon'],
+  'Шом ба хайр': ['Добрый вечер', 'Good evening'],
+  'Шаби хуш': ['Доброй ночи', 'Good night'],
+  'Субҳ ба хайр, {name}!': ['Доброе утро, {name}!', 'Good morning, {name}!'],
+  'Рӯз ба хайр, {name}!': ['Добрый день, {name}!', 'Good afternoon, {name}!'],
+  'Шом ба хайр, {name}!': ['Добрый вечер, {name}!', 'Good evening, {name}!'],
+  'Шаби хуш, {name}!': ['Доброй ночи, {name}!', 'Good night, {name}!'],
 };

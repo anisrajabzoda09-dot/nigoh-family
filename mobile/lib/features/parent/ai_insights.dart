@@ -135,7 +135,11 @@ class _AiInsightsPanelState extends State<AiInsightsPanel> {
           padding: EdgeInsets.only(bottom: widget.compact ? 8 : 10),
           child: Row(
             children: [
-              const Icon(Icons.auto_awesome_rounded, size: 18, color: NigohDesign.violet),
+              const Icon(
+                Icons.auto_awesome_rounded,
+                size: 18,
+                color: NigohDesign.violet,
+              ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -150,7 +154,10 @@ class _AiInsightsPanelState extends State<AiInsightsPanel> {
                 SizedBox(
                   width: 14,
                   height: 14,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: scheme.outline),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: scheme.outline,
+                  ),
                 ),
             ],
           ),
@@ -161,11 +168,21 @@ class _AiInsightsPanelState extends State<AiInsightsPanel> {
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
             children: [
-              _WeekCard(name: widget.childName, onTap: widget.onOpenWeek),
+              _PressScale(
+                child: _WeekCard(
+                  name: widget.childName,
+                  onTap: widget.onOpenWeek,
+                ),
+              ),
               for (final (i, item) in _items.indexed)
                 FadeIn(
                   index: i,
-                  child: _InsightCard(item: item, onAsk: () => widget.onAsk(item.ask)),
+                  child: _PressScale(
+                    child: _InsightCard(
+                      item: item,
+                      onAsk: () => widget.onAsk(item.ask),
+                    ),
+                  ),
                 ),
               if (_loaded && _items.isEmpty) const _AllGoodCard(),
             ],
@@ -211,7 +228,10 @@ class _WeekCard extends StatelessWidget {
                   color: Colors.white.withValues(alpha: .22),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.play_arrow_rounded, color: Colors.white),
+                child: const Icon(
+                  Icons.play_arrow_rounded,
+                  color: Colors.white,
+                ),
               ),
               const Spacer(),
               Text(
@@ -228,7 +248,10 @@ class _WeekCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 tr('Ҳикояи 7 рӯз'),
-                style: TextStyle(color: Colors.white.withValues(alpha: .85), fontSize: 12.5),
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: .85),
+                  fontSize: 12.5,
+                ),
               ),
             ],
           ),
@@ -255,7 +278,10 @@ class _InsightCard extends StatelessWidget {
         width: 236,
         padding: const EdgeInsets.fromLTRB(14, 12, 10, 8),
         decoration: BoxDecoration(
-          color: Color.alphaBlend(color.withValues(alpha: .07), scheme.surfaceContainerLow),
+          color: Color.alphaBlend(
+            color.withValues(alpha: .07),
+            scheme.surfaceContainerLow,
+          ),
           borderRadius: BorderRadius.circular(22),
           border: Border.all(color: color.withValues(alpha: .28)),
         ),
@@ -267,7 +293,10 @@ class _InsightCard extends StatelessWidget {
                 Container(
                   width: 32,
                   height: 32,
-                  decoration: BoxDecoration(color: color.withValues(alpha: .15), shape: BoxShape.circle),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: .15),
+                    shape: BoxShape.circle,
+                  ),
                   child: Icon(item.iconData, size: 18, color: color),
                 ),
                 const SizedBox(width: 8),
@@ -276,7 +305,11 @@ class _InsightCard extends StatelessWidget {
                     item.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, height: 1.2),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
+                      height: 1.2,
+                    ),
                   ),
                 ),
               ],
@@ -287,7 +320,11 @@ class _InsightCard extends StatelessWidget {
                 item.body,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.8, height: 1.3),
+                style: TextStyle(
+                  color: scheme.onSurfaceVariant,
+                  fontSize: 12.8,
+                  height: 1.3,
+                ),
               ),
             ),
             Align(
@@ -321,7 +358,10 @@ class _AllGoodCard extends StatelessWidget {
       width: 220,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Color.alphaBlend(NigohDesign.mint.withValues(alpha: .08), scheme.surfaceContainerLow),
+        color: Color.alphaBlend(
+          NigohDesign.mint.withValues(alpha: .08),
+          scheme.surfaceContainerLow,
+        ),
         borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
@@ -329,7 +369,10 @@ class _AllGoodCard extends StatelessWidget {
         children: [
           const Icon(Icons.check_circle_rounded, color: NigohDesign.mint),
           const Spacer(),
-          Text(tr('Ҳамааш ором аст'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+          Text(
+            tr('Ҳамааш ором аст'),
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+          ),
           const SizedBox(height: 4),
           Text(
             tr('Имрӯз чизи ташвишовар нест.'),
@@ -339,4 +382,35 @@ class _AllGoodCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Корт ҳангоми ламс каме хурд мешавад — ҳисси тугмаи воқеӣ.
+class _PressScale extends StatefulWidget {
+  const _PressScale({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<_PressScale> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (_down != v && mounted) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) => _set(true),
+    onPointerUp: (_) => _set(false),
+    onPointerCancel: (_) => _set(false),
+    child: AnimatedScale(
+      scale: _down && !reducedMotion(context) ? .97 : 1,
+      duration: const Duration(milliseconds: 120),
+      curve: Curves.easeOut,
+      child: widget.child,
+    ),
+  );
 }

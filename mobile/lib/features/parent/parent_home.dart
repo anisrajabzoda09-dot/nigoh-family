@@ -94,54 +94,70 @@ class _ParentHomeState extends State<ParentHome> {
         icon: Icons.waving_hand_rounded,
         color: NigohDesign.amber,
         title: tr('Хуш омадед ба NIGOH!'),
-        body: tr('Дар як дақиқа нишон медиҳем, ки ҳар бахш чӣ кор мекунад. Ҳар вақт аз «Танзимот → Раҳнамои барнома» боз дидан мумкин аст.'),
+        body: tr(
+          'Дар як дақиқа нишон медиҳем, ки ҳар бахш чӣ кор мекунад. Ҳар вақт аз «Танзимот → Раҳнамои барнома» боз дидан мумкин аст.',
+        ),
       ),
       GuideTip(
         icon: Icons.family_restroom_rounded,
         target: () => tab(0),
         title: tr('Оила'),
-        body: tr('Ҳолати ҳар фарзанд дар як ҷо: онлайн ё не, батарея, вақти экран ва дархостҳои вақт. Тугмаҳои зуд — дарс, хоб ва ҳисоботи ҳафта.'),
+        body: tr(
+          'Ҳолати ҳар фарзанд дар як ҷо: онлайн ё не, батарея, вақти экран ва дархостҳои вақт. Тугмаҳои зуд — дарс, хоб ва ҳисоботи ҳафта.',
+        ),
       ),
       GuideTip(
         icon: Icons.apps_rounded,
         color: NigohDesign.violet,
         target: () => tab(1),
         title: tr('Барномаҳо'),
-        body: tr('Барномаро маҳкам кунед ё лимити рӯзона гузоред. Тугмаи «i» нишон медиҳад, ки барнома чанд вақт ва дар кадом сайтҳо истифода шуд.'),
+        body: tr(
+          'Барномаро маҳкам кунед ё лимити рӯзона гузоред. Тугмаи «i» нишон медиҳад, ки барнома чанд вақт ва дар кадом сайтҳо истифода шуд.',
+        ),
       ),
       GuideTip(
         icon: Icons.map_rounded,
         color: NigohDesign.mint,
         target: () => tab(2),
         title: tr('Харита'),
-        body: tr('Ҷойи фарзанд, «Роҳи рӯз» ва ҷойҳои бехатар (хона, мактаб). Вақте фарзанд меояд ё меравад, огоҳӣ мегиред.'),
+        body: tr(
+          'Ҷойи фарзанд, «Роҳи рӯз» ва ҷойҳои бехатар (хона, мактаб). Вақте фарзанд меояд ё меравад, огоҳӣ мегиред.',
+        ),
       ),
       GuideTip(
         icon: Icons.chat_bubble_rounded,
         color: NigohDesign.sky,
         target: () => tab(3),
         title: tr('Чат ва занг'),
-        body: tr('Паём ва занг бо фарзанд бе барномаҳои бегона. Агар фарзанд SOS пахш кунад, фавран огоҳӣ мегиред.'),
+        body: tr(
+          'Паём ва занг бо фарзанд бе барномаҳои бегона. Агар фарзанд SOS пахш кунад, фавран огоҳӣ мегиред.',
+        ),
       ),
       GuideTip(
         icon: Icons.settings_rounded,
         color: NigohDesign.coral,
         target: () => tab(4),
         title: tr('Танзимот'),
-        body: tr('PIN-и волидайн, ҳимояи дуқабата, забон, мавзӯи торик ва ҳамин раҳнамо.'),
+        body: tr(
+          'PIN-и волидайн, ҳимояи дуқабата, забон, мавзӯи торик ва ҳамин раҳнамо.',
+        ),
       ),
       noChildren
           ? GuideTip(
               icon: Icons.person_add_alt_1_rounded,
               color: NigohDesign.mint,
               title: tr('Қадами аввал: фарзандро пайваст кунед'),
-              body: tr('Дар телефони фарзанд NIGOH-ро насб кунед, нақши «Фарзанд»-ро интихоб кунед ва рамзеро, ки дар ин ҷо мебинед, ворид кунед.'),
+              body: tr(
+                'Дар телефони фарзанд NIGOH-ро насб кунед, нақши «Фарзанд»-ро интихоб кунед ва рамзеро, ки дар ин ҷо мебинед, ворид кунед.',
+              ),
             )
           : GuideTip(
               icon: Icons.auto_awesome_rounded,
               color: NigohDesign.violet,
               title: tr('Тайёр!'),
-              body: tr('Агар савол дошта бошед, NIGOH AI-ро пурсед — ӯ бо забони шумо ҷавоб медиҳад.'),
+              body: tr(
+                'Агар савол дошта бошед, NIGOH AI-ро пурсед — ӯ бо забони шумо ҷавоб медиҳад.',
+              ),
             ),
     ]);
   }
@@ -241,7 +257,9 @@ class _ParentHomeState extends State<ParentHome> {
     homeTarget.removeListener(_onHomeTarget);
     GuideFlags.replay.removeListener(_showGuide);
     final current = controller;
-    WidgetsBinding.instance.addPostFrameCallback((_) => unregisterParentAi(current));
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => unregisterParentAi(current),
+    );
     if (_owned) _controller?.dispose();
     super.dispose();
   }
@@ -717,9 +735,7 @@ class _Overview extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      name.isEmpty
-                          ? tr('Салом!')
-                          : tr('Салом, {name}!', {'name': name}),
+                      greetingFor(DateTime.now(), name),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -783,28 +799,6 @@ class _Overview extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 18),
-            Builder(
-              builder: (context) {
-                final child = controller.selected?.paired == true
-                    ? controller.selected!
-                    : sorted.firstWhere((c) => c.paired);
-                return AiInsightsPanel(
-                  key: ValueKey('home-insights-${child.id}'),
-                  api: controller.api,
-                  childId: child.id,
-                  childName: child.name,
-                  onAsk: (q) => openAiChat(context, controller, child.id, question: q),
-                  onOpenWeek: () => WeekStoryScreen.open(
-                    context,
-                    api: controller.api,
-                    childId: child.id,
-                    childName: child.name,
-                    onAsk: (q) => openAiChat(context, controller, child.id, question: q),
-                  ),
-                );
-              },
-            ),
           ],
           if (controller.error != null) ...[
             const SizedBox(height: 12),
@@ -862,6 +856,32 @@ class _Overview extends StatelessWidget {
             icon: const Icon(Icons.person_add_alt_1_rounded),
             label: Text(tr('Илова кардани фарзанд')),
           ),
+          if (controller.children.any((c) => c.paired)) ...[
+            const SizedBox(height: 22),
+            Builder(
+              builder: (context) {
+                final child = controller.selected?.paired == true
+                    ? controller.selected!
+                    : sorted.firstWhere((c) => c.paired);
+                return AiInsightsPanel(
+                  key: ValueKey('home-insights-${child.id}'),
+                  api: controller.api,
+                  childId: child.id,
+                  childName: child.name,
+                  onAsk: (q) =>
+                      openAiChat(context, controller, child.id, question: q),
+                  onOpenWeek: () => WeekStoryScreen.open(
+                    context,
+                    api: controller.api,
+                    childId: child.id,
+                    childName: child.name,
+                    onAsk: (q) =>
+                        openAiChat(context, controller, child.id, question: q),
+                  ),
+                );
+              },
+            ),
+          ],
           if (sorted.any(
             (c) => c.apps.any((a) => a.usageMinutesToday > 0),
           )) ...[
@@ -1652,4 +1672,29 @@ class SosBanner extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Саломи гарм вобаста ба вақти рӯз: «Субҳ ба хайр», «Рӯз ба хайр», «Шом ба хайр», «Шаби хуш».
+String greetingFor(DateTime now, String name) {
+  final h = now.hour;
+  final args = {'name': name};
+  final morning = h >= 5 && h < 11,
+      day = h >= 11 && h < 17,
+      evening = h >= 17 && h < 22;
+  if (name.isEmpty) {
+    return morning
+        ? '${tr('Субҳ ба хайр')}!'
+        : day
+        ? '${tr('Рӯз ба хайр')}!'
+        : evening
+        ? '${tr('Шом ба хайр')}!'
+        : '${tr('Шаби хуш')}!';
+  }
+  return morning
+      ? tr('Субҳ ба хайр, {name}!', args)
+      : day
+      ? tr('Рӯз ба хайр, {name}!', args)
+      : evening
+      ? tr('Шом ба хайр, {name}!', args)
+      : tr('Шаби хуш, {name}!', args);
 }
