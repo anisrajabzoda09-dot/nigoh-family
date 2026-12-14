@@ -3,9 +3,42 @@
 # Ҳар сабт: версия, сана (YYYY-MM-DD), сарлавҳаи кӯтоҳ ва рӯйхати тағйирот бо се забон.
 RELEASES = [
     {
+        "version": "3.4.0",
+        "date": "2026-12-14",
+        "highlight": True,
+        "title": {
+            "tg": "«Ҳафтаи фарзанд», NIGOH AI-и фаъол ва телефони тезтар",
+            "ru": "«Неделя ребёнка», внимательный NIGOH AI и быстрый телефон",
+            "en": "«Week of the child», a proactive NIGOH AI and a faster phone",
+        },
+        "items": {
+            "tg": [
+                "«Ҳафтаи фарзанд»: ҳикояҳои аниматсионии 7 рӯз — вақти экран бо муқоисаи ҳафтаи гузашта, барномаҳои дӯстдошта, беҳтарин рӯз, километрҳо ва ҷойҳо, паёмҳо ва хулосаи гарми NIGOH AI.",
+                "NIGOH AI худаш мушоҳида мекунад: батареяи кам, офлайн, вақти экрани зиёд, барномаи нав, истифода дар шаб — бо тугмаи «Аз AI пурсед».",
+                "Филтри сайтҳо (VPN) дигар телефонро суст намекунад: кэши DNS, ду сервери филтр якбора ва кор бе интернет.",
+                "Барнома бевосита бо IP-и сервер пайваст мешавад ва домен эҳтиётӣ аст — агар домен кор накунад ҳам, NIGOH кор мекунад.",
+                "Саломи вобаста ба вақти рӯз, ларзиши сабук дар менюи поён ва кортҳои зиндатар.",
+            ],
+            "ru": [
+                "«Неделя ребёнка»: анимированные истории за 7 дней — экранное время в сравнении с прошлой неделей, любимые приложения, лучший день, километры и места, сообщения и тёплый итог от NIGOH AI.",
+                "NIGOH AI сам замечает важное: низкий заряд, офлайн, рост экранного времени, новые приложения, использование ночью — с кнопкой «Спросить AI».",
+                "Фильтр сайтов (VPN) больше не замедляет телефон: кэш DNS, два сервера фильтра одновременно и работа при обрыве интернета.",
+                "Приложение подключается к серверу напрямую по IP, домен — запасной: NIGOH работает, даже если домен недоступен.",
+                "Приветствие по времени суток, лёгкая вибрация в нижнем меню и более живые карточки.",
+            ],
+            "en": [
+                "«Week of the child»: animated 7-day stories — screen time vs last week, favourite apps, best day, kilometres and places, messages and a warm NIGOH AI summary.",
+                "NIGOH AI notices what matters on its own: low battery, offline, rising screen time, new apps, late-night use — each with «Ask AI».",
+                "The site filter (VPN) no longer slows the phone: DNS cache, both filter servers asked at once, and it keeps working when the network drops.",
+                "The app reaches the server directly by IP with the domain as backup — NIGOH keeps working even if the domain is down.",
+                "A time-of-day greeting, a light haptic click in the bottom menu and livelier cards.",
+            ],
+        },
+    },
+    {
         "version": "3.3.0",
         "date": "2026-12-04",
-        "highlight": True,
+        "highlight": False,
         "title": {
             "tg": "Раҳнамои аввал ва видеоҳои кӯтоҳи иҷозатҳо",
             "ru": "Обучение для новичков и короткие видео разрешений",
