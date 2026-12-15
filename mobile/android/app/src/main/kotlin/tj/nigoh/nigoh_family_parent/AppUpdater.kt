@@ -14,8 +14,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
 import java.security.MessageDigest
 
 /**
@@ -44,7 +42,13 @@ object AppUpdater {
             try {
                 val apk = download(app, url)
                 emit("verifying", 1.0)
-                verify(app, apk)
+                try {
+                    verify(app, apk)
+                } catch (e: Exception) {
+                    // Файли вайрон ё нодуруст — кӯшиши навбатӣ аз аввал боргирӣ мекунад.
+                    apk.delete()
+                    throw e
+                }
                 emit("installing", 1.0)
                 install(app, apk)
             } catch (error: Exception) {
@@ -53,50 +57,31 @@ object AppUpdater {
         }.start()
     }
 
-    /** APK-ро бо пайгирии redirect ба cache бор гирифта, пешрафтро хабар медиҳад. */
+    /**
+     * APK-ро ба cache бор мегирад: бо давом аз ҷои қатъшуда (Range), то 8 кӯшиш ва санҷиши
+     * дақиқи андоза. Қисми нопурра байни кушодани барнома нигоҳ дошта мешавад.
+     */
     private fun download(context: Context, url: String): File {
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
-        dir.listFiles()?.forEach { it.delete() }
         val target = File(dir, "nigoh-update.apk")
-        var connection = URL(url).openConnection() as HttpURLConnection
-        var redirects = 0
-        while (true) {
-            connection.connectTimeout = 15_000
-            connection.readTimeout = 30_000
-            connection.instanceFollowRedirects = true
-            val code = connection.responseCode
-            if (code in 300..399 && redirects < 5) {
-                val next = connection.getHeaderField("Location") ?: break
-                connection.disconnect()
-                connection = URL(URL(url), next).openConnection() as HttpURLConnection
-                redirects++
-                continue
-            }
-            if (code !in 200..299) throw IllegalStateException(UiStrings.updateServerError(context, code))
-            break
-        }
-        val total = connection.contentLengthLong.takeIf { it > 0 }
-        connection.inputStream.use { input ->
-            target.outputStream().use { output ->
-                val buffer = ByteArray(64 * 1024)
-                var done = 0L
-                var lastReported = -1
-                while (true) {
-                    val read = input.read(buffer)
-                    if (read < 0) break
-                    output.write(buffer, 0, read)
-                    done += read
-                    if (total != null) {
-                        val percent = (done * 100 / total).toInt()
-                        if (percent != lastReported) {
-                            lastReported = percent
-                            emit("downloading", done.toDouble() / total)
-                        }
+        // Файлҳои дигари кӯҳна (на қисми ҷорӣ) тоза мешаванд.
+        dir.listFiles()?.forEach { if (it.name != target.name && it.name != target.name + ".meta") it.delete() }
+        var lastReported = -1
+        try {
+            ResumableDownload(target).fetch(url) { done, total ->
+                if (total != null && total > 0) {
+                    val percent = (done * 100 / total).toInt()
+                    if (percent != lastReported) {
+                        lastReported = percent
+                        emit("downloading", done.toDouble() / total)
                     }
                 }
             }
+        } catch (e: ResumableDownload.ServerError) {
+            throw IllegalStateException(UiStrings.updateServerError(context, e.code))
+        } catch (e: java.io.IOException) {
+            throw IllegalStateException(UiStrings.updateIncomplete(context))
         }
-        connection.disconnect()
         if (target.length() < 1_000_000) throw IllegalStateException(UiStrings.updateIncomplete(context))
         return target
     }
