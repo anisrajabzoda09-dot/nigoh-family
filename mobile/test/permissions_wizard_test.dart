@@ -308,11 +308,8 @@ void main() {
     await pumpWizard(tester, child: true);
     await later(tester, 4);
     expect(find.text('Специальные возможности'), findsOneWidget);
-    // The always-on App info card already mentions the restricted setting once.
-    expect(
-      find.textContaining('Разрешить ограниченные настройки'),
-      findsOneWidget,
-    );
+    // The always-on App info card with the restricted-settings guide.
+    expect(find.byKey(const Key('wizard-restricted'), skipOffstage: false), findsOneWidget);
     // Prerequisite hint (usage/overlay still missing) sits near the top; check
     // it before scrolling down, since the ListView disposes off-screen items.
     expect(find.textContaining('тугма аввал'), findsOneWidget);
@@ -325,9 +322,11 @@ void main() {
       findsWidgets,
     );
     expect(find.textContaining('Доступ запрещен'), findsWidgets);
-    expect(find.textContaining('Автоблокировка'), findsOneWidget);
+    final open = find.textContaining('Автоблокировка').evaluate().length;
+    expect(open, greaterThanOrEqualTo(1));
     await tapIt(tester, help);
-    expect(find.textContaining('Автоблокировка'), findsNothing);
+    // Ёрии кушода пӯшида шуд (дар корти «⋮ набошад» Автоблокировка мемонад).
+    expect(find.textContaining('Автоблокировка').evaluate().length, lessThan(open));
   });
 
   testWidgets('restricted-settings steps show the App info card', (
@@ -438,5 +437,16 @@ void main() {
     expect(find.byType(PermissionsWizard), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('restricted card explains what to do when there are no three dots', (tester) async {
+    await pumpWizard(tester, child: true);
+    await later(tester, 4);
+    final card = find.byKey(const Key('wizard-no-dots'), skipOffstage: false);
+    await tester.scrollUntilVisible(card, 200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Агар се нуқта (⋮) набошад:'), findsOneWidget);
+    expect(find.textContaining('поён кашед'), findsWidgets);
+    expect(find.textContaining('Разрешения'), findsWidgets);
   });
 }

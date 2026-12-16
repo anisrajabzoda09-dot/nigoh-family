@@ -316,4 +316,52 @@ const Map<String, List<String>> v5Strings = {
     'Если окно не появилось: Настройки → Уведомления → Уведомления приложений → NIGOH Family → вкл.',
     'If no window appears: Settings → Notifications → App notifications → NIGOH Family → on.',
   ],
+
+  // ---------- 3.5: «Ограниченные настройки» — роҳнамо ва видео ----------
+  'Аввал як бор «Иҷозат додан»-ро пахш кунед. Агар «Ограниченная настройка» ё «Доступ запрещён» барояд, «ОК»-ро пахш кунед — ин лозим аст.': [
+    'Сначала один раз нажмите «Разрешить». Если появится «Ограниченная настройка» или «Доступ запрещён», нажмите «ОК» — это нужно.',
+    'First tap “Allow” once. If “Restricted setting” or “Access denied” appears, tap “OK” — this is needed.',
+  ],
+  'Тугмаи поёни «Кушодани App info»-ро пахш кунед — саҳифаи NIGOH Family кушода мешавад.': [
+    'Нажмите кнопку «Открыть App info» внизу — откроется страница NIGOH Family.',
+    'Tap “Open App info” below — the NIGOH Family page opens.',
+  ],
+  'Дар кунҷи рости боло ⋮ (се нуқта)-ро пахш кунед → «Разрешить ограниченные настройки» → бо рамзи телефон тасдиқ кунед.': [
+    'Нажмите ⋮ (три точки) в правом верхнем углу → «Разрешить ограниченные настройки» → подтвердите кодом телефона.',
+    'Tap ⋮ (three dots) in the top-right corner → “Allow restricted settings” → confirm with your phone’s code.',
+  ],
+  'Қадами 1-ро аз нав кунед ва дарҳол (дар ҳамон дақиқа) App info-ро кушоед: ⋮ танҳо баъди хабари «Ограниченная настройка» пайдо мешавад.': [
+    'Повторите шаг 1 и сразу (в ту же минуту) откройте App info: ⋮ появляется только после сообщения «Ограниченная настройка».',
+    'Repeat step 1 and open App info right away (within a minute): ⋮ only appears after the “Restricted setting” message.',
+  ],
+  'Саҳифаи App info-ро то охир поён кашед: дар баъзе телефонҳо (Android 15–16) «Разрешить ограниченные настройки» ҳамчун сатри алоҳида дар поён аст.': [
+    'Прокрутите страницу App info до конца: на некоторых телефонах (Android 15–16) «Разрешить ограниченные настройки» — отдельная строка внизу.',
+    'Scroll App info to the bottom: on some phones (Android 15–16) “Allow restricted settings” is a separate row at the end.',
+  ],
+  'Агар он ҷо ҳам набошад: дар App info «Разрешения» (Permissions)-ро кушоед ва ⋮-ро дар боло ҷӯед.': [
+    'Если и там нет: в App info откройте «Разрешения» и поищите ⋮ вверху.',
+    'If it isn’t there either: open “Permissions” in App info and look for ⋮ at the top.',
+  ],
+  'Дар Samsung, агар «Автоблокировка» (Auto Blocker) фаъол бошад: Настройки → Безопасность и конфиденциальность → Автоблокировка → хомӯш. Баъди танзими NIGOH метавонед онро боз фаъол кунед.': [
+    'На Samsung, если включена «Автоблокировка»: Настройки → Безопасность и конфиденциальность → Автоблокировка → выключить. После настройки NIGOH её можно включить снова.',
+    'On Samsung, if Auto Blocker is on: Settings → Security and privacy → Auto Blocker → off. You can turn it back on after setting up NIGOH.',
+  ],
+  'Агар се нуқта (⋮) набошад:': ['Если трёх точек (⋮) нет:', 'If there are no three dots (⋮):'],
+  'Агар «Ограниченная настройка» барояд — «ОК»-ро пахш кунед': [
+    'Если появится «Ограниченная настройка» — нажмите «ОК»',
+    'If “Restricted setting” appears — tap “OK”',
+  ],
+  'Дар App info ⋮ (се нуқта)-ро дар кунҷи рости боло пахш кунед': [
+    'В App info нажмите ⋮ (три точки) в правом верхнем углу',
+    'In App info tap ⋮ (three dots) in the top-right corner',
+  ],
+  '«Разрешить ограниченные настройки»-ро пахш кунед ва бо рамз тасдиқ кунед': [
+    'Нажмите «Разрешить ограниченные настройки» и подтвердите кодом',
+    'Tap “Allow restricted settings” and confirm with your code',
+  ],
+  'Агар ⋮ набошад: саҳифаро поён кашед ва ин сатрро пахш кунед': [
+    'Если ⋮ нет: прокрутите страницу вниз и нажмите эту строку',
+    'If there is no ⋮: scroll down and tap this row',
+  ],
+  '⋮ (се нуқта)-ро пахш кунед': ['Нажмите ⋮ (три точки)', 'Tap ⋮ (three dots)'],
 };

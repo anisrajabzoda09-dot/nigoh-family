@@ -40,7 +40,7 @@ void main() {
             ),
           ));
           // Ҳар кадр: экран, ангушт, пахш ва натиҷа.
-          for (var ms = 0; ms < 2600 * 4; ms += 650) {
+          for (var ms = 0; ms < 2600 * 9; ms += 650) {
             await tester.pump(const Duration(milliseconds: 650));
             expect(tester.takeException(), isNull, reason: '$id at $ms ms');
           }
@@ -49,6 +49,23 @@ void main() {
         appLanguage.value = 'tg';
       });
     }
+
+    testWidgets('accessibility video shows the restricted-settings path, incl. no ⋮', (tester) async {
+      appLanguage.value = 'tg';
+      await tester.pumpWidget(const MaterialApp(home: Scaffold(body: PermissionDemo(id: WizardStepId.accessibility))));
+      final seen = <String>{};
+      for (var ms = 0; ms < 2600 * 8; ms += 650) {
+        await tester.pump(const Duration(milliseconds: 650));
+        for (final w in tester.widgetList<Text>(find.byType(Text))) {
+          if (w.data != null) seen.add(w.data!);
+        }
+      }
+      expect(seen, contains('Агар «Ограниченная настройка» барояд — «ОК»-ро пахш кунед'));
+      expect(seen, contains('Дар App info ⋮ (се нуқта)-ро дар кунҷи рости боло пахш кунед'));
+      expect(seen, contains('Агар ⋮ набошад: саҳифаро поён кашед ва ин сатрро пахш кунед'));
+      expect(seen, contains('Разрешить ограниченные настройки'));
+      expect(seen.any((t) => t.endsWith('/8')), isTrue);
+    });
 
     testWidgets('Android labels follow the app language', (tester) async {
       appLanguage.value = 'en';

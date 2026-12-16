@@ -86,8 +86,10 @@ class _PermissionsWizardState extends State<PermissionsWizard>
 
   /// Қимати ҳисобшудаи onSummary-ро аз ҳолати ҷорӣ бармегардонад.
   bool get onSummary => index >= steps.length;
+
   /// Қимати ҳисобшудаи currentId-ро аз ҳолати ҷорӣ бармегардонад.
   WizardStepId? get currentId => onSummary ? null : steps[index];
+
   /// Қимати ҳисобшудаи role-ро аз ҳолати ҷорӣ бармегардонад.
   String get role => widget.childMode ? 'child' : 'parent';
 
@@ -1055,10 +1057,31 @@ class _RestrictedSettingsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final steps = [
-      tr('Тугмаи «App info»-ро пахш кунед — саҳифаи маълумоти NIGOH Family кушода мешавад.'),
-      tr('Дар кунҷи рости боло ⋮ (се нуқта)-ро пахш кунед.'),
-      tr('«Разрешить ограниченные настройки»-ро интихоб кунед ва бо рамзи телефон тасдиқ намоед.'),
+      tr(
+        'Аввал як бор «Иҷозат додан»-ро пахш кунед. Агар «Ограниченная настройка» ё «Доступ запрещён» барояд, «ОК»-ро пахш кунед — ин лозим аст.',
+      ),
+      tr(
+        'Тугмаи поёни «Кушодани App info»-ро пахш кунед — саҳифаи NIGOH Family кушода мешавад.',
+      ),
+      tr(
+        'Дар кунҷи рости боло ⋮ (се нуқта)-ро пахш кунед → «Разрешить ограниченные настройки» → бо рамзи телефон тасдиқ кунед.',
+      ),
       tr('Ба NIGOH баргардед ва «Иҷозат додан»-ро аз нав пахш кунед.'),
+    ];
+    // Дар бисёр телефонҳои нав ⋮ дар ҷои муқаррарӣ нест — роҳҳои дигар.
+    final noDots = [
+      tr(
+        'Қадами 1-ро аз нав кунед ва дарҳол (дар ҳамон дақиқа) App info-ро кушоед: ⋮ танҳо баъди хабари «Ограниченная настройка» пайдо мешавад.',
+      ),
+      tr(
+        'Саҳифаи App info-ро то охир поён кашед: дар баъзе телефонҳо (Android 15–16) «Разрешить ограниченные настройки» ҳамчун сатри алоҳида дар поён аст.',
+      ),
+      tr(
+        'Агар он ҷо ҳам набошад: дар App info «Разрешения» (Permissions)-ро кушоед ва ⋮-ро дар боло ҷӯед.',
+      ),
+      tr(
+        'Дар Samsung, агар «Автоблокировка» (Auto Blocker) фаъол бошад: Настройки → Безопасность и конфиденциальность → Автоблокировка → хомӯш. Баъди танзими NIGOH метавонед онро боз фаъол кунед.',
+      ),
     ];
     return Container(
       key: const Key('wizard-restricted'),
@@ -1111,9 +1134,62 @@ class _RestrictedSettingsCard extends StatelessWidget {
                 ],
               ),
             ),
-          Text(
-            tr('Агар дар менюи ⋮ ин банд набошад, аввал як бор «Иҷозат додан»-ро пахш кунед, баъд ин ҷо баргардед.'),
-            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13),
+          Container(
+            key: const Key('wizard-no-dots'),
+            margin: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+            decoration: BoxDecoration(
+              color: NigohDesign.amber.withValues(alpha: .10),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: NigohDesign.amber.withValues(alpha: .4),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.help_outline_rounded,
+                      size: 18,
+                      color: NigohDesign.amber,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        tr('Агар се нуқта (⋮) набошад:'),
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                for (final line in noDots)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          '•  ',
+                          style: TextStyle(fontWeight: FontWeight.w900),
+                        ),
+                        Expanded(
+                          child: Text(
+                            line,
+                            style: TextStyle(
+                              color: scheme.onSurfaceVariant,
+                              fontSize: 13.2,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           SizedBox(

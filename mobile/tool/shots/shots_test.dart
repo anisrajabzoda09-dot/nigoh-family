@@ -15,6 +15,8 @@ import 'package:nigoh_family_parent/core/session.dart';
 import 'package:nigoh_family_parent/features/parent/family_controller.dart';
 import 'package:nigoh_family_parent/features/parent/parent_home.dart';
 import 'package:nigoh_family_parent/features/parent/week_story.dart';
+import 'package:nigoh_family_parent/features/onboarding/permission_demo.dart';
+import 'package:nigoh_family_parent/features/onboarding/permission_steps.dart';
 import 'package:nigoh_family_parent/l10n/l10n.dart';
 import 'package:nigoh_family_parent/ui/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -137,6 +139,22 @@ void main() {
       }
       await _shot(tester, 'week_$page');
       await tester.tapAt(const Offset(350, 90));
+    }
+  });
+
+  testWidgets('accessibility video frames', (tester) async {
+    tester.view.physicalSize = const Size(360, 420);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_frame(
+      _api(),
+      const Scaffold(body: Padding(padding: EdgeInsets.all(16), child: PermissionDemo(id: WizardStepId.accessibility))),
+    ));
+    // Ҳар кадр 2.6 с; акс баъди пахш (≈80% кадр).
+    await tester.pump(const Duration(milliseconds: 2100));
+    for (var i = 0; i < 8; i++) {
+      await _shot(tester, 'acc_$i');
+      await tester.pump(const Duration(milliseconds: 2600));
     }
   });
 }
