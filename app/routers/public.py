@@ -14,7 +14,7 @@ from app.core.security import get_current_user
 from app.db.session import get_db
 from app.models.review import Review
 from app.core.releases import RELEASES
-from app.routers.download import get_android_release
+from app.routers.download import get_android_release, light_release
 
 router = APIRouter(tags=["Public & SEO"])
 templates = Jinja2Templates(directory=settings.TEMPLATES_DIR)
@@ -156,6 +156,7 @@ def _site_page(request: Request, name: str, active: str, lang: str = "tg", **con
             "user": get_current_user(request),
             "app_version": settings.APP_VERSION,
             "apk": get_android_release(),
+            "apk_light": light_release(get_android_release())[1],
             "latest_release": next((release for release in RELEASES if release["version"] == settings.APP_VERSION), None),
             "active": active,
             "lang": lang,

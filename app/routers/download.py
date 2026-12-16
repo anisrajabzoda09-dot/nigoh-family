@@ -150,6 +150,32 @@ def download_android_apk(request: Request, db: Session = Depends(get_db)):
                             headers={"Cache-Control": "no-store"})
 
 
+def light_release(release: dict) -> tuple[Optional[str], Optional[str]]:
+    """Номи APK-и сабук (arm64) ва андозааш (масалан «44.3 MB») барои сайт, агар бошад."""
+
+    name = abi_variant(release, "arm64-v8a")
+    if not name:
+        return None, None
+    size = os.path.getsize(os.path.join(settings.STATIC_DIR, "downloads", name))
+    return name, f"{size / 1_048_576:.1f} MB"
+
+
+@router.head("/download/android/light", include_in_schema=False)
+@router.get("/download/android/light")
+def download_android_light(request: Request, db: Session = Depends(get_db)):
+    """Версияи сабук (≈44 МБ, барои телефонҳои arm64) — агар набошад, версияи пурра."""
+
+    release = _release_or_503()
+    name, _ = light_release(release)
+    if request.method == "GET":
+        forwarded = request.headers.get("X-Forwarded-For")
+        client_ip = forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else "127.0.0.1")
+        log_analytics_event(db, client_ip, request.url.path, request.headers.get("user-agent", ""),
+                            event_type="apk_download", version=f"v{release['version']}-light" if name else f"v{release['version']}")
+    return RedirectResponse(f"/download/android/{name or release['filename']}", status_code=302,
+                            headers={"Cache-Control": "no-store"})
+
+
 @router.head("/download/android/{filename}", include_in_schema=False)
 @router.get("/download/android/{filename}")
 def download_android_file(filename: str):
