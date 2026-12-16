@@ -7,7 +7,7 @@ import socket
 from zipfile import BadZipFile, ZipFile
 import qrcode
 from fastapi import APIRouter, Request, Response, Depends, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -84,6 +84,17 @@ def download_qr(request: Request):
         headers={"Cache-Control": "no-store, max-age=0"}
     )
 
+def _release_or_503() -> dict:
+    release = get_android_release()
+    if not release["available"]:
+        raise HTTPException(
+            status_code=503,
+            detail="Файли насби Android ҳоло дастнорас аст. Баъдтар кӯшиш кунед.",
+            headers={"Retry-After": "300", "Cache-Control": "no-store"},
+        )
+    return release
+
+
 @router.head("/qr", include_in_schema=False)
 @router.head("/install", include_in_schema=False)
 @router.head("/apk", include_in_schema=False)
@@ -99,14 +110,13 @@ def download_qr(request: Request):
 @router.get("/download")
 @router.get("/download/android")
 def download_android_apk(request: Request, db: Session = Depends(get_db)):
-    """Дархости `GET /qr`-ро барои download android apk коркард мекунад."""
-    release = get_android_release()
-    if not release["available"]:
-        raise HTTPException(
-            status_code=503,
-            detail="Файли насби Android ҳоло дастнорас аст. Баъдтар кӯшиш кунед.",
-            headers={"Retry-After": "300", "Cache-Control": "no-store"},
-        )
+    """Ба суроғаи хоси версияи ҷорӣ равона мекунад (масалан `/download/android/NIGOH_..._v3.4.1.apk`).
+
+    Ҳар версия суроғаи худро дорад: агар зеркашӣ қатъ шуда, баъдтар «давом» дода шавад, қисмҳои
+    ду версияи гуногун (бо андозаи якхела) ҳеҷ гоҳ омехта намешаванд — пештар ин боиси хатои
+    «пакет недействителен» мешуд.
+    """
+    release = _release_or_503()
     if request.method == "GET":
         forwarded = request.headers.get("X-Forwarded-For")
         client_ip = forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else "127.0.0.1")
@@ -115,9 +125,23 @@ def download_android_apk(request: Request, db: Session = Depends(get_db)):
             db, client_ip, request.url.path, request.headers.get("user-agent", ""),
             event_type=event_type, version=f"v{release['version']}" if release["version"] else "unknown",
         )
+    return RedirectResponse(f"/download/android/{release['filename']}", status_code=302,
+                            headers={"Cache-Control": "no-store"})
+
+
+@router.head("/download/android/{filename}", include_in_schema=False)
+@router.get("/download/android/{filename}")
+def download_android_file(filename: str):
+    """Файли APK-и версияи муайян (бо Range — давом додани зеркашӣ)."""
+
+    release = _release_or_503()
+    if filename != release["filename"]:
+        # Пайванди кӯҳна — ба версияи ҷорӣ (на файли кӯҳна ва на омехта).
+        return RedirectResponse(f"/download/android/{release['filename']}", status_code=302,
+                                headers={"Cache-Control": "no-store"})
     return FileResponse(
         path=release["path"],
         media_type="application/vnd.android.package-archive",
         filename=release["filename"],
-        headers={"Cache-Control": "no-store"},
+        headers={"Cache-Control": "public, max-age=86400, immutable"},
     )
