@@ -575,6 +575,24 @@ class NigohApi {
   );
 
   /// Хулосаи AI-и омори ҳафтаинаро мегирад.
+  /// Coin-ҳои фарзанд (1 coin = 5 сомонӣ) бо нишонаҳои ҳафта — барои волид ва фарзанд.
+  Future<Map<String, dynamic>> coins(int childId) =>
+      _send('GET', '/api/mobile/v2/children/$childId/coins');
+
+  /// Волид 1–5 coin мукофот медиҳад.
+  Future<Map<String, dynamic>> grantCoins(int childId, int amount, {String? note}) => _send(
+    'POST',
+    '/api/mobile/v2/children/$childId/coins',
+    body: {'amount': amount, if (note != null && note.trim().isNotEmpty) 'note': note.trim()},
+  );
+
+  /// Волид пули coin-ҳоро дод — тавозун кам мешавад.
+  Future<Map<String, dynamic>> payoutCoins(int childId, int coins) => _send(
+    'POST',
+    '/api/mobile/v2/children/$childId/coins/payout',
+    body: {'coins': coins},
+  );
+
   /// NIGOH AI-и фаъол: мушоҳидаҳои муҳими имрӯз бо саволи тайёр.
   Future<Map<String, dynamic>> aiInsights(int childId) =>
       _send('GET', '/api/mobile/v2/children/$childId/ai/insights');

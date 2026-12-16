@@ -36,16 +36,43 @@ Map<String, dynamic> _week = {
     'busiest_day': {'date': '2026-12-12', 'minutes': 120},
     'km': 18.4, 'places': ['Хона', 'Мактаби №1', 'Боғи Рӯдакӣ'],
     'messages': 34, 'new_apps': 1, 'data_mb': 2150,
+    'badges': ['less_screen', 'calm_day', 'explorer', 'in_touch'], 'suggested_coins': 4,
   },
   'note': 'Ҳафтаи олӣ! Вақти экрани Алиҷон 26% кам шуд.',
   'note_source': 'nigoh',
 };
 
+final coinPosts = <Map<String, dynamic>>[];
+var coinBalance = 2;
+var grantedThisWeek = 0;
+
 NigohApi _api({bool fail = false}) => NigohApi(
   baseUrl: 'http://t',
   client: MockClient((req) async {
     if (fail) return http.Response('{}', 500);
-    final body = req.url.path.endsWith('/ai/insights') ? _insights : _week;
+    final path = req.url.path;
+    if (path.contains('/coins')) {
+      if (req.method == 'POST') {
+        final body = jsonDecode(req.body) as Map<String, dynamic>;
+        coinPosts.add({'path': path, ...body});
+        if (path.endsWith('/payout')) {
+          coinBalance -= body['coins'] as int;
+        } else {
+          coinBalance += body['amount'] as int;
+          grantedThisWeek += body['amount'] as int;
+        }
+      }
+      return http.Response(
+        jsonEncode({
+          'coins': coinBalance, 'somoni': coinBalance * 5, 'granted_this_week': grantedThisWeek,
+          'history': [if (grantedThisWeek > 0) {'kind': 'grant', 'amount': grantedThisWeek}],
+          'badges': ['early_sleep', 'explorer'], 'suggested_coins': 2,
+        }),
+        200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      );
+    }
+    final body = path.endsWith('/ai/insights') ? _insights : _week;
     return http.Response(jsonEncode(body), 200, headers: {'content-type': 'application/json; charset=utf-8'});
   }),
 )..token = 't';
@@ -112,7 +139,10 @@ void main() {
       ));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pump(const Duration(milliseconds: 600));
-      for (var page = 0; page < 6; page++) {
+      coinPosts.clear();
+      coinBalance = 2;
+      grantedThisWeek = 0;
+      for (var page = 0; page < 7; page++) {
         expect(tester.takeException(), isNull, reason: 'page $page');
         await tester.tapAt(const Offset(320, 90));
         await tester.pump(const Duration(milliseconds: 500));
@@ -127,7 +157,7 @@ void main() {
       for (var i = 0; i < 4; i++) {
         await tester.pump(const Duration(milliseconds: 400));
       }
-      expect(find.text('💬'), findsOneWidget);
+      expect(find.byKey(const ValueKey('coins-send')), findsOneWidget);
       expect(find.byKey(const ValueKey('week-ai-note')), findsNothing);
       await tester.tapAt(const Offset(320, 90));
       for (var i = 0; i < 4; i++) {

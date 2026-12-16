@@ -9,7 +9,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
 import '../../l10n/l10n.dart';
+import '../../ui/coins.dart';
 import '../../ui/widgets.dart';
+import 'week_reward.dart';
 
 /// Маълумоти «Ҳафта» аз сервер.
 class WeekData {
@@ -36,7 +38,9 @@ class WeekData {
       places = [for (final p in (json['places'] as List? ?? const [])) '$p'],
       messages = (json['messages'] as num?)?.toInt() ?? 0,
       newApps = (json['new_apps'] as num?)?.toInt() ?? 0,
-      dataMb = (json['data_mb'] as num?)?.toInt() ?? 0;
+      dataMb = (json['data_mb'] as num?)?.toInt() ?? 0,
+      badges = WeekBadge.list(json['badges']),
+      suggestedCoins = (json['suggested_coins'] as num?)?.toInt() ?? 0;
 
   static (DateTime, int)? _day(Object? raw) => raw is Map
       ? (
@@ -60,6 +64,10 @@ class WeekData {
   final int newApps;
   final int dataMb;
   final String note;
+
+  /// Нишонаҳои ҳафта ва шумораи coin, ки NIGOH пешниҳод мекунад.
+  final List<WeekBadge> badges;
+  final int suggestedCoins;
 }
 
 String _fmt(int minutes) {
@@ -143,7 +151,7 @@ class _WeekStoryScreenState extends State<WeekStoryScreen>
           if (s == AnimationStatus.completed) _next();
         });
 
-  static const _pages = 7;
+  static const _pages = 8;
 
   @override
   void initState() {
@@ -288,6 +296,7 @@ class _WeekStoryScreenState extends State<WeekStoryScreen>
     [Color(0xFFB45309), Color(0xFFFFB020)],
     [Color(0xFF0B5CAD), Color(0xFF38A5FF)],
     [Color(0xFF9D174D), Color(0xFFEF5350)],
+    [Color(0xFF92400E), Color(0xFFF5B400)],
     [Color(0xFF312E81), Color(0xFFEC4899)],
   ];
 
@@ -422,6 +431,15 @@ class _WeekStoryScreenState extends State<WeekStoryScreen>
     3 => _bestDay(d),
     4 => _moves(d),
     5 => _family(d),
+    6 => WeekReward(
+      api: widget.api,
+      childId: widget.childId,
+      childName: d.name,
+      badges: d.badges,
+      suggested: d.suggestedCoins,
+      // Ҳангоми додани мукофот ҳикоя худ ба худ нагузарад.
+      onBusy: (_) => _progress.stop(),
+    ),
     _ => _ai(d),
   };
 
