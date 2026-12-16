@@ -6,6 +6,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../core/home_target.dart';
 import '../../core/models.dart';
 import '../../core/session.dart';
+import 'child_coins.dart';
 import '../../ui/coach_guide.dart';
 import '../../ui/nigoh_design.dart';
 import '../../ui/nigoh_bottom_bar.dart';
@@ -77,20 +78,26 @@ class _ChildHomeState extends State<ChildHome> with WidgetsBindingObserver {
         icon: Icons.waving_hand_rounded,
         color: NigohDesign.amber,
         title: tr('Салом! Ин NIGOH аст'),
-        body: tr('NIGOH ба оилаи шумо кӯмак мекунад, ки бо ҳам дар тамос бошед. Дар як дақиқа нишон медиҳем, ки чӣ дар куҷост.'),
+        body: tr(
+          'NIGOH ба оилаи шумо кӯмак мекунад, ки бо ҳам дар тамос бошед. Дар як дақиқа нишон медиҳем, ки чӣ дар куҷост.',
+        ),
       ),
       GuideTip(
         icon: Icons.home_rounded,
         target: () => tab(0),
         title: tr('Асосӣ'),
-        body: tr('Ҳолати телефон ва вақти экрани имрӯз. Агар ёрӣ лозим шавад, тугмаи сурхи SOS-ро пахш кунед — волидайн фавран огоҳ мешаванд.'),
+        body: tr(
+          'Ҳолати телефон ва вақти экрани имрӯз. Агар ёрӣ лозим шавад, тугмаи сурхи SOS-ро пахш кунед — волидайн фавран огоҳ мешаванд.',
+        ),
       ),
       GuideTip(
         icon: Icons.rule_rounded,
         color: NigohDesign.violet,
         target: () => tab(1),
         title: tr('Қоидаҳо'),
-        body: tr('Кадом барнома маҳкам аст, лимити вақт, вақти хоб ва дарс. Агар вақт лозим бошад, аз ҳамин ҷо «Дархости вақт» фиристед.'),
+        body: tr(
+          'Кадом барнома маҳкам аст, лимити вақт, вақти хоб ва дарс. Агар вақт лозим бошад, аз ҳамин ҷо «Дархости вақт» фиристед.',
+        ),
       ),
       GuideTip(
         icon: Icons.chat_bubble_rounded,
@@ -103,7 +110,9 @@ class _ChildHomeState extends State<ChildHome> with WidgetsBindingObserver {
         icon: Icons.lock_rounded,
         color: NigohDesign.coral,
         title: tr('Агар барнома маҳкам бошад'),
-        body: tr('Экрани NIGOH мегӯяд, ки чаро: вақти дарс, хоб ё лимит тамом шуд. Ин ҷазо нест — қоидаи оилаи шумост.'),
+        body: tr(
+          'Экрани NIGOH мегӯяд, ки чаро: вақти дарс, хоб ё лимит тамом шуд. Ин ҷазо нест — қоидаи оилаи шумост.',
+        ),
       ),
     ]);
   }
@@ -741,6 +750,13 @@ class _PairedView extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         FadeIn(child: SosButton(onTriggered: () => _sendSos(context))),
+        if (sync.childId case final id?) ...[
+          const SizedBox(height: 14),
+          FadeIn(
+            index: 1,
+            child: ChildCoinsCard(api: sync.api, childId: id),
+          ),
+        ],
         SectionTitle(tr('Ҳолати телефон')),
         FadeIn(index: 1, child: ScreenTimeCard(apps: child?.apps ?? const [])),
         const SizedBox(height: 12),

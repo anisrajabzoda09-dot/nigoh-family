@@ -694,6 +694,14 @@ class NotifyService : Service() {
                 else s.lowBatteryTitle(child, data.optInt("battery")) to s.lowBatteryBody
             }
             "offline" -> child?.let { s.offlineTitle(it) to s.offlineBody }
+            "coins" -> {
+                val amount = data.optInt("amount", 0)
+                if (amount <= 0) null else s.coinsTitle(amount) to s.coinsBody(amount, data.optInt("somoni", amount * 5))
+            }
+            "coins_paid" -> {
+                val coins = data.optInt("coins", 0)
+                if (coins <= 0) null else s.coinsPaidTitle to s.coinsPaidBody(coins, data.optInt("somoni", coins * 5))
+            }
             "web_filter_off" -> child?.let { s.webFilterOffTitle(it) to s.webFilterOffBody }
             "place_arrive" -> {
                 val place = data.str("place")

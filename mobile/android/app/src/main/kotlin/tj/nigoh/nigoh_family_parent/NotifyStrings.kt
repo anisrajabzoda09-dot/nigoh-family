@@ -82,6 +82,13 @@ class NotifyStrings(val lang: String) {
         "Диққат! Батареяи $child — $battery%",
         "Внимание! У $child осталось $battery% заряда",
         "Attention! $child's phone has $battery% battery left")
+    fun coinsTitle(amount: Int) = t("Офарин! +$amount coin", "Молодец! +$amount coin", "Well done! +$amount coins")
+    fun coinsBody(amount: Int, somoni: Int) = t(
+        "$amount coin = $somoni сомонӣ. Волидайн ҳафтаи туро баҳо доданд.",
+        "$amount coin = $somoni сомони. Родители оценили твою неделю.",
+        "$amount coins = $somoni somoni. Your parents rated your week.")
+    val coinsPaidTitle get() = t("Пули coin-ҳо дода шуд", "Деньги за coin выданы", "Coins paid out")
+    fun coinsPaidBody(coins: Int, somoni: Int) = t("$coins coin = $somoni сомонӣ", "$coins coin = $somoni сомони", "$coins coins = $somoni somoni")
     val lowBatteryBody get() = t(
         "Телефони фарзанд ба зудӣ хомӯш мешавад.",
         "Телефон ребёнка скоро выключится.",
