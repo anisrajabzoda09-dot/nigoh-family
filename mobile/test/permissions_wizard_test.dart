@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:nigoh_family_parent/features/onboarding/permission_steps.dart' show WizardStep;
 import 'package:nigoh_family_parent/core/api.dart';
 import 'package:nigoh_family_parent/core/session.dart';
 import 'package:nigoh_family_parent/features/onboarding/permissions_wizard.dart';
@@ -281,6 +282,26 @@ void main() {
     // The intro is only shown on the way in.
     expect(find.textContaining('Иҷозатҳоро як бор медиҳед'), findsNothing);
     expect(find.text('Дастури қадам ба қадам'), findsOneWidget);
+  });
+
+  testWidgets('on Samsung the help shows the One UI menu path', (tester) async {
+    protection['manufacturer'] = 'samsung';
+    addTearDown(() => WizardStep.brand = '');
+    await pumpWizard(tester, child: true);
+    await later(tester, 4);
+    expect(find.text('Специальные возможности'), findsOneWidget);
+    await tapIt(tester, find.byKey(const Key('wizard-help')));
+    expect(find.text('Дар Samsung:'), findsOneWidget);
+    expect(find.textContaining('Установленные приложения → NIGOH Family'), findsOneWidget);
+  });
+
+  testWidgets('other phones keep the general help', (tester) async {
+    protection['manufacturer'] = 'Xiaomi';
+    addTearDown(() => WizardStep.brand = '');
+    await pumpWizard(tester, child: true);
+    await later(tester, 4);
+    await tapIt(tester, find.byKey(const Key('wizard-help')));
+    expect(find.text('Дар Samsung:'), findsNothing);
   });
 
   testWidgets('help card expands with numbered steps', (tester) async {

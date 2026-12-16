@@ -235,7 +235,7 @@ class _PermissionsWizardState extends State<PermissionsWizard>
         ? null
         : status?.stage == StepStage.always
         ? WizardStep.locationAlways
-        : WizardStep.of(id);
+        : WizardStep.of(id).forDevice();
 
     return Scaffold(
       body: SafeArea(

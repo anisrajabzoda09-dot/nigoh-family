@@ -193,6 +193,61 @@ class WizardStep {
   /// Қадами «Ҳамеша» барои ҷойгиршавӣ (видеояш экрани дигари Android аст).
   final bool always;
 
+  /// Истеҳсолкунандаи телефон (аз Android) — дар Samsung роҳи дақиқи менюҳои One UI нишон дода мешавад.
+  static String brand = '';
+
+  static bool get isSamsung => brand.toLowerCase().contains('samsung');
+
+  /// Роҳнамои махсуси Samsung (One UI 5/6), агар барои ин қадам бошад.
+  static List<String>? samsungHelp(WizardStepId id) => switch (id) {
+    WizardStepId.usage => [
+      tr('«Иҷозат додан»-ро пахш кунед.'),
+      tr('Агар рӯйхат кушода нашуд: Настройки → Приложения → ⋮ (се нуқта дар боло) → Особые права доступа → Доступ к данным об использовании.'),
+      tr('NIGOH Family-ро ёбед ва калидро фаъол кунед.'),
+    ],
+    WizardStepId.overlay || WizardStepId.callOverlay => [
+      tr('«Иҷозат додан»-ро пахш кунед.'),
+      tr('Агар кушода нашуд: Настройки → Приложения → ⋮ → Особые права доступа → Поверх других приложений.'),
+      tr('NIGOH Family-ро ёбед ва калидро фаъол кунед.'),
+    ],
+    WizardStepId.accessibility => [
+      tr('Аввал як бор «Иҷозат додан»-ро пахш кунед — агар «Доступ запрещён» барояд, ин мӯътадил аст.'),
+      tr('Настройки → Приложения → NIGOH Family → ⋮ (се нуқта дар боло) → «Разрешить ограниченные настройки» → PIN ё изи ангушт.'),
+      tr('Настройки → Специальные возможности → Установленные приложения → NIGOH Family → калидро фаъол кунед → «Разрешить».'),
+      tr('Агар ⋮ набошад: як бори дигар «Иҷозат додан»-ро пахш кунед ва баъд ба NIGOH Family дар «Приложения» баргардед.'),
+    ],
+    WizardStepId.battery => [
+      tr('«Иҷозат додан»-ро пахш кунед ва «Разрешить»-ро интихоб кунед.'),
+      tr('Настройки → Приложения → NIGOH Family → Батарея → «Без ограничений».'),
+      tr('Обслуживание устройства → Батарея → Ограничения в фоновом режиме: NIGOH Family набояд дар «Спящие приложения» бошад.'),
+    ],
+    WizardStepId.deviceAdmin => [
+      tr('«Иҷозат додан»-ро пахш кунед ва «Активировать»-ро интихоб кунед.'),
+      tr('Агар кушода нашуд: Настройки → Безопасность и конфиденциальность → Другие параметры безопасности → Приложения администратора устройства → NIGOH Family.'),
+    ],
+    WizardStepId.notifications => [
+      tr('«Иҷозат додан»-ро пахш кунед ва «Разрешить»-ро интихоб кунед.'),
+      tr('Агар равзана набарояд: Настройки → Уведомления → Уведомления приложений → NIGOH Family → фаъол.'),
+    ],
+    _ => null,
+  };
+
+  /// Ҳамин қадам бо роҳнамои Samsung (агар телефон Samsung бошад).
+  WizardStep forDevice() {
+    final custom = isSamsung ? samsungHelp(id) : null;
+    if (custom == null) return this;
+    return WizardStep(
+      id: id,
+      icon: icon,
+      color: color,
+      title: title,
+      reason: reason,
+      help: [tr('Дар Samsung:'), ...custom],
+      summaryTitle: summaryTitle,
+      always: always,
+    );
+  }
+
   /// Қимати locationAlways-ро барои қадамҳои иҷозатҳои Android ва санҷиши онҳо нигоҳ медорад.
   static WizardStep get locationAlways => WizardStep(
     id: WizardStepId.location,
@@ -475,6 +530,8 @@ class WizardActions {
     Map<String, dynamic>? protection;
     if (ids.any((id) => protectionKeyOf(id) != null)) {
       protection = await platform.protection();
+      final maker = protection['manufacturer'];
+      if (maker is String) WizardStep.brand = maker;
     }
     final result = <WizardStepId, StepStatus>{};
     for (final id in ids) {

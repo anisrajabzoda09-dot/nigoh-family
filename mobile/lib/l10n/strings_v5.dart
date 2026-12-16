@@ -271,4 +271,49 @@ const Map<String, List<String>> v5Strings = {
     'Have a good week — your parents give up to 5 coins a week.',
   ],
   'Нишонаҳои ин ҳафта': ['Значки этой недели', 'This week’s badges'],
+
+  // ---------- Иҷозатҳо дар Samsung (One UI) ----------
+  'Дар Samsung:': ['На Samsung:', 'On Samsung:'],
+  'Агар рӯйхат кушода нашуд: Настройки → Приложения → ⋮ (се нуқта дар боло) → Особые права доступа → Доступ к данным об использовании.': [
+    'Если список не открылся: Настройки → Приложения → ⋮ (три точки вверху) → Особые права доступа → Доступ к данным об использовании.',
+    'If the list didn’t open: Settings → Apps → ⋮ (three dots at the top) → Special access → Usage data access.',
+  ],
+  'NIGOH Family-ро ёбед ва калидро фаъол кунед.': ['Найдите NIGOH Family и включите переключатель.', 'Find NIGOH Family and turn the switch on.'],
+  'Агар кушода нашуд: Настройки → Приложения → ⋮ → Особые права доступа → Поверх других приложений.': [
+    'Если не открылось: Настройки → Приложения → ⋮ → Особые права доступа → Поверх других приложений.',
+    'If it didn’t open: Settings → Apps → ⋮ → Special access → Appear on top.',
+  ],
+  'Аввал як бор «Иҷозат додан»-ро пахш кунед — агар «Доступ запрещён» барояд, ин мӯътадил аст.': [
+    'Сначала один раз нажмите «Разрешить» — если появится «Доступ запрещён», это нормально.',
+    'First tap “Allow” once — if “Access denied” appears, that’s expected.',
+  ],
+  'Настройки → Приложения → NIGOH Family → ⋮ (се нуқта дар боло) → «Разрешить ограниченные настройки» → PIN ё изи ангушт.': [
+    'Настройки → Приложения → NIGOH Family → ⋮ (три точки вверху) → «Разрешить ограниченные настройки» → PIN или отпечаток.',
+    'Settings → Apps → NIGOH Family → ⋮ (three dots at the top) → “Allow restricted settings” → PIN or fingerprint.',
+  ],
+  'Настройки → Специальные возможности → Установленные приложения → NIGOH Family → калидро фаъол кунед → «Разрешить».': [
+    'Настройки → Специальные возможности → Установленные приложения → NIGOH Family → включите → «Разрешить».',
+    'Settings → Accessibility → Installed apps → NIGOH Family → turn on → “Allow”.',
+  ],
+  'Агар ⋮ набошад: як бори дигар «Иҷозат додан»-ро пахш кунед ва баъд ба NIGOH Family дар «Приложения» баргардед.': [
+    'Если ⋮ нет: ещё раз нажмите «Разрешить», затем вернитесь к NIGOH Family в «Приложениях».',
+    'If there is no ⋮: tap “Allow” once more, then go back to NIGOH Family in “Apps”.',
+  ],
+  'Настройки → Приложения → NIGOH Family → Батарея → «Без ограничений».': [
+    'Настройки → Приложения → NIGOH Family → Батарея → «Без ограничений».',
+    'Settings → Apps → NIGOH Family → Battery → “Unrestricted”.',
+  ],
+  'Обслуживание устройства → Батарея → Ограничения в фоновом режиме: NIGOH Family набояд дар «Спящие приложения» бошад.': [
+    'Обслуживание устройства → Батарея → Ограничения в фоновом режиме: NIGOH Family не должно быть в «Спящих приложениях».',
+    'Device care → Battery → Background usage limits: NIGOH Family must not be in “Sleeping apps”.',
+  ],
+  '«Иҷозат додан»-ро пахш кунед ва «Активировать»-ро интихоб кунед.': ['Нажмите «Разрешить» и выберите «Активировать».', 'Tap “Allow” and choose “Activate”.'],
+  'Агар кушода нашуд: Настройки → Безопасность и конфиденциальность → Другие параметры безопасности → Приложения администратора устройства → NIGOH Family.': [
+    'Если не открылось: Настройки → Безопасность и конфиденциальность → Другие параметры безопасности → Приложения администратора устройства → NIGOH Family.',
+    'If it didn’t open: Settings → Security and privacy → Other security settings → Device admin apps → NIGOH Family.',
+  ],
+  'Агар равзана набарояд: Настройки → Уведомления → Уведомления приложений → NIGOH Family → фаъол.': [
+    'Если окно не появилось: Настройки → Уведомления → Уведомления приложений → NIGOH Family → вкл.',
+    'If no window appears: Settings → Notifications → App notifications → NIGOH Family → on.',
+  ],
 };
