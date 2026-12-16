@@ -904,10 +904,13 @@ class NigohApi {
   // Қадами дохилии send барои API ва session.
 
   /// version мантиқи зарурии муштарии REST-и NIGOH барои воридшавӣ, оила, қоидаҳо, chat, ҷойгиршавӣ ва зангҳоро иҷро мекунад.
-  Future<Map<String, dynamic>> version(int currentVersionCode) => _send(
+  Future<Map<String, dynamic>> version(int currentVersionCode, {String? abi}) => _send(
     'GET',
     '/api/mobile/version',
-    query: {'current_version_code': '$currentVersionCode'},
+    query: {
+      'current_version_code': '$currentVersionCode',
+      if (abi != null && abi.isNotEmpty) 'abi': abi,
+    },
     auth: false,
   );
 

@@ -16,6 +16,15 @@ import '../../l10n/l10n.dart';
 abstract final class AppUpdate {
   static const channel = MethodChannel('tj.nigoh/update');
 
+  /// Протсессори телефон (масалан arm64-v8a) — навсозии сабук (≈44 МБ ба ҷои ≈96 МБ).
+  static Future<String?> deviceAbi() async {
+    try {
+      return await channel.invokeMethod<String>('deviceAbi');
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Қимати lastError-ро барои санҷиш, зеркашӣ ва насби навсозии Android нигоҳ медорад.
   static final lastError = ValueNotifier<String?>(null);
 
@@ -33,7 +42,7 @@ abstract final class AppUpdate {
     int current;
     try {
       current = await installedCode();
-      release = await api.version(current);
+      release = await api.version(current, abi: await deviceAbi());
       lastError.value = null;
     } catch (e) {
       final text = e is ApiException ? e.message : tr('Навсозӣ санҷида нашуд.');

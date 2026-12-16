@@ -113,6 +113,8 @@ class MainActivity : FlutterActivity() {
                             checkForUpdate(baseUrl, result)
                         }
                     }
+                    // Протсессори асосии телефон — сервер APK-и сабуки ҳамон протсессорро медиҳад.
+                    "deviceAbi" -> result.success(android.os.Build.SUPPORTED_ABIS.firstOrNull())
                     "installUpdate" -> {
                         val url = call.argument<String>("downloadUrl")
                         val version = call.argument<String>("version") ?: "latest"
