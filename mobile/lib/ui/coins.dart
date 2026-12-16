@@ -108,8 +108,9 @@ class _ShiningCoinState extends State<ShiningCoin>
     super.didChangeDependencies();
     if (reducedMotion(context)) {
       _c.stop();
-    } else if (!_c.isAnimating) {
-      _c.repeat();
+    } else if (!_c.isAnimating && !_c.isCompleted) {
+      // Се бор медурахшад ва меистад — батарея сарфа мешавад.
+      _c.repeat(count: 3);
     }
   }
 
