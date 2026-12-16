@@ -3,9 +3,33 @@
 # Ҳар сабт: версия, сана (YYYY-MM-DD), сарлавҳаи кӯтоҳ ва рӯйхати тағйирот бо се забон.
 RELEASES = [
     {
+        "version": "3.5.1",
+        "date": "2026-12-17",
+        "highlight": True,
+        "title": {
+            "tg": "Насби боэътимод дар ҳамаи телефонҳо",
+            "ru": "Надёжная установка на всех телефонах",
+            "en": "Reliable install on every phone",
+        },
+        "items": {
+            "tg": [
+                "Файли барнома ҳоло бо ҳар се навъи имзо (v1, v2, v3) имзо шудааст — телефонҳо ва менеҷерҳои файли бештар онро бе хатои «пакет недействителен» насб мекунанд.",
+                "Ҳимояи NIGOH дигар экрани насби Android-ро намебандад — навсозӣ дар вақти хоб ё дарс ҳам насб мешавад.",
+            ],
+            "ru": [
+                "Файл приложения теперь подписан всеми тремя схемами (v1, v2, v3) — больше телефонов и файловых менеджеров устанавливают его без ошибки «пакет недействителен».",
+                "Защита NIGOH больше не закрывает экран установки Android — обновление ставится и во время сна или учёбы.",
+            ],
+            "en": [
+                "The app file is now signed with all three schemes (v1, v2, v3) — more phones and file managers install it without the “invalid package” error.",
+                "NIGOH protection no longer covers Android’s install screen — updates install during bedtime or study time too.",
+            ],
+        },
+    },
+    {
         "version": "3.5.0",
         "date": "2026-12-16",
-        "highlight": True,
+        "highlight": False,
         "title": {
             "tg": "Coin-ҳо, нишонаҳои ҳафта ва насби боэътимод",
             "ru": "Coin, значки недели и надёжная установка",
