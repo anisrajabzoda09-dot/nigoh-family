@@ -53,6 +53,12 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // NIGOH_ABI=arm64-v8a — APK-и сабук (≈44 МБ) барои навсозии дохили барнома: танҳо
+        // китобхонаҳои ҳамон протсессор. versionCode иваз намешавад (на мисли --split-per-abi),
+        // бинобар ин APK-и универсалӣ ва сабук бо ҳамдигар мувофиқанд.
+        System.getenv("NIGOH_ABI")?.takeIf { it.isNotBlank() }?.let { abi ->
+            ndk { abiFilters.clear(); abiFilters += abi.split(",").map { it.trim() } }
+        }
     }
 
     signingConfigs {

@@ -4,6 +4,7 @@ import os
 import io
 import re
 import socket
+from typing import Optional
 from zipfile import BadZipFile, ZipFile
 import qrcode
 from fastapi import APIRouter, Request, Response, Depends, HTTPException
@@ -51,6 +52,26 @@ def get_android_release() -> dict:
             version_code=settings.APP_VERSION_CODE if version == settings.APP_VERSION else None,
         )
     return release
+
+
+SUPPORTED_ABIS = ("arm64-v8a", "armeabi-v7a")
+
+
+def abi_variant(release: dict, abi: Optional[str]) -> Optional[str]:
+    """Номи APK-и сабуки ҳамин версия барои протсессори [abi] (≈44 МБ ба ҷои ≈96 МБ), агар бошад."""
+
+    if not release.get("available") or abi not in SUPPORTED_ABIS or not release.get("filename"):
+        return None
+    name = release["filename"].removesuffix(".apk") + f"_{abi}.apk"
+    path = os.path.join(settings.STATIC_DIR, "downloads", name)
+    try:
+        if os.path.getsize(path) > 1_000_000:
+            with ZipFile(path) as archive:
+                archive.getinfo("AndroidManifest.xml")
+            return name
+    except (OSError, BadZipFile, KeyError):
+        pass
+    return None
 
 
 def current_download_url(request: Request) -> str:
@@ -135,6 +156,14 @@ def download_android_file(filename: str):
     """Файли APK-и версияи муайян (бо Range — давом додани зеркашӣ)."""
 
     release = _release_or_503()
+    variants = {abi_variant(release, abi): abi for abi in SUPPORTED_ABIS}
+    if filename in variants and filename is not None:
+        return FileResponse(
+            path=os.path.join(settings.STATIC_DIR, "downloads", filename),
+            media_type="application/vnd.android.package-archive",
+            filename=filename,
+            headers={"Cache-Control": "public, max-age=86400, immutable"},
+        )
     if filename != release["filename"]:
         # Пайванди кӯҳна — ба версияи ҷорӣ (на файли кӯҳна ва на омехта).
         return RedirectResponse(f"/download/android/{release['filename']}", status_code=302,

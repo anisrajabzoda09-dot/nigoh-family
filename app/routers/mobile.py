@@ -342,7 +342,7 @@ def mobile_app_page():
     return RedirectResponse(url="/get", status_code=302)
 
 @router.get("/api/mobile/version")
-def get_app_version(request: Request, current_version_code: int = 0):
+def get_app_version(request: Request, current_version_code: int = 0, abi: str = ""):
     """Дархости `GET /api/mobile/version`-ро барои get app version коркард мекунад; тағйиротро дар пойгоҳи додаҳо сабт мекунад."""
     latest_version_code = settings.APP_VERSION_CODE
     base_str = str(request.base_url).rstrip("/")
@@ -353,6 +353,11 @@ def get_app_version(request: Request, current_version_code: int = 0):
         download_url = f"https://{host}/download/android"
     else:
         download_url = f"{base_str}/download/android"
+    # Телефони нав протсессори худро мегӯяд — APK-и сабуки ҳамон протсессор (≈44 МБ).
+    from app.routers.download import abi_variant, get_android_release
+    variant = abi_variant(get_android_release(), abi.strip())
+    if variant:
+        download_url = f"{download_url}/{variant}"
 
     return {
         "version": settings.APP_VERSION,
