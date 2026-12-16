@@ -67,7 +67,8 @@ android {
             storePassword = signingValue("storePassword", "NIGOH_RELEASE_STORE_PASSWORD")
             keyAlias = signingValue("keyAlias", "NIGOH_RELEASE_KEY_ALIAS")
             keyPassword = signingValue("keyPassword", "NIGOH_RELEASE_KEY_PASSWORD")
-            enableV1Signing = false
+            // v1 (JAR) низ: баъзе насбкунандаҳо ва менеҷерҳои файл бе он APK-ро «недействителен» мегӯянд.
+            enableV1Signing = true
             enableV2Signing = true
             enableV3Signing = true
         }

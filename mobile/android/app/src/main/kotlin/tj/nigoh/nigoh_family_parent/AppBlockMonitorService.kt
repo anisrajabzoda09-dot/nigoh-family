@@ -581,6 +581,12 @@ class AppBlockMonitorService : Service() {
             "com.android.systemui",
             "com.android.settings",
             "com.google.android.permissioncontroller",
+            // Насбкунандаи Android ҳеҷ гоҳ баста намешавад — вагарна дар вақти хоб/дарс
+            // насб ё навсозии худи NIGOH нопурра мемонд.
+            "com.google.android.packageinstaller",
+            "com.android.packageinstaller",
+            "com.samsung.android.packageinstaller",
+            "com.miui.packageinstaller",
             "com.android.permissioncontroller"
         )
 
