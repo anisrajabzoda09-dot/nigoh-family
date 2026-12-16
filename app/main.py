@@ -22,6 +22,7 @@ from app.routers.mobile import router as mobile_router
 from app.routers.mobile_auth import router as mobile_auth_router
 from app.routers.mobile_family import router as mobile_family_router
 from app.routers.app_reviews import router as app_reviews_router
+from app.routers.coins import router as coins_router
 from app.routers.mobile_realtime import router as mobile_realtime_router
 from app.routers.download import router as download_router
 from app.routers.contact import router as contact_router
@@ -223,6 +224,7 @@ app.include_router(mobile_router)
 app.include_router(mobile_auth_router)
 app.include_router(mobile_family_router)
 app.include_router(app_reviews_router)
+app.include_router(coins_router)
 app.include_router(mobile_realtime_router)
 app.include_router(download_router)
 app.include_router(contact_router)

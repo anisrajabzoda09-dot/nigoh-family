@@ -252,7 +252,15 @@ def build_week(db: Session, child: Child, lang: str, now: Optional[datetime] = N
         ).all()
     )
     change = None if prev_total == 0 else round((total / prev_total - 1) * 100)
-    return {
+    # Рӯзҳое, ки телефон шаб (23:00–05:00) истифода шуд.
+    night_days = set()
+    for row in rows:
+        if row.last_used_at is None or not (row.minutes or 0):
+            continue
+        used = _aware_utc(row.last_used_at).astimezone(DUSHANBE)
+        if used.hour >= 23 or used.hour < 5:
+            night_days.add(row.usage_date)
+    week = {
         "child": {"id": child.id, "name": child.name},
         "from": start.isoformat(),
         "to": today.isoformat(),
@@ -270,7 +278,36 @@ def build_week(db: Session, child: Child, lang: str, now: Optional[datetime] = N
         "messages": messages,
         "new_apps": new_apps,
         "data_mb": round(data_bytes / 1_048_576),
+        "night_days": len(night_days),
     }
+    week["badges"] = badges_for(week)
+    week["suggested_coins"] = max(1, min(5, len(week["badges"]))) if total > 0 else 0
+    return week
+
+
+# Нишонаҳои ҳафта: ҳар кадом — дастоварди хурди фарзанд (матн дар барнома тарҷума мешавад).
+BADGES = ("early_sleep", "less_screen", "calm_day", "explorer", "in_touch", "steady")
+
+
+def badges_for(week: dict) -> list[str]:
+    """Нишонаҳое, ки фарзанд дар ин ҳафта гирифт (бе LLM, аз рақамҳои воқеӣ)."""
+
+    if week["total_minutes"] <= 0:
+        return []
+    out = []
+    if week.get("night_days", 0) == 0:
+        out.append("early_sleep")
+    if week["change_percent"] is not None and week["change_percent"] <= -10:
+        out.append("less_screen")
+    if week["best_day"] and week["best_day"]["minutes"] <= 60:
+        out.append("calm_day")
+    if week["km"] >= 10:
+        out.append("explorer")
+    if week["messages"] >= 15:
+        out.append("in_touch")
+    if week["new_apps"] == 0:
+        out.append("steady")
+    return out
 
 
 NOTE = {
