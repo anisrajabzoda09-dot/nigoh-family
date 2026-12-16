@@ -13,11 +13,11 @@ class Settings:
 
     PROJECT_NAME: str = "Нигоҳ — Сомонаи расмии муаррифӣ ва боргирии барнома"
     PROJECT_DESCRIPTION: str = "NIGOH Family Parental Control Platform"
-    APP_VERSION: str = "3.4.1"
-    APP_VERSION_CODE: int = 61
+    APP_VERSION: str = "3.5.0"
+    APP_VERSION_CODE: int = 62
     APP_RELEASE_NOTES: str = (
-        "Навсозӣ аз ҷои қатъшуда давом мекунад ва андозаи файл пеш аз насб санҷида мешавад; "
-        "«Ҳафтаи фарзанд» ва NIGOH AI-и фаъол аз 3.4.0."
+        "Coin-ҳо барои фарзанд (1 coin = 5 сомонӣ) ва нишонаҳои ҳафта; насби боэътимод бе хатои "
+        "«пакет недействителен»; навсозии ду баробар сабуктар; роҳнамои иҷозатҳо барои Samsung."
     )
     # Санаи охирини навсозии матни сайт (барои <lastmod> дар sitemap.xml).
     SITE_UPDATED: str = "2026-10-14"
@@ -134,6 +134,7 @@ class Settings:
     ]
 
     APK_CANDIDATES = [
+        "NIGOH_Family_Android_v3.5.0.apk",
         "NIGOH_Family_Android_v3.4.1.apk",
         "NIGOH_Family_Android_v3.4.0.apk",
         "NIGOH_Family_Android_v3.3.0.apk",

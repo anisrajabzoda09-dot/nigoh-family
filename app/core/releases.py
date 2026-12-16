@@ -3,9 +3,42 @@
 # Ҳар сабт: версия, сана (YYYY-MM-DD), сарлавҳаи кӯтоҳ ва рӯйхати тағйирот бо се забон.
 RELEASES = [
     {
+        "version": "3.5.0",
+        "date": "2026-12-16",
+        "highlight": True,
+        "title": {
+            "tg": "Coin-ҳо, нишонаҳои ҳафта ва насби боэътимод",
+            "ru": "Coin, значки недели и надёжная установка",
+            "en": "Coins, weekly badges and reliable installs",
+        },
+        "items": {
+            "tg": [
+                "Coin-ҳо: пас аз «Ҳафтаи фарзанд» волид 1–5 coin мукофот медиҳад (1 coin = 5 сомонӣ). Фарзанд дар телефонаш тавозун ва баробари сомониро мебинад.",
+                "Нишонаҳои ҳафта: «Хоби сарвақт», «Кам-экран», «Сайёҳ», «Дар тамос» ва дигар — NIGOH худаш аз рӯи ҳафта медиҳад ва шумораи coin-ро пешниҳод мекунад.",
+                "Хатои «пакет недействителен» ислоҳ шуд: ҳар версия суроғаи худро дорад ва боргирӣ ҳеҷ гоҳ ду версияро омехта намекунад.",
+                "Навсозии дохили барнома ду баробар сабуктар — танҳо барои протсессори телефони шумо (≈44 МБ ба ҷои ≈96 МБ).",
+                "Дар телефонҳои Samsung роҳнамои иҷозатҳо роҳи дақиқи менюҳои One UI-ро нишон медиҳад.",
+            ],
+            "ru": [
+                "Coin: после «Недели ребёнка» родитель даёт 1–5 coin (1 coin = 5 сомони). Ребёнок видит на телефоне баланс и сумму в сомони.",
+                "Значки недели: «Ранний сон», «Меньше экрана», «Путешественник», «На связи» и другие — NIGOH выдаёт их по итогам недели и советует, сколько coin дать.",
+                "Исправлена ошибка «пакет недействителен»: у каждой версии свой адрес, докачка никогда не смешивает две версии.",
+                "Обновление внутри приложения вдвое легче — только для процессора вашего телефона (≈44 МБ вместо ≈96 МБ).",
+                "На телефонах Samsung подсказки разрешений показывают точный путь в меню One UI.",
+            ],
+            "en": [
+                "Coins: after «Week of the child» a parent gives 1–5 coins (1 coin = 5 somoni). The child sees the balance and its value in somoni on their phone.",
+                "Weekly badges: Early sleeper, Less screen, Explorer, In touch and more — NIGOH awards them from the week and suggests how many coins to give.",
+                "Fixed the “invalid package” error: every version has its own address, so a resumed download never mixes two versions.",
+                "In-app updates are half the size — only for your phone's CPU (≈44 MB instead of ≈96 MB).",
+                "On Samsung phones the permission help shows the exact One UI menu path.",
+            ],
+        },
+    },
+    {
         "version": "3.4.1",
         "date": "2026-12-15",
-        "highlight": True,
+        "highlight": False,
         "title": {
             "tg": "Навсозии боэътимод дар интернети суст",
             "ru": "Надёжное обновление при медленном интернете",
