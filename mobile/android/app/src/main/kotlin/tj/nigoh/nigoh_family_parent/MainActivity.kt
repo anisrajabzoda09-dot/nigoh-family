@@ -26,7 +26,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.util.Base64
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
@@ -50,7 +50,7 @@ import kotlinx.coroutines.withContext
  * platform channel-ҳои Flutter-ро сабт мекунад, хидмати бастани барномаҳоро
  * оғоз менамояд ва кушодашавии занг, SOS ва паёмро ба Dart мерасонад.
  */
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterFragmentActivity() {
     /** Сабти муваққатии кушодашавиҳои автоматиро барои пешгирии такрор нигоҳ медорад. */
     companion object {
         /** Занг ё SOS-и аллакай расонидашударо бо elapsedRealtime нигоҳ медорад. */
@@ -102,6 +102,27 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         configureNotifyChannel(flutterEngine)
+        // Қулфи барнома: PIN ва изи ангушт.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "tj.nigoh/app_lock")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "status" -> result.success(mapOf(
+                        "isSet" to AppLock.isSet(this),
+                        "setAt" to AppLock.setAt(this),
+                        "biometric" to AppLock.biometricAvailable(this),
+                    ))
+                    "setPin" -> result.success(AppLock.setPin(this, call.argument<String>("pin").orEmpty()))
+                    "verify" -> result.success(AppLock.verify(this, call.argument<String>("pin").orEmpty()))
+                    "clear" -> { AppLock.clear(this); result.success(true) }
+                    "authenticate" -> AppLock.authenticate(
+                        this,
+                        call.argument<String>("title") ?: "NIGOH Family",
+                        call.argument<String>("subtitle") ?: "",
+                        call.argument<String>("cancel") ?: "PIN",
+                    ) { ok -> result.success(ok) }
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
