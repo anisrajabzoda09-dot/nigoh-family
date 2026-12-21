@@ -1,8 +1,11 @@
 // Файл: chat-и волид ва фарзанд.
 
 import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../core/api.dart';
 import '../../core/models.dart';
@@ -10,6 +13,7 @@ import '../../core/session.dart';
 import '../../ui/avatar.dart';
 import '../../ui/widgets.dart';
 import '../call/call_screen.dart';
+import 'chat_media.dart';
 import '../../l10n/l10n.dart';
 
 /// Қимати chatCallText-ро барои chat-и волид ва фарзанд нигоҳ медорад.
@@ -46,9 +50,16 @@ class ChatScreen extends StatefulWidget {
 
 /// Pending додаҳо ва рафтори чати волид ва фарзанд-ро ифода мекунад.
 class _Pending {
-  _Pending(this.content, this.type);
+  _Pending(this.content, this.type, {this.bytes, this.path, this.seconds = 0});
   final String content;
   final String type;
+
+  /// Акси интихобшуда (барои type == image).
+  final Uint8List? bytes;
+
+  /// Файли сабтшудаи овоз (барои type == voice).
+  final String? path;
+  final int seconds;
   bool failed = false;
 }
 
@@ -65,6 +76,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   String? _loadError;
   int _lastId = 0;
   bool _markedOnce = false;
+  bool _recording = false;
 
   /// Қимати ҳисобшудаи api-ро аз ҳолати ҷорӣ бармегардонад.
   NigohApi get _api => SessionScope.read(context).api;
@@ -232,6 +244,41 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     await _deliver(pending);
   }
 
+  Future<void> _queue(_Pending pending) async {
+    setState(() => _pending.add(pending));
+    _scrollToBottom(force: true);
+    if (!_sending) await _deliver(pending);
+  }
+
+  /// «+»: акс аз камера ё галерея, ё стикер.
+  Future<void> _attach() async {
+    final choice = await showAttachSheet(context);
+    if (!mounted || choice == null) return;
+    if (choice == 'sticker') {
+      final sticker = await showStickerSheet(context);
+      if (sticker != null && mounted) await _queue(_Pending(sticker, 'sticker'));
+      return;
+    }
+    try {
+      final bytes = await pickChatPhoto(choice == 'camera' ? ImageSource.camera : ImageSource.gallery);
+      if (bytes != null && mounted) await _queue(_Pending('', 'image', bytes: bytes));
+    } catch (e) {
+      if (mounted) showMessage(context, tr('Сурат интихоб нашуд'), error: true);
+    }
+  }
+
+  Future<void> _startVoice() async {
+    if (!await VoiceService.ensurePermission()) {
+      if (mounted) showMessage(context, tr('Барои паёми овозӣ ба микрофон иҷозат диҳед'), error: true);
+      return;
+    }
+    if (await VoiceService.start()) {
+      if (mounted) setState(() => _recording = true);
+    } else if (mounted) {
+      showMessage(context, tr('Микрофон кор накард'), error: true);
+    }
+  }
+
   /// retry мантиқи зарурии chat-и волид ва фарзандро иҷро мекунад.
   Future<void> _retry(_Pending pending) async {
     if (_sending) return;
@@ -243,11 +290,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   Future<void> _deliver(_Pending pending) async {
     setState(() => _sending = true);
     try {
-      final data = await _api.sendChat(
-        widget.childId,
-        pending.content,
-        messageType: pending.type,
-      );
+      final data = switch (pending.type) {
+        'image' => await _api.uploadChatMedia(widget.childId, kind: 'image', bytes: pending.bytes!),
+        'voice' => await _api.uploadChatMedia(
+          widget.childId,
+          kind: 'voice',
+          bytes: await File(pending.path!).readAsBytes(),
+          durationSec: pending.seconds,
+        ),
+        _ => await _api.sendChat(widget.childId, pending.content, messageType: pending.type),
+      };
       if (!mounted) return;
       final raw = data['message'];
       setState(() {
@@ -319,11 +371,28 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           ),
           if (myRole == 'child')
             _QuickReplies(enabled: !_sending, onTap: (text) => _sendText(text)),
-          _InputBar(
-            controller: _input,
-            canSend: _input.text.trim().isNotEmpty && !_sending,
-            onSend: _send,
-          ),
+          if (_recording)
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(4, 8, 8, 8),
+                child: VoiceRecorderBar(
+                  onCancel: () => setState(() => _recording = false),
+                  onDone: (path, seconds) {
+                    setState(() => _recording = false);
+                    _queue(_Pending('', 'voice', path: path, seconds: seconds));
+                  },
+                ),
+              ),
+            )
+          else
+            _InputBar(
+              controller: _input,
+              canSend: _input.text.trim().isNotEmpty && !_sending,
+              onSend: _send,
+              onAttach: _sending ? null : _attach,
+              onMic: _sending ? null : _startVoice,
+            ),
         ],
       ),
     );
@@ -387,6 +456,33 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               time: time,
               read: read,
             ),
+            'image' => _Bubble(
+              text: '',
+              mine: mine,
+              time: time,
+              read: read,
+              custom: ChatImageBubble(mine: mine, api: _api, childId: widget.childId, name: m.mediaName ?? ''),
+            ),
+            'voice' => _Bubble(
+              text: '',
+              mine: mine,
+              time: time,
+              read: read,
+              custom: ChatVoiceBubble(
+                mine: mine,
+                seconds: m.durationSec,
+                api: _api,
+                childId: widget.childId,
+                name: m.mediaName ?? '',
+              ),
+            ),
+            'sticker' => _Bubble(
+              text: '',
+              mine: mine,
+              time: time,
+              read: read,
+              custom: ChatStickerBubble(sticker: m.content),
+            ),
             _ => _Bubble(text: m.content, mine: mine, time: time, read: read),
           },
         ),
@@ -404,6 +500,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             pending: !p.failed,
             failed: p.failed,
             onRetry: () => _retry(p),
+            custom: switch (p.type) {
+              'image' => ChatImageBubble(mine: true, localBytes: p.bytes),
+              'voice' => ChatVoiceBubble(mine: true, seconds: p.seconds, localPath: p.path),
+              'sticker' => ChatStickerBubble(sticker: p.content),
+              _ => null,
+            },
           ),
         ),
       );
@@ -542,11 +644,15 @@ class _Bubble extends StatelessWidget {
     this.pending = false,
     this.failed = false,
     this.onRetry,
+    this.custom,
   });
 
   final String text;
   final bool mine;
   final String time;
+
+  /// Акс, овоз ё стикер ба ҷои матн.
+  final Widget? custom;
 
   /// Қимати read-ро барои chat-и волид ва фарзанд нигоҳ медорад.
   final bool read;
@@ -560,7 +666,9 @@ class _Bubble extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final bg = mine ? scheme.primary : scheme.surfaceContainerHighest;
     final fg = mine ? scheme.onPrimary : scheme.onSurface;
-    final bubble = Container(
+    final bubble = custom != null
+        ? Opacity(opacity: pending || failed ? .7 : 1, child: custom)
+        : Container(
       constraints: BoxConstraints(
         maxWidth: MediaQuery.sizeOf(context).width * .76,
       ),
@@ -863,11 +971,15 @@ class _InputBar extends StatelessWidget {
     required this.controller,
     required this.canSend,
     required this.onSend,
+    this.onAttach,
+    this.onMic,
   });
 
   final TextEditingController controller;
   final bool canSend;
   final VoidCallback onSend;
+  final VoidCallback? onAttach;
+  final VoidCallback? onMic;
 
   /// Widget-и InputBar-ро барои чат байни волид ва фарзанд месозад.
   @override
@@ -876,13 +988,19 @@ class _InputBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+        padding: const EdgeInsets.fromLTRB(4, 8, 8, 8),
         decoration: BoxDecoration(
           color: scheme.surface,
           border: Border(top: BorderSide(color: scheme.outlineVariant)),
         ),
         child: Row(
           children: [
+            IconButton(
+              key: const ValueKey('chat-attach'),
+              tooltip: tr('Сурат ё стикер'),
+              onPressed: onAttach,
+              icon: const Icon(Icons.add_circle_outline_rounded),
+            ),
             Expanded(
               child: TextField(
                 controller: controller,
@@ -905,13 +1023,20 @@ class _InputBar extends StatelessWidget {
                   (MediaQuery.maybeOf(context)?.disableAnimations ?? false)
                   ? Duration.zero
                   : const Duration(milliseconds: 180),
-              scale: canSend ? 1 : .88,
+              scale: canSend || (controller.text.trim().isEmpty && onMic != null) ? 1 : .88,
               curve: Curves.easeOutBack,
-              child: IconButton.filled(
-                tooltip: tr('Фиристодан'),
-                onPressed: canSend ? onSend : null,
-                icon: const Icon(Icons.send_rounded),
-              ),
+              child: controller.text.trim().isEmpty && onMic != null
+                  ? IconButton.filled(
+                      key: const ValueKey('chat-mic'),
+                      tooltip: tr('Паёми овозӣ'),
+                      onPressed: onMic,
+                      icon: const Icon(Icons.mic_rounded),
+                    )
+                  : IconButton.filled(
+                      tooltip: tr('Фиристодан'),
+                      onPressed: canSend ? onSend : null,
+                      icon: const Icon(Icons.send_rounded),
+                    ),
             ),
           ],
         ),

@@ -137,10 +137,9 @@ void main() {
     tester,
   ) async {
     await pumpChat(tester, MockClient((_) async => json({'messages': []})));
-    final button = tester.widget<IconButton>(
-      find.widgetWithIcon(IconButton, Icons.send_rounded),
-    );
-    expect(button.onPressed, isNull);
+    // Холӣ: ба ҷои «фиристодан» тугмаи паёми овозӣ.
+    expect(find.widgetWithIcon(IconButton, Icons.send_rounded), findsNothing);
+    expect(find.byKey(const ValueKey('chat-mic')), findsOneWidget);
     await unmount(tester);
   });
 
