@@ -41,6 +41,7 @@ class Child(Base):
     low_battery_notified = Column(Integer, default=0)
     offline_notified = Column(Integer, default=0)
     block_adult_content = Column(Integer, default=1)
+    app_lock_reset_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, server_default=func.now())
 
     def to_dict(self):

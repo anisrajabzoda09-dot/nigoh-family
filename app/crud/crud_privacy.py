@@ -44,6 +44,9 @@ def purge_child_history(db: Session, child_id: int) -> None:
         db.query(CallSignal).filter(CallSignal.call_id.in_(call_ids)).delete(synchronize_session=False)
     for model in (CallSession, LocationPoint, ChatMessage, SafeRoute, SafePlace, FamilyEvent, AppExtensionRequest):
         db.query(model).filter(model.child_id == child_id).delete(synchronize_session=False)
+    # Акс ва овозҳои чат низ.
+    from app.routers.chat_media import purge_media
+    purge_media(child_id)
 
 
 def delete_child_data(db: Session, child_id: int) -> None:

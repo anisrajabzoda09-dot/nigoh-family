@@ -197,5 +197,5 @@ class MobileChatRequest(BaseModel):
     """Маълумоти `MobileChatRequest`-ро барои санҷиш ва коркарди request нигоҳ медорад."""
 
     content: str = Field(..., min_length=1, max_length=4_000)
-    message_type: str = Field(default="text", pattern="^(text|voice|urgent|call)$")
+    message_type: str = Field(default="text", pattern="^(text|voice|urgent|call|sticker)$")
     duration_sec: int = Field(default=0, ge=0, le=3_600)

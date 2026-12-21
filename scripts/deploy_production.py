@@ -170,7 +170,7 @@ def deploy() -> None:
     try:
         # App code, templates and static files. -L uploads the APKs behind the
         # downloads symlink. The live database and backups stay on the server.
-        run(f'rsync -azL --exclude "__pycache__" --exclude "*.pyc" --exclude "nigoh.db" '
+        run(f'rsync -azL --exclude "__pycache__" --exclude "*.pyc" --exclude "nigoh.db" --exclude "data/chat_media" '
             f'--exclude "*.bak" --partial --timeout=180 -e "{SSH_OPTS}" app/ {target}:{REMOTE_PATH}/app/', env, attempts=3)
         run(f'rsync -az -e "{SSH_OPTS}" requirements.txt TECH_STACK.md {target}:{REMOTE_PATH}/', env)
         run(f'rsync -az -e "{SSH_OPTS}" deploy/ {target}:{REMOTE_PATH}/deploy/', env)

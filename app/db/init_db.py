@@ -113,6 +113,7 @@ def init_db():
             ("low_battery_notified", "INTEGER DEFAULT 0"),
             ("offline_notified", "INTEGER DEFAULT 0"),
             ("seen_at", "DATETIME"),
+            ("app_lock_reset_at", "DATETIME"),
         ):
             if column not in cols:
                 conn.execute(text(f"ALTER TABLE children ADD COLUMN {column} {ddl}"))
