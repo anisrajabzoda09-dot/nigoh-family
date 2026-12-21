@@ -390,10 +390,17 @@ class ChatMessage {
     required this.content,
     this.createdAt,
     this.isRead = false,
+    this.durationSec = 0,
   });
 
   /// Қимати isRead-ро барои model-ҳои додаҳои фарзанд, қоидаҳо, chat ва ҷойгиршавӣ нигоҳ медорад.
   final bool isRead;
+
+  /// Дарозии паёми овозӣ (сония).
+  final int durationSec;
+
+  /// Номи файли акс ё овоз дар сервер (`media:<ном>`), ё null.
+  String? get mediaName => content.startsWith('media:') ? content.substring(6) : null;
   final int id;
   final String senderRole;
   final String senderName;
@@ -410,6 +417,7 @@ class ChatMessage {
     content: j['content']?.toString() ?? '',
     createdAt: parseServerTime(j['created_at']),
     isRead: j['is_read'] == true || j['is_read'] == 1,
+    durationSec: (j['duration_sec'] as num?)?.toInt() ?? 0,
   );
 }
 
