@@ -1082,8 +1082,20 @@ class _ChildCard extends StatelessWidget {
                     tooltip: tr('Бештар'),
                     onSelected: (value) {
                       if (value == 'remove') onRemove();
+                      if (value == 'unlock') resetChildAppLock(context, child);
                     },
                     itemBuilder: (_) => [
+                      if (child.paired)
+                        PopupMenuItem(
+                          value: 'unlock',
+                          child: Row(
+                            children: [
+                              Icon(Icons.lock_reset_rounded, size: 18, color: scheme.primary),
+                              const SizedBox(width: 10),
+                              Flexible(child: Text(tr('Рамзи барномаи фарзандро бекор кардан'))),
+                            ],
+                          ),
+                        ),
                       PopupMenuItem(
                         value: 'remove',
                         child: Row(
@@ -1697,4 +1709,32 @@ String greetingFor(DateTime now, String name) {
       : evening
       ? tr('Шом ба хайр, {name}!', args)
       : tr('Шаби хуш, {name}!', args);
+}
+
+/// Волид рамзи қулфи NIGOH-ро дар телефони фарзанд бекор мекунад (агар фарзанд онро фаромӯш карда бошад).
+Future<void> resetChildAppLock(BuildContext context, FamilyChild child) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final api = SessionScope.read(context).api;
+  final yes = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      icon: const Icon(Icons.lock_reset_rounded, size: 36),
+      title: Text(tr('Рамзи барномаи фарзандро бекор кардан')),
+      content: Text(tr(
+        'NIGOH дар телефони {name} бе рамз кушода мешавад. Баъд {name} метавонад рамзи нав гузорад.',
+        {'name': child.name},
+      )),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(tr('Бекор'))),
+        FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(tr('Бекор кардан'))),
+      ],
+    ),
+  );
+  if (yes != true) return;
+  try {
+    await api.appLockReset(child.id);
+    messenger.showSnackBar(SnackBar(content: Text(tr('Рамз бекор шуд. Телефони фарзанд дар чанд сония кушода мешавад.'))));
+  } catch (error) {
+    messenger.showSnackBar(SnackBar(content: Text(error.toString())));
+  }
 }

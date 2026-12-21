@@ -16,6 +16,7 @@ import '../../ui/nigoh_design.dart';
 import '../../ui/day_night_switch.dart';
 import '../../ui/widgets.dart';
 import '../../ui/coach_guide.dart';
+import 'app_lock.dart';
 import 'app_update.dart';
 import 'review_prompt.dart';
 import 'parent_pin.dart';
@@ -316,6 +317,15 @@ class _SettingsScreenState extends State<SettingsScreen>
                     ),
                   ),
                   onTap: pinError != null ? loadPin : editPin,
+                ),
+                const Divider(height: 1),
+                _Tile(
+                  key: const ValueKey('settings-app-lock'),
+                  icon: Icons.fingerprint_rounded,
+                  color: NigohDesign.blue,
+                  title: tr('Қулфи барнома'),
+                  subtitle: tr('Рамз ва изи ангушт ҳангоми кушодан'),
+                  onTap: () => AppLockSettingsScreen.open(context),
                 ),
                 const Divider(height: 1),
                 _Tile(
