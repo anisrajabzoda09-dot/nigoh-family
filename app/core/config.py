@@ -19,6 +19,12 @@ class Settings:
         "Насби боэътимод: имзои v1+v2+v3 ва NIGOH дигар экрани насбро намебандад; "
         "coin-ҳо, нишонаҳои ҳафта ва роҳнамои «Ограниченные настройки» аз 3.5.0."
     )
+    # «Дар бораи барнома» дар телефон: маълумоти кӯтоҳ дар бораи муаллиф (бе навсозии APK иваз мешавад,
+    # ё бо тағйирёбандаҳои муҳит NIGOH_DEV_NAME / NIGOH_DEV_CITY / NIGOH_DEV_SINCE).
+    DEVELOPER_NAME: str = os.getenv("NIGOH_DEV_NAME", "Мунис Раҷабзода")
+    DEVELOPER_CITY: str = os.getenv("NIGOH_DEV_CITY", "Душанбе, Тоҷикистон")
+    DEVELOPER_SINCE: str = os.getenv("NIGOH_DEV_SINCE", "2026-09")
+
     # Санаи охирини навсозии матни сайт (барои <lastmod> дар sitemap.xml).
     SITE_UPDATED: str = "2026-10-14"
 
