@@ -99,6 +99,8 @@ class MainActivity : FlutterFragmentActivity() {
     /**
      * Channel-ҳои навсозӣ, идораи дастгоҳ, package event ва огоҳиномаро бо handler-ҳояшон сабт мекунад.
      */
+    private var voiceNotes: VoiceNotes? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         configureNotifyChannel(flutterEngine)
@@ -123,6 +125,14 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // Паёмҳои овозии чат.
+        val voiceChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "tj.nigoh/voice")
+        voiceNotes = VoiceNotes(this, voiceChannel)
+        voiceChannel.setMethodCallHandler { call, result ->
+            @Suppress("UNCHECKED_CAST")
+            val args = (call.arguments as? Map<String, Any?>) ?: emptyMap()
+            voiceNotes?.handle(call.method, args, result) ?: result.notImplemented()
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -840,6 +850,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     /** Кори background-ро қатъ ва package receiver-ро хориҷ мекунад. */
     override fun onDestroy() {
+        voiceNotes?.dispose()
         NotifyService.flutterListener = null
         activityScope.cancel()
         unregisterPackageReceiver()
