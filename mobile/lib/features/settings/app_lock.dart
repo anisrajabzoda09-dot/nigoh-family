@@ -48,7 +48,9 @@ class AppLockService {
       final at = (raw['setAt'] as num?)?.toInt() ?? 0;
       return AppLockStatus(
         isSet: raw['isSet'] == true,
-        setAt: at > 0 ? DateTime.fromMillisecondsSinceEpoch(at, isUtc: true) : null,
+        setAt: at > 0
+            ? DateTime.fromMillisecondsSinceEpoch(at, isUtc: true)
+            : null,
         biometric: raw['biometric'] == true,
       );
     } catch (_) {
@@ -58,7 +60,8 @@ class AppLockService {
 
   static Future<bool> setPin(String pin) async {
     try {
-      final ok = await _channel.invokeMethod<bool>('setPin', {'pin': pin}) == true;
+      final ok =
+          await _channel.invokeMethod<bool>('setPin', {'pin': pin}) == true;
       if (ok) changed.value++;
       return ok;
     } catch (_) {
@@ -68,13 +71,17 @@ class AppLockService {
 
   static Future<AppLockCheck> verify(String pin) async {
     try {
-      final raw = await _channel.invokeMapMethod<String, Object?>('verify', {'pin': pin});
+      final raw = await _channel.invokeMapMethod<String, Object?>('verify', {
+        'pin': pin,
+      });
       if (raw == null) return const AppLockCheck(ok: false);
       if (raw['ok'] == true) return const AppLockCheck(ok: true);
       return AppLockCheck(
         ok: false,
         left: (raw['left'] as num?)?.toInt(),
-        lockedSeconds: raw['error'] == 'locked' ? (raw['seconds'] as num?)?.toInt() ?? 30 : null,
+        lockedSeconds: raw['error'] == 'locked'
+            ? (raw['seconds'] as num?)?.toInt() ?? 30
+            : null,
       );
     } catch (_) {
       return const AppLockCheck(ok: false);
@@ -120,7 +127,11 @@ class AppLockService {
 
 /// Тамоми барномаро мепӯшонад: ҳангоми оғоз ва пас аз 30 сония дар замина будан рамз мепурсад.
 class AppLockGate extends StatefulWidget {
-  const AppLockGate({super.key, required this.child, this.grace = const Duration(seconds: 30)});
+  const AppLockGate({
+    super.key,
+    required this.child,
+    this.grace = const Duration(seconds: 30),
+  });
   final Widget child;
 
   /// Агар барнома камтар аз ин вақт дар замина бошад (интихоби сурат, иҷозатҳо), рамз пурсида намешавад.
@@ -164,7 +175,8 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
       pausedAt ??= DateTime.now();
     } else if (state == AppLifecycleState.resumed) {
       final since = pausedAt;
@@ -183,7 +195,10 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
       textDirection: TextDirection.ltr,
       children: [
         // Барнома дар зери қулф кор мекунад (паёмҳо ва ҷойгиршавӣ қатъ намешаванд), вале дида намешавад.
-        Offstage(offstage: show, child: TickerMode(enabled: !show, child: widget.child)),
+        Offstage(
+          offstage: show,
+          child: TickerMode(enabled: !show, child: widget.child),
+        ),
         if (show)
           Positioned.fill(
             child: AppLockScreen(
@@ -200,7 +215,12 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
 
 /// Экрани қулф: логотип, 4 нуқта, клавиатураи худӣ, изи ангушт ва «фаромӯш кардед?».
 class AppLockScreen extends StatefulWidget {
-  const AppLockScreen({super.key, required this.status, required this.session, required this.onUnlocked});
+  const AppLockScreen({
+    super.key,
+    required this.status,
+    required this.session,
+    required this.onUnlocked,
+  });
   final AppLockStatus status;
   final Session session;
   final VoidCallback onUnlocked;
@@ -262,7 +282,9 @@ class _AppLockScreenState extends State<AppLockScreen> {
     HapticFeedback.heavyImpact();
     if (result.lockedSeconds != null) {
       _startCountdown(result.lockedSeconds!);
-      return tr('Хеле бисёр хато. {sec} сония интизор шавед.', {'sec': result.lockedSeconds});
+      return tr('Хеле бисёр хато. {sec} сония интизор шавед.', {
+        'sec': result.lockedSeconds,
+      });
     }
     if (result.left != null) {
       return tr('Рамз нодуруст аст. Боз {n} кӯшиш.', {'n': result.left});
@@ -296,7 +318,9 @@ class _AppLockScreenState extends State<AppLockScreen> {
     });
     final id = await _childId();
     if (id == null) {
-      setState(() => forgotError = tr('Телефон ҳоло бо волидайн пайваст нест.'));
+      setState(
+        () => forgotError = tr('Телефон ҳоло бо волидайн пайваст нест.'),
+      );
       return;
     }
     try {
@@ -332,9 +356,17 @@ class _AppLockScreenState extends State<AppLockScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final name = (widget.session.user?['full_name'] ?? '').toString().trim().split(' ').first;
+    final name = (widget.session.user?['full_name'] ?? '')
+        .toString()
+        .trim()
+        .split(' ')
+        .first;
     return Theme(
-      data: ThemeData(brightness: Brightness.dark, useMaterial3: true, colorSchemeSeed: NigohDesign.blue),
+      data: ThemeData(
+        brightness: Brightness.dark,
+        useMaterial3: true,
+        colorSchemeSeed: NigohDesign.blue,
+      ),
       child: Material(
         color: const Color(0xFF0F1630),
         child: DecoratedBox(
@@ -368,15 +400,24 @@ class _AppLockScreenState extends State<AppLockScreen> {
               const _LockLogo(),
               const SizedBox(height: 18),
               Text(
-                name.isEmpty ? tr('Хуш омадед') : tr('Салом, {name}!', {'name': name}),
-                style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
+                name.isEmpty
+                    ? tr('Хуш омадед')
+                    : tr('Салом, {name}!', {'name': name}),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(height: 6),
               Text(
                 lockedFor != null
                     ? tr('{sec} сония интизор шавед', {'sec': lockedFor})
                     : tr('Рамзи NIGOH-ро ворид кунед'),
-                style: TextStyle(color: Colors.white.withValues(alpha: .72), fontSize: 14.5),
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: .72),
+                  fontSize: 14.5,
+                ),
               ),
             ],
           ),
@@ -385,10 +426,14 @@ class _AppLockScreenState extends State<AppLockScreen> {
           onBiometric: bioOn ? _bio : null,
           footer: TextButton(
             key: const ValueKey('app-lock-forgot'),
-            onPressed: () => isChild ? _sendForgot() : setState(() => forgot = true),
+            onPressed: () =>
+                isChild ? _sendForgot() : setState(() => forgot = true),
             child: Text(
               tr('Рамзро фаромӯш кардед?'),
-              style: TextStyle(color: Colors.white.withValues(alpha: .85), fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: .85),
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),
@@ -413,7 +458,9 @@ class _AppLockScreenState extends State<AppLockScreen> {
                 color: Colors.white.withValues(alpha: .1),
               ),
               child: Icon(
-                isChild ? Icons.family_restroom_rounded : Icons.lock_reset_rounded,
+                isChild
+                    ? Icons.family_restroom_rounded
+                    : Icons.lock_reset_rounded,
                 color: Colors.white,
                 size: 42,
               ),
@@ -421,29 +468,51 @@ class _AppLockScreenState extends State<AppLockScreen> {
             const SizedBox(height: 20),
             Text(
               isChild
-                  ? (waiting ? tr('Ба волидайн хабар рафт') : tr('Ба волидайн хабар медиҳем…'))
+                  ? (waiting
+                        ? tr('Ба волидайн хабар рафт')
+                        : tr('Ба волидайн хабар медиҳем…'))
                   : tr('Рамзро бекор кардан'),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 21,
+                fontWeight: FontWeight.w800,
+              ),
             ),
             const SizedBox(height: 10),
             Text(
               forgotError ??
                   (isChild
-                      ? tr('Вақте ки волидайн дар телефони худ «Рамзи барномаро бекор кардан»-ро пахш кунанд, NIGOH худаш кушода мешавад.')
-                      : tr('Аз ҳисоб бароед ва бо почта ё Google аз нав ворид шавед. Рамз бекор мешавад, ҳамаи маълумот боқӣ мемонад.')),
+                      ? tr(
+                          'Вақте ки волидайн дар телефони худ «Рамзи барномаро бекор кардан»-ро пахш кунанд, NIGOH худаш кушода мешавад.',
+                        )
+                      : tr(
+                          'Аз ҳисоб бароед ва бо почта ё Google аз нав ворид шавед. Рамз бекор мешавад, ҳамаи маълумот боқӣ мемонад.',
+                        )),
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: forgotError != null ? const Color(0xFFFFB4AB) : Colors.white.withValues(alpha: .78),
+                color: forgotError != null
+                    ? const Color(0xFFFFB4AB)
+                    : Colors.white.withValues(alpha: .78),
                 fontSize: 14.5,
                 height: 1.45,
               ),
             ),
             const SizedBox(height: 26),
             if (waiting)
-              const SizedBox(width: 30, height: 30, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white)),
+              const SizedBox(
+                width: 30,
+                height: 30,
+                child: CircularProgressIndicator(
+                  strokeWidth: 3,
+                  color: Colors.white,
+                ),
+              ),
             if (isChild && forgotError != null)
-              FilledButton(onPressed: _sendForgot, child: Text(tr('Аз нав кӯшиш кардан'))),
+              FilledButton(
+                onPressed: _sendForgot,
+                child: Text(tr('Аз нав кӯшиш кардан')),
+              ),
             if (!isChild)
               FilledButton.icon(
                 key: const ValueKey('app-lock-relogin'),
@@ -457,7 +526,10 @@ class _AppLockScreenState extends State<AppLockScreen> {
                 poll?.cancel();
                 setState(() => forgot = false);
               },
-              child: Text(tr('Ман рамзро ёд овардам'), style: const TextStyle(color: Colors.white)),
+              child: Text(
+                tr('Ман рамзро ёд овардам'),
+                style: const TextStyle(color: Colors.white),
+              ),
             ),
           ],
         ),
@@ -475,8 +547,16 @@ class _LockLogo extends StatelessWidget {
     height: 76,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      gradient: const LinearGradient(colors: [Color(0xFF6C7BFF), Color(0xFF38A5FF)]),
-      boxShadow: [BoxShadow(color: const Color(0xFF4357E0).withValues(alpha: .55), blurRadius: 28, spreadRadius: 2)],
+      gradient: const LinearGradient(
+        colors: [Color(0xFF6C7BFF), Color(0xFF38A5FF)],
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: const Color(0xFF4357E0).withValues(alpha: .55),
+          blurRadius: 28,
+          spreadRadius: 2,
+        ),
+      ],
     ),
     child: const Icon(Icons.shield_moon_rounded, color: Colors.white, size: 38),
   );
@@ -559,8 +639,12 @@ class PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final fg = widget.dark ? Colors.white : Theme.of(context).colorScheme.onSurface;
-    final errColor = widget.dark ? const Color(0xFFFFB4AB) : Theme.of(context).colorScheme.error;
+    final fg = widget.dark
+        ? Colors.white
+        : Theme.of(context).colorScheme.onSurface;
+    final errColor = widget.dark
+        ? const Color(0xFFFFB4AB)
+        : Theme.of(context).colorScheme.error;
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 28, 24, 12),
       child: Column(
@@ -570,7 +654,10 @@ class PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
           AnimatedBuilder(
             animation: shake,
             builder: (_, child) => Transform.translate(
-              offset: Offset(math.sin(shake.value * math.pi * 6) * 14 * (1 - shake.value), 0),
+              offset: Offset(
+                math.sin(shake.value * math.pi * 6) * 14 * (1 - shake.value),
+                0,
+              ),
               child: child,
             ),
             child: Row(
@@ -591,7 +678,12 @@ class PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
                           : i < pin.length
                           ? fg
                           : Colors.transparent,
-                      border: Border.all(color: error != null ? errColor : fg.withValues(alpha: .6), width: 2),
+                      border: Border.all(
+                        color: error != null
+                            ? errColor
+                            : fg.withValues(alpha: .6),
+                        width: 2,
+                      ),
                     ),
                   ),
               ],
@@ -606,7 +698,11 @@ class PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
                 child: Text(
                   error ?? '',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: errColor, fontSize: 13.5, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: errColor,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
@@ -620,7 +716,15 @@ class PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
                   ['4', '5', '6'],
                   ['7', '8', '9'],
                 ])
-                  _row([for (final d in row) _Key(label: d, fg: fg, dark: widget.dark, onTap: () => _tap(d))]),
+                  _row([
+                    for (final d in row)
+                      _Key(
+                        label: d,
+                        fg: fg,
+                        dark: widget.dark,
+                        onTap: () => _tap(d),
+                      ),
+                  ]),
                 _row([
                   widget.onBiometric == null
                       ? const SizedBox(width: 76, height: 76)
@@ -633,7 +737,12 @@ class PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
                           semantic: tr('Изи ангушт'),
                           onTap: widget.onBiometric!,
                         ),
-                  _Key(label: '0', fg: fg, dark: widget.dark, onTap: () => _tap('0')),
+                  _Key(
+                    label: '0',
+                    fg: fg,
+                    dark: widget.dark,
+                    onTap: () => _tap('0'),
+                  ),
                   _Key(
                     key: const ValueKey('pin-back'),
                     icon: Icons.backspace_outlined,
@@ -656,7 +765,10 @@ class PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
 
   Widget _row(List<Widget> keys) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 7),
-    child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: keys),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: keys,
+    ),
   );
 }
 
@@ -688,7 +800,9 @@ class _KeyState extends State<_Key> {
 
   @override
   Widget build(BuildContext context) {
-    final base = widget.dark ? Colors.white : Theme.of(context).colorScheme.primary;
+    final base = widget.dark
+        ? Colors.white
+        : Theme.of(context).colorScheme.primary;
     return Semantics(
       button: true,
       label: widget.semantic ?? widget.label,
@@ -710,15 +824,30 @@ class _KeyState extends State<_Key> {
               shape: BoxShape.circle,
               color: widget.plain
                   ? (down ? base.withValues(alpha: .12) : Colors.transparent)
-                  : base.withValues(alpha: down ? .26 : (widget.dark ? .09 : .08)),
-              border: widget.plain ? null : Border.all(color: base.withValues(alpha: widget.dark ? .14 : .12)),
+                  : base.withValues(
+                      alpha: down ? .26 : (widget.dark ? .09 : .08),
+                    ),
+              border: widget.plain
+                  ? null
+                  : Border.all(
+                      color: base.withValues(alpha: widget.dark ? .14 : .12),
+                    ),
             ),
             alignment: Alignment.center,
             child: widget.icon != null
-                ? Icon(widget.icon, color: widget.fg, size: widget.icon == Icons.fingerprint_rounded ? 38 : 26)
+                ? Icon(
+                    widget.icon,
+                    color: widget.fg,
+                    size: widget.icon == Icons.fingerprint_rounded ? 38 : 26,
+                  )
                 : Text(
                     widget.label!,
-                    style: TextStyle(color: widget.fg, fontSize: 30, fontWeight: FontWeight.w600, height: 1),
+                    style: TextStyle(
+                      color: widget.fg,
+                      fontSize: 30,
+                      fontWeight: FontWeight.w600,
+                      height: 1,
+                    ),
                   ),
           ),
         ),
@@ -765,20 +894,28 @@ class _AppLockSettingsScreenState extends State<AppLockSettingsScreen> {
     if (ok == true) {
       await load();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Қулфи барнома фаъол шуд'))));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(tr('Қулфи барнома фаъол шуд'))));
       }
     }
   }
 
   Future<void> disable() async {
-    final ok = await PinVerifyScreen.open(context, title: tr('Рамзи ҷориро ворид кунед'));
+    final ok = await PinVerifyScreen.open(
+      context,
+      title: tr('Рамзи ҷориро ворид кунед'),
+    );
     if (ok != true) return;
     await AppLockService.clear();
     await load();
   }
 
   Future<void> change() async {
-    final ok = await PinVerifyScreen.open(context, title: tr('Рамзи ҷориро ворид кунед'));
+    final ok = await PinVerifyScreen.open(
+      context,
+      title: tr('Рамзи ҷориро ворид кунед'),
+    );
     if (ok != true || !mounted) return;
     if (await PinSetupScreen.open(context) == true) await load();
   }
@@ -798,16 +935,27 @@ class _AppLockSettingsScreenState extends State<AppLockSettingsScreen> {
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(22),
-                    gradient: const LinearGradient(colors: [Color(0xFF26338F), Color(0xFF4357E0)]),
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF26338F), Color(0xFF4357E0)],
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.shield_moon_rounded, color: Colors.white, size: 40),
+                      const Icon(
+                        Icons.shield_moon_rounded,
+                        color: Colors.white,
+                        size: 40,
+                      ),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Text(
-                          tr('Ҳангоми кушодани NIGOH рамзи 4-рақама ё изи ангушт пурсида мешавад. Касе бе шумо барномаро кушода наметавонад.'),
-                          style: const TextStyle(color: Colors.white, height: 1.4),
+                          tr(
+                            'Ҳангоми кушодани NIGOH рамзи 4-рақама ё изи ангушт пурсида мешавад. Касе бе шумо барномаро кушода наметавонад.',
+                          ),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            height: 1.4,
+                          ),
                         ),
                       ),
                     ],
@@ -824,7 +972,9 @@ class _AppLockSettingsScreenState extends State<AppLockSettingsScreen> {
                         onChanged: (on) => on ? enable() : disable(),
                         secondary: const Icon(Icons.lock_rounded),
                         title: Text(tr('Рамз ҳангоми кушодан')),
-                        subtitle: Text(s.isSet ? tr('Фаъол аст') : tr('Хомӯш аст')),
+                        subtitle: Text(
+                          s.isSet ? tr('Фаъол аст') : tr('Хомӯш аст'),
+                        ),
                       ),
                       if (s.isSet) ...[
                         const Divider(height: 1),
@@ -841,7 +991,9 @@ class _AppLockSettingsScreenState extends State<AppLockSettingsScreen> {
                           subtitle: Text(
                             s.biometric
                                 ? tr('Барои кушодан ангушт гузоред')
-                                : tr('Аввал дар танзимоти телефон изи ангушт илова кунед'),
+                                : tr(
+                                    'Аввал дар танзимоти телефон изи ангушт илова кунед',
+                                  ),
                           ),
                         ),
                         const Divider(height: 1),
@@ -857,8 +1009,14 @@ class _AppLockSettingsScreenState extends State<AppLockSettingsScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  tr('Агар фарзанд рамзро фаромӯш кунад, дар экрани қулф «Рамзро фаромӯш кардед?»-ро пахш мекунад ва ба шумо хабар меояд.'),
-                  style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13, height: 1.4),
+                  tr(
+                    'Агар фарзанд рамзро фаромӯш кунад, дар экрани қулф «Рамзро фаромӯш кардед?»-ро пахш мекунад ва ба шумо хабар меояд.',
+                  ),
+                  style: TextStyle(
+                    color: scheme.onSurfaceVariant,
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
                 ),
               ],
             ),
@@ -870,9 +1028,13 @@ class _AppLockSettingsScreenState extends State<AppLockSettingsScreen> {
 class PinSetupScreen extends StatefulWidget {
   const PinSetupScreen({super.key});
 
-  static Future<bool?> open(BuildContext context) => Navigator.of(context).push<bool>(
-    MaterialPageRoute<bool>(builder: (_) => const PinSetupScreen(), fullscreenDialog: true),
-  );
+  static Future<bool?> open(BuildContext context) =>
+      Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (_) => const PinSetupScreen(),
+          fullscreenDialog: true,
+        ),
+      );
 
   @override
   State<PinSetupScreen> createState() => _PinSetupScreenState();
@@ -905,7 +1067,9 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
       key: ValueKey(first == null ? 'setup-1' : 'setup-2'),
       header: _PinHeader(
         icon: Icons.lock_outline_rounded,
-        title: first == null ? tr('Рамзи навро гузоред') : tr('Рамзро боз як бор ворид кунед'),
+        title: first == null
+            ? tr('Рамзи навро гузоред')
+            : tr('Рамзро боз як бор ворид кунед'),
         subtitle: tr('4 рақам, ки танҳо шумо медонед'),
       ),
       onComplete: onPin,
@@ -918,14 +1082,22 @@ class PinVerifyScreen extends StatelessWidget {
   const PinVerifyScreen({super.key, required this.title});
   final String title;
 
-  static Future<bool?> open(BuildContext context, {required String title}) => Navigator.of(context).push<bool>(
-    MaterialPageRoute<bool>(builder: (_) => PinVerifyScreen(title: title), fullscreenDialog: true),
-  );
+  static Future<bool?> open(BuildContext context, {required String title}) =>
+      Navigator.of(context).push<bool>(
+        MaterialPageRoute<bool>(
+          builder: (_) => PinVerifyScreen(title: title),
+          fullscreenDialog: true,
+        ),
+      );
 
   @override
   Widget build(BuildContext context) => _DarkPinRoute(
     child: PinPad(
-      header: _PinHeader(icon: Icons.lock_rounded, title: title, subtitle: tr('Рамзи NIGOH')),
+      header: _PinHeader(
+        icon: Icons.lock_rounded,
+        title: title,
+        subtitle: tr('Рамзи NIGOH'),
+      ),
       onComplete: (pin) async {
         final result = await AppLockService.verify(pin);
         if (result.ok) {
@@ -933,7 +1105,9 @@ class PinVerifyScreen extends StatelessWidget {
           return null;
         }
         if (result.lockedSeconds != null) {
-          return tr('Хеле бисёр хато. {sec} сония интизор шавед.', {'sec': result.lockedSeconds});
+          return tr('Хеле бисёр хато. {sec} сония интизор шавед.', {
+            'sec': result.lockedSeconds,
+          });
         }
         return tr('Рамз нодуруст аст.');
       },
@@ -942,7 +1116,11 @@ class PinVerifyScreen extends StatelessWidget {
 }
 
 class _PinHeader extends StatelessWidget {
-  const _PinHeader({required this.icon, required this.title, required this.subtitle});
+  const _PinHeader({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
   final IconData icon;
   final String title;
   final String subtitle;
@@ -955,10 +1133,17 @@ class _PinHeader extends StatelessWidget {
       Text(
         title,
         textAlign: TextAlign.center,
-        style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800),
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 21,
+          fontWeight: FontWeight.w800,
+        ),
       ),
       const SizedBox(height: 6),
-      Text(subtitle, style: TextStyle(color: Colors.white.withValues(alpha: .7))),
+      Text(
+        subtitle,
+        style: TextStyle(color: Colors.white.withValues(alpha: .7)),
+      ),
     ],
   );
 }
@@ -969,10 +1154,17 @@ class _DarkPinRoute extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Theme(
-    data: ThemeData(brightness: Brightness.dark, useMaterial3: true, colorSchemeSeed: NigohDesign.blue),
+    data: ThemeData(
+      brightness: Brightness.dark,
+      useMaterial3: true,
+      colorSchemeSeed: NigohDesign.blue,
+    ),
     child: Scaffold(
       backgroundColor: const Color(0xFF141B45),
-      appBar: AppBar(backgroundColor: Colors.transparent, foregroundColor: Colors.white),
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        foregroundColor: Colors.white,
+      ),
       extendBodyBehindAppBar: true,
       body: DecoratedBox(
         decoration: const BoxDecoration(
@@ -985,7 +1177,10 @@ class _DarkPinRoute extends StatelessWidget {
         child: SafeArea(
           child: LayoutBuilder(
             builder: (context, box) => SingleChildScrollView(
-              child: ConstrainedBox(constraints: BoxConstraints(minHeight: box.maxHeight), child: Center(child: child)),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight),
+                child: Center(child: child),
+              ),
             ),
           ),
         ),
