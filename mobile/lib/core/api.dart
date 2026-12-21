@@ -501,6 +501,69 @@ class NigohApi {
   Future<void> markChatRead(int childId) =>
       _send('POST', '/api/mobile/v2/children/$childId/chat/read');
 
+  /// Акс (image) ё паёми овозӣ (voice)-ро ба чат мефиристад.
+  Future<Map<String, dynamic>> uploadChatMedia(
+    int childId, {
+    required String kind,
+    required List<int> bytes,
+    int durationSec = 0,
+  }) => _send(
+    'POST',
+    '/api/mobile/v2/children/$childId/chat/media',
+    body: {
+      'kind': kind,
+      'data_base64': base64Encode(bytes),
+      'duration_sec': durationSec,
+    },
+    timeout: const Duration(seconds: 60),
+  );
+
+  /// Файли акс ё овози чатро (бо token) зеркашӣ мекунад.
+  Future<List<int>> chatMediaBytes(int childId, String name) async {
+    Object? lastError;
+    for (var attempt = 0; attempt < _bases.length; attempt++) {
+      final index = (_active + attempt) % _bases.length;
+      final uri = Uri.parse(
+        '${_bases[index]}/api/mobile/v2/children/$childId/chat/media/$name',
+      );
+      try {
+        final response = await _client
+            .get(uri, headers: {
+              if (token != null) 'Authorization': 'Bearer $token',
+              'X-NIGOH-Role': ?role,
+            })
+            .timeout(const Duration(seconds: 40));
+        if (response.statusCode == 200) {
+          _active = index;
+          return response.bodyBytes;
+        }
+        throw ApiException(tr('Файл ёфт нашуд'), statusCode: response.statusCode);
+      } on ApiException {
+        rethrow;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    throw ApiException(lastError is TimeoutException
+        ? tr('Сервер ҷавоб надод. Интернетро санҷед.')
+        : tr('Интернет нест. Пайвастшавиро санҷед.'));
+  }
+
+  /// Фарзанд рамзи қулфи барномаро фаромӯш кард — ба волидайн хабар.
+  Future<void> appLockForgot(int childId) =>
+      _send('POST', '/api/mobile/v2/children/$childId/app-lock/forgot');
+
+  /// Волид рамзи қулфи барномаро дар телефони фарзанд бекор мекунад.
+  Future<void> appLockReset(int childId) =>
+      _send('POST', '/api/mobile/v2/children/$childId/app-lock/reset');
+
+  /// Вақти охирини бекор кардани рамз аз ҷониби волид (ё null).
+  Future<DateTime?> appLockResetAt(int childId) async {
+    final data = await _send('GET', '/api/mobile/v2/children/$childId/app-lock');
+    final raw = data['reset_at']?.toString();
+    return raw == null || raw.isEmpty ? null : DateTime.tryParse(raw);
+  }
+
   // Қадами дохилии locationHistory барои API ва session.
 
   /// locationHistory мантиқи зарурии муштарии REST-и NIGOH барои воридшавӣ, оила, қоидаҳо, chat, ҷойгиршавӣ ва зангҳоро иҷро мекунад.
