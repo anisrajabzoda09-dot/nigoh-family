@@ -17,6 +17,7 @@ import 'features/onboarding/product_tour_screen.dart';
 import 'features/onboarding/role_screen.dart';
 import 'features/parent/parent_home.dart';
 import 'features/parent/ai_assistant_overlay.dart';
+import 'features/settings/app_lock.dart';
 import 'features/settings/app_update.dart';
 import 'ui/coach_guide.dart';
 import 'features/settings/theme_mode.dart';
@@ -103,9 +104,11 @@ class _NigohAppState extends State<NigohApp> {
             GlobalCupertinoLocalizations.delegate,
           ],
           builder: (context, child) => IntroSplash(
-            child: AiAssistantPortal(
-              navigatorKey: navigatorKey,
-              child: child ?? const SizedBox.shrink(),
+            child: AppLockGate(
+              child: AiAssistantPortal(
+                navigatorKey: navigatorKey,
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
           ),
           home: const RootGate(),
