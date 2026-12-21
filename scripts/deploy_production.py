@@ -30,7 +30,7 @@ REMOTE_USER = os.environ.get("NIGOH_DEPLOY_USER", "root")
 REMOTE_HOST = os.environ.get("NIGOH_DEPLOY_HOST", "161.97.138.84")
 REMOTE_PASS = os.environ.get("NIGOH_DEPLOY_PASSWORD", "")
 ANDROID_PROJECT = Path(os.environ.get("NIGOH_ANDROID_PROJECT", str(PROJECT_ROOT / "mobile")))
-APK_FILENAME = os.environ.get("NIGOH_APK_FILENAME", "NIGOH_Family_Android_v3.5.1.apk")
+APK_FILENAME = os.environ.get("NIGOH_APK_FILENAME", "NIGOH_Family_Android_v4.0.0.apk")
 DOWNLOADS = PROJECT_ROOT / "app" / "static" / "downloads"
 # ServerAlive: пайвасти суст ҳангоми фиристодани APK-и калон худ аз худ канда нашавад.
 SSH_OPTS = ("ssh -F /dev/null -o StrictHostKeyChecking=accept-new "
