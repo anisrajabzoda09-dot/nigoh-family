@@ -1,6 +1,6 @@
 /* Файл: тирезаи интихоби APK — ҳангоми пахши ҳар тугмаи «Боргирӣ» мепурсад: версияи сабук
-   (танҳо барои телефонҳои 64-битӣ, ду баробар хурдтар — трафики кам) ё версияи пурра (барои ҳамаи
-   телефонҳо). Агар версияи сабук дар сервер набошад, мисли пештара бевосита зеркашӣ мекунад. */
+   (телефонҳои 64-битӣ, ду баробар хурдтар), сабуки 32-бита (телефонҳои кӯҳна ва арзон) ё версияи
+   пурра (барои ҳамаи телефонҳо). Агар версияи сабук дар сервер набошад, мисли пештара бевосита зеркашӣ мекунад. */
 (function () {
   'use strict';
   var cfg = window.NIGOH_DL || {};
@@ -12,7 +12,8 @@
       title: 'Кадом версияро боргирӣ мекунед?',
       lead: 'Барнома ва функсияҳо дар ҳарду якхелаанд. Фарқ танҳо дар андоза аст.',
       light: 'Сабук', lightHint: 'Тавсия. Барои Samsung A-series, Redmi ва қариб ҳамаи телефонҳои солҳои 2018 ба баъд. Трафик 2 баробар кам.',
-      full: 'Пурра', fullHint: 'Барои ҳамаи телефонҳо, аз ҷумла кӯҳна ва арзон. Агар версияи сабук «несовместимо» гӯяд.',
+      light32: 'Сабук 32-бит', light32Hint: 'Барои телефонҳои кӯҳна ва арзон (32-бита), агар «Сабук» насб нашавад ё «несовместимо» гӯяд.',
+      full: 'Пурра', fullHint: 'Барои ҳамаи телефонҳо, 64 ва 32 бит. Агар намедонед кадомаш — инро гиред.',
       badge: 'Тавсия', close: 'Пӯшидан',
       tip: 'Пеш аз насб файлҳои кӯҳнаи NIGOH-ро аз «Загрузки» нест кунед.'
     },
@@ -20,7 +21,8 @@
       title: 'Какую версию скачать?',
       lead: 'Приложение и функции одинаковые. Отличается только размер.',
       light: 'Лёгкая', lightHint: 'Рекомендуем. Для Samsung A-серии, Redmi и почти всех телефонов с 2018 года. Трафика в 2 раза меньше.',
-      full: 'Полная', fullHint: 'Для всех телефонов, включая старые и недорогие. Если лёгкая пишет «несовместимо».',
+      light32: 'Лёгкая 32-бит', light32Hint: 'Для старых и недорогих телефонов (32-бит), если «Лёгкая» не ставится или пишет «несовместимо».',
+      full: 'Полная', fullHint: 'Для всех телефонов, 64 и 32 бит. Если не знаете, какую выбрать, — берите эту.',
       badge: 'Рекомендуем', close: 'Закрыть',
       tip: 'Перед установкой удалите старые файлы NIGOH из «Загрузок».'
     },
@@ -28,7 +30,8 @@
       title: 'Which version to download?',
       lead: 'The app and features are the same. Only the size differs.',
       light: 'Light', lightHint: 'Recommended. For Samsung A-series, Redmi and almost every phone from 2018 on. Half the data.',
-      full: 'Full', fullHint: 'For every phone, including old and budget ones. Use it if the light one says “not compatible”.',
+      light32: 'Light 32-bit', light32Hint: 'For older and budget phones (32-bit), if “Light” won’t install or says “not compatible”.',
+      full: 'Full', fullHint: 'For every phone, 64- and 32-bit. If you’re not sure which one, take this.',
       badge: 'Recommended', close: 'Close',
       tip: 'Before installing, delete old NIGOH files from Downloads.'
     }
@@ -48,6 +51,7 @@
     '.dlc a.dlc-opt.rec{border-color:var(--blue,#4357e0);background:color-mix(in srgb,var(--blue,#4357e0) 7%,transparent)}' +
     '.dlc .ic{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--blue,#4357e0);color:#fff;font-weight:900}' +
     '.dlc .full .ic{background:var(--muted,#6b7286)}' +
+    '.dlc .l32 .ic{background:#19b88a;font-size:.8rem}' +
     '.dlc .tx{flex:1;min-width:0}' +
     '.dlc .tx b{display:flex;align-items:center;gap:8px;font-size:1rem;flex-wrap:wrap}' +
     '.dlc .tx small{display:block;color:var(--muted,#6b7286);font-size:.82rem;line-height:1.4;margin-top:3px}' +
@@ -73,12 +77,20 @@
       '<div class="dlc">' +
       '<h3></h3><p class="ld"></p>' +
       '<a class="dlc-opt rec" data-kind="light"><span class="ic">44</span><span class="tx"><b><span class="nm"></span><span class="sz"></span><span class="bd"></span></b><small></small></span></a>' +
+      (cfg.light32 ? '<a class="dlc-opt l32" data-kind="light32"><span class="ic">32</span><span class="tx"><b><span class="nm"></span><span class="sz"></span></b><small></small></span></a>' : '') +
       '<a class="dlc-opt full" data-kind="full"><span class="ic">96</span><span class="tx"><b><span class="nm"></span><span class="sz"></span></b><small></small></span></a>' +
       '<div class="tip"></div><button type="button"></button></div>';
     back.querySelector('h3').textContent = T.title;
     back.querySelector('.ld').textContent = T.lead;
     var light = back.querySelector('[data-kind="light"]');
     var full = back.querySelector('[data-kind="full"]');
+    var l32 = back.querySelector('[data-kind="light32"]');
+    if (l32) {
+      l32.href = '/download/android/light32';
+      l32.querySelector('.nm').textContent = T.light32 + ' ·';
+      l32.querySelector('.sz').textContent = cfg.light32;
+      l32.querySelector('small').textContent = T.light32Hint;
+    }
     light.href = '/download/android/light';
     full.href = fullHref || '/download/android';
     light.querySelector('.nm').textContent = T.light + ' ·';
@@ -104,7 +116,7 @@
     function onKey(e) { if (e.key === 'Escape') close(); }
     btn.addEventListener('click', close);
     back.addEventListener('click', function (e) { if (e.target === back) close(); });
-    [light, full].forEach(function (a) { a.addEventListener('click', function () { setTimeout(close, 300); }); });
+    [light, l32, full].filter(Boolean).forEach(function (a) { a.addEventListener('click', function () { setTimeout(close, 300); }); });
     document.addEventListener('keydown', onKey);
     document.body.appendChild(back);
     requestAnimationFrame(function () { back.classList.add('on'); light.focus(); });

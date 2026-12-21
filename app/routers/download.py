@@ -150,10 +150,10 @@ def download_android_apk(request: Request, db: Session = Depends(get_db)):
                             headers={"Cache-Control": "no-store"})
 
 
-def light_release(release: dict) -> tuple[Optional[str], Optional[str]]:
-    """Номи APK-и сабук (arm64) ва андозааш (масалан «44.3 MB») барои сайт, агар бошад."""
+def light_release(release: dict, abi: str = "arm64-v8a") -> tuple[Optional[str], Optional[str]]:
+    """Номи APK-и сабук (arm64 ё 32-битаи armeabi-v7a) ва андозааш (масалан «44.3 MB»), агар бошад."""
 
-    name = abi_variant(release, "arm64-v8a")
+    name = abi_variant(release, abi)
     if not name:
         return None, None
     size = os.path.getsize(os.path.join(settings.STATIC_DIR, "downloads", name))
@@ -172,6 +172,22 @@ def download_android_light(request: Request, db: Session = Depends(get_db)):
         client_ip = forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else "127.0.0.1")
         log_analytics_event(db, client_ip, request.url.path, request.headers.get("user-agent", ""),
                             event_type="apk_download", version=f"v{release['version']}-light" if name else f"v{release['version']}")
+    return RedirectResponse(f"/download/android/{name or release['filename']}", status_code=302,
+                            headers={"Cache-Control": "no-store"})
+
+
+@router.head("/download/android/light32", include_in_schema=False)
+@router.get("/download/android/light32")
+def download_android_light32(request: Request, db: Session = Depends(get_db)):
+    """Версияи сабуки 32-бита (armeabi-v7a) — барои телефонҳои кӯҳна ва арзон; агар набошад, пурра."""
+
+    release = _release_or_503()
+    name, _ = light_release(release, "armeabi-v7a")
+    if request.method == "GET":
+        forwarded = request.headers.get("X-Forwarded-For")
+        client_ip = forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else "127.0.0.1")
+        log_analytics_event(db, client_ip, request.url.path, request.headers.get("user-agent", ""),
+                            event_type="apk_download", version=f"v{release['version']}-light32" if name else f"v{release['version']}")
     return RedirectResponse(f"/download/android/{name or release['filename']}", status_code=302,
                             headers={"Cache-Control": "no-store"})
 

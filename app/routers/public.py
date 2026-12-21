@@ -157,6 +157,7 @@ def _site_page(request: Request, name: str, active: str, lang: str = "tg", **con
             "app_version": settings.APP_VERSION,
             "apk": get_android_release(),
             "apk_light": light_release(get_android_release())[1],
+            "apk_light32": light_release(get_android_release(), "armeabi-v7a")[1],
             "latest_release": next((release for release in RELEASES if release["version"] == settings.APP_VERSION), None),
             "active": active,
             "lang": lang,
