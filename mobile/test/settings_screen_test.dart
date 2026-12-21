@@ -106,8 +106,8 @@ void main() {
     );
     // The settings list is longer now (language, wizard rows): scroll to the
     // version row, then back up to the appearance section.
-    await tester.scrollUntilVisible(find.text('2.10.0 (38)'), 200);
-    expect(find.text('2.10.0 (38)'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Версия 2.10.0 (38)'), 200);
+    expect(find.text('Версия 2.10.0 (38)'), findsOneWidget);
     expect(find.text('Иҷозатҳо'), findsNothing);
 
     await tester.scrollUntilVisible(find.text('Торик'), -200);
@@ -144,6 +144,8 @@ void main() {
   ) async {
     await pumpSettings(tester, role: 'child');
     await tester.scrollUntilVisible(uninstallRow, 250);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+    await tester.pumpAndSettle();
     await tester.tap(uninstallRow);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('uninstall-pin')), findsOneWidget);
@@ -171,6 +173,8 @@ void main() {
   testWidgets('correct PIN calls the native uninstall once', (tester) async {
     await pumpSettings(tester, role: 'child');
     await tester.scrollUntilVisible(uninstallRow, 250);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+    await tester.pumpAndSettle();
     await tester.tap(uninstallRow);
     await tester.pumpAndSettle();
 
