@@ -16,6 +16,7 @@ import '../../ui/nigoh_design.dart';
 import '../../ui/day_night_switch.dart';
 import '../../ui/widgets.dart';
 import '../../ui/coach_guide.dart';
+import 'about_screen.dart';
 import 'app_lock.dart';
 import 'app_update.dart';
 import 'review_prompt.dart';
@@ -523,10 +524,12 @@ class _SettingsScreenState extends State<SettingsScreen>
                 ),
                 const Divider(height: 1),
                 _Tile(
+                  key: const ValueKey('settings-about'),
                   icon: Icons.info_outline_rounded,
                   color: NigohDesign.sky,
-                  title: tr('Версия'),
-                  subtitle: version.isEmpty ? '—' : version,
+                  title: tr('Дар бораи барнома'),
+                  subtitle: version.isEmpty ? '—' : tr('Версия {v}', {'v': version}),
+                  onTap: () => AboutScreen.open(context),
                 ),
                 const Divider(height: 1),
                 ValueListenableBuilder<String?>(

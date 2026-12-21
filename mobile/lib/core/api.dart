@@ -549,6 +549,9 @@ class NigohApi {
         : tr('Интернет нест. Пайвастшавиро санҷед.'));
   }
 
+  /// «Дар бораи барнома»: маълумоти кӯтоҳи муаллиф.
+  Future<Map<String, dynamic>> about() => _send('GET', '/api/mobile/about', auth: false);
+
   /// Фарзанд рамзи қулфи барномаро фаромӯш кард — ба волидайн хабар.
   Future<void> appLockForgot(int childId) =>
       _send('POST', '/api/mobile/v2/children/$childId/app-lock/forgot');
