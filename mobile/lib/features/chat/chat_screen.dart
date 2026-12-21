@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../core/api.dart';
 import '../../core/models.dart';
+import '../../core/offline_cache.dart';
 import '../../core/session.dart';
 import '../../ui/avatar.dart';
 import '../../ui/widgets.dart';
@@ -61,6 +62,9 @@ class _Pending {
   final String? path;
   final int seconds;
   bool failed = false;
+
+  /// Интернет нест — дар навбат интизор аст.
+  bool queued = false;
 }
 
 /// Ҳолат ва рафтори ChatScreenState-ро барои навсозии интерфейс идора мекунад.
@@ -69,6 +73,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   final _scroll = ScrollController();
   final _messages = <int, ChatMessage>{};
   final _pending = <_Pending>[];
+  final _raw = <int, Map<String, dynamic>>{};
   Timer? _timer;
   bool _loaded = false;
   bool _loading = false;
@@ -80,6 +85,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   /// Қимати ҳисобшудаи api-ро аз ҳолати ҷорӣ бармегардонад.
   NigohApi get _api => SessionScope.read(context).api;
+
   /// Қимати ҳисобшудаи myRole-ро аз ҳолати ҷорӣ бармегардонад.
   String get _myRole => SessionScope.read(context).role ?? '';
 
@@ -105,7 +111,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _input.addListener(_onInput);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await _restoreOffline();
       if (!mounted) return;
       _load();
       _startPolling();
@@ -124,6 +132,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (oldWidget.childId != widget.childId) {
       _messages.clear();
       _pending.clear();
+      _raw.clear();
       _lastId = 0;
       _markedOnce = false;
       _loaded = false;
@@ -171,10 +180,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       final raw = await _api.chat(childId, afterId: _fetchAfter(myRole));
       if (!mounted || childId != widget.childId) return;
       final fresh = _merge(raw.map(ChatMessage.fromJson));
+      for (final r in raw) {
+        final id = (r['id'] as num?)?.toInt();
+        if (id != null) _raw[id] = r;
+      }
+      if (raw.isNotEmpty) _saveChatCache();
+      OfflineCache.offline.value = false;
       setState(() {
         _loaded = true;
         _loadError = null;
       });
+      if (_pending.any((p) => !p.failed)) unawaited(_flush());
       if (fresh.isNotEmpty) _scrollToBottom();
       if (!_markedOnce || fresh.any((m) => m.senderRole != myRole)) {
         _markedOnce = true;
@@ -182,7 +198,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       }
     } catch (e) {
       if (!mounted) return;
-      setState(() => _loadError = e is ApiException ? e.message : '$e');
+      final offline = OfflineCache.isNetworkError(e);
+      if (offline) OfflineCache.offline.value = true;
+      setState(
+        () => _loadError = offline
+            ? tr(
+                'Интернет нест. Паёмҳо нигоҳ дошта мешаванд ва баъд худашон мераванд.',
+              )
+            : e is ApiException
+            ? e.message
+            : '$e',
+      );
     } finally {
       _loading = false;
     }
@@ -230,24 +256,103 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   /// send дархостро ба API мефиристад ва натиҷаро коркард мекунад.
   Future<void> _send() async {
     final text = _input.text.trim();
-    if (text.isEmpty || _sending) return;
+    if (text.isEmpty) return;
     _input.clear();
     await _sendText(text);
   }
 
   /// sendText дархостро ба API мефиристад ва натиҷаро коркард мекунад.
-  Future<void> _sendText(String text) async {
-    if (_sending) return;
-    final pending = _Pending(text, 'text');
-    setState(() => _pending.add(pending));
-    _scrollToBottom(force: true);
-    await _deliver(pending);
-  }
+  Future<void> _sendText(String text) => _queue(_Pending(text, 'text'));
 
+  /// Паёмро ба навбат мегузорад: агар интернет набошад, нигоҳ дошта мешавад ва баъд худаш меравад.
   Future<void> _queue(_Pending pending) async {
     setState(() => _pending.add(pending));
     _scrollToBottom(force: true);
-    if (!_sending) await _deliver(pending);
+    unawaited(_saveOutbox());
+    await _flush();
+  }
+
+  /// Паёмҳои навбатро бо тартиб мефиристад.
+  Future<void> _flush() async {
+    if (_sending) return;
+    while (mounted) {
+      final next = _pending.where((p) => !p.failed).firstOrNull;
+      if (next == null || !await _deliver(next)) break;
+    }
+  }
+
+  String get _outboxKey => 'outbox.${widget.childId}';
+  String get _chatKey => 'chat.${widget.childId}';
+
+  Future<void> _saveOutbox() => OfflineCache.save(_outboxKey, [
+    for (final p in _pending)
+      {'c': p.content, 't': p.type, 'p': p.path, 's': p.seconds},
+  ]);
+
+  /// Паёмҳои кэшшуда ва навбати нафиристода — то чат бе интернет ҳам холӣ набошад.
+  Future<void> _restoreOffline() async {
+    final cached = await OfflineCache.load(_chatKey);
+    final outbox = await OfflineCache.load(_outboxKey);
+    if (!mounted) return;
+    final rows = cached?.data;
+    if (rows is List && _messages.isEmpty) {
+      for (final r in rows.whereType<Map>()) {
+        final raw = Map<String, dynamic>.from(r);
+        try {
+          _merge([ChatMessage.fromJson(raw)]);
+          _raw[(raw['id'] as num).toInt()] = raw;
+        } catch (_) {}
+      }
+      if (_messages.isNotEmpty) _loaded = true;
+    }
+    final queued = outbox?.data;
+    if (queued is List && _pending.isEmpty) {
+      for (final q in queued.whereType<Map>()) {
+        final type = q['t']?.toString() ?? 'text';
+        final path = q['p']?.toString();
+        Uint8List? bytes;
+        if (path != null) {
+          try {
+            final file = File(path);
+            if (!file.existsSync()) continue;
+            if (type == 'image') bytes = file.readAsBytesSync();
+          } catch (_) {
+            continue;
+          }
+        }
+        _pending.add(
+          _Pending(
+            q['c']?.toString() ?? '',
+            type,
+            bytes: bytes,
+            path: path,
+            seconds: (q['s'] as num?)?.toInt() ?? 0,
+          )..queued = true,
+        );
+      }
+    }
+    setState(() {});
+  }
+
+  void _saveChatCache() {
+    final ids = _raw.keys.toList()..sort();
+    final keep = ids.length > 80 ? ids.sublist(ids.length - 80) : ids;
+    unawaited(OfflineCache.save(_chatKey, [for (final id in keep) _raw[id]]));
+  }
+
+  /// Акси интихобшударо ба файл менависад, то пас аз бастани барнома ҳам фиристода шавад.
+  Future<String?> _persistPhoto(Uint8List bytes) async {
+    try {
+      final dir = Directory('${Directory.systemTemp.path}/nigoh_outbox');
+      await dir.create(recursive: true);
+      final file = File(
+        '${dir.path}/${DateTime.now().microsecondsSinceEpoch}.jpg',
+      );
+      await file.writeAsBytes(bytes, flush: true);
+      return file.path;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// «+»: акс аз камера ё галерея, ё стикер.
@@ -256,12 +361,19 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (!mounted || choice == null) return;
     if (choice == 'sticker') {
       final sticker = await showStickerSheet(context);
-      if (sticker != null && mounted) await _queue(_Pending(sticker, 'sticker'));
+      if (sticker != null && mounted)
+        await _queue(_Pending(sticker, 'sticker'));
       return;
     }
     try {
-      final bytes = await pickChatPhoto(choice == 'camera' ? ImageSource.camera : ImageSource.gallery);
-      if (bytes != null && mounted) await _queue(_Pending('', 'image', bytes: bytes));
+      final bytes = await pickChatPhoto(
+        choice == 'camera' ? ImageSource.camera : ImageSource.gallery,
+      );
+      if (bytes != null && mounted) {
+        final path = await _persistPhoto(bytes);
+        if (mounted)
+          await _queue(_Pending('', 'image', bytes: bytes, path: path));
+      }
     } catch (e) {
       if (mounted) showMessage(context, tr('Сурат интихоб нашуд'), error: true);
     }
@@ -269,7 +381,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   Future<void> _startVoice() async {
     if (!await VoiceService.ensurePermission()) {
-      if (mounted) showMessage(context, tr('Барои паёми овозӣ ба микрофон иҷозат диҳед'), error: true);
+      if (mounted)
+        showMessage(
+          context,
+          tr('Барои паёми овозӣ ба микрофон иҷозат диҳед'),
+          error: true,
+        );
       return;
     }
     if (await VoiceService.start()) {
@@ -281,39 +398,64 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   /// retry мантиқи зарурии chat-и волид ва фарзандро иҷро мекунад.
   Future<void> _retry(_Pending pending) async {
-    if (_sending) return;
-    setState(() => pending.failed = false);
-    await _deliver(pending);
+    setState(() {
+      pending.failed = false;
+      pending.queued = false;
+    });
+    await _flush();
   }
 
-  /// deliver мантиқи зарурии chat-и волид ва фарзандро иҷро мекунад.
-  Future<void> _deliver(_Pending pending) async {
+  /// Як паёмро мефиристад; true — рафт.
+  Future<bool> _deliver(_Pending pending) async {
     setState(() => _sending = true);
     try {
       final data = switch (pending.type) {
-        'image' => await _api.uploadChatMedia(widget.childId, kind: 'image', bytes: pending.bytes!),
+        'image' => await _api.uploadChatMedia(
+          widget.childId,
+          kind: 'image',
+          bytes: pending.bytes ?? await File(pending.path!).readAsBytes(),
+        ),
         'voice' => await _api.uploadChatMedia(
           widget.childId,
           kind: 'voice',
           bytes: await File(pending.path!).readAsBytes(),
           durationSec: pending.seconds,
         ),
-        _ => await _api.sendChat(widget.childId, pending.content, messageType: pending.type),
+        _ => await _api.sendChat(
+          widget.childId,
+          pending.content,
+          messageType: pending.type,
+        ),
       };
-      if (!mounted) return;
+      if (!mounted) return false;
       final raw = data['message'];
       setState(() {
         _pending.remove(pending);
         if (raw is Map) {
-          _merge([ChatMessage.fromJson(Map<String, dynamic>.from(raw))]);
+          final map = Map<String, dynamic>.from(raw);
+          _merge([ChatMessage.fromJson(map)]);
+          final id = (map['id'] as num?)?.toInt();
+          if (id != null) _raw[id] = map;
         }
       });
+      unawaited(_saveOutbox());
+      if (raw is Map) _saveChatCache();
+      if (pending.type == 'image' && pending.path != null) {
+        unawaited(File(pending.path!).delete().then((_) {}, onError: (_) {}));
+      }
       if (raw is! Map) unawaited(_load());
       _scrollToBottom(force: true);
+      return true;
     } catch (e) {
-      if (!mounted) return;
-      setState(() => pending.failed = true);
-      showMessage(context, e, error: true);
+      if (!mounted) return false;
+      if (OfflineCache.isNetworkError(e)) {
+        // Интернет нест: паём гум намешавад, вақте ки интернет ояд, худаш меравад.
+        setState(() => pending.queued = true);
+      } else {
+        setState(() => pending.failed = true);
+        showMessage(context, e, error: true);
+      }
+      return false;
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -362,7 +504,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       ),
       body: Column(
         children: [
-          if (_loadError != null && _loaded) _ErrorBanner(_loadError!, _load),
+          if (_loadError != null && (_loaded || _pending.isNotEmpty))
+            _ErrorBanner(_loadError!, _load),
           Expanded(
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
@@ -370,7 +513,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             ),
           ),
           if (myRole == 'child')
-            _QuickReplies(enabled: !_sending, onTap: (text) => _sendText(text)),
+            _QuickReplies(enabled: true, onTap: (text) => _sendText(text)),
           if (_recording)
             SafeArea(
               top: false,
@@ -388,10 +531,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           else
             _InputBar(
               controller: _input,
-              canSend: _input.text.trim().isNotEmpty && !_sending,
+              canSend: _input.text.trim().isNotEmpty,
               onSend: _send,
-              onAttach: _sending ? null : _attach,
-              onMic: _sending ? null : _startVoice,
+              onAttach: _attach,
+              onMic: _startVoice,
             ),
         ],
       ),
@@ -400,7 +543,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   /// body мантиқи зарурии chat-и волид ва фарзандро иҷро мекунад.
   Widget _body(String myRole) {
-    if (!_loaded) {
+    if (!_loaded && (_pending.isEmpty || _loadError == null)) {
       if (_loadError != null) {
         return StateMessage(
           key: const ValueKey('error'),
@@ -461,7 +604,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               mine: mine,
               time: time,
               read: read,
-              custom: ChatImageBubble(mine: mine, api: _api, childId: widget.childId, name: m.mediaName ?? ''),
+              custom: ChatImageBubble(
+                mine: mine,
+                api: _api,
+                childId: widget.childId,
+                name: m.mediaName ?? '',
+              ),
             ),
             'voice' => _Bubble(
               text: '',
@@ -496,13 +644,21 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           child: _Bubble(
             text: p.content,
             mine: true,
-            time: p.failed ? tr('Фиристода нашуд') : tr('Фиристода мешавад…'),
+            time: p.failed
+                ? tr('Фиристода нашуд')
+                : p.queued
+                ? tr('Интизори интернет…')
+                : tr('Фиристода мешавад…'),
             pending: !p.failed,
             failed: p.failed,
             onRetry: () => _retry(p),
             custom: switch (p.type) {
               'image' => ChatImageBubble(mine: true, localBytes: p.bytes),
-              'voice' => ChatVoiceBubble(mine: true, seconds: p.seconds, localPath: p.path),
+              'voice' => ChatVoiceBubble(
+                mine: true,
+                seconds: p.seconds,
+                localPath: p.path,
+              ),
               'sticker' => ChatStickerBubble(sticker: p.content),
               _ => null,
             },
@@ -669,25 +825,25 @@ class _Bubble extends StatelessWidget {
     final bubble = custom != null
         ? Opacity(opacity: pending || failed ? .7 : 1, child: custom)
         : Container(
-      constraints: BoxConstraints(
-        maxWidth: MediaQuery.sizeOf(context).width * .76,
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      decoration: BoxDecoration(
-        color: pending || failed ? bg.withValues(alpha: .6) : bg,
-        border: mine ? null : Border.all(color: scheme.outlineVariant),
-        borderRadius: BorderRadius.only(
-          topLeft: const Radius.circular(20),
-          topRight: const Radius.circular(20),
-          bottomLeft: Radius.circular(mine ? 20 : 6),
-          bottomRight: Radius.circular(mine ? 6 : 20),
-        ),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(color: fg, height: 1.38, fontSize: 15.5),
-      ),
-    );
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width * .76,
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            decoration: BoxDecoration(
+              color: pending || failed ? bg.withValues(alpha: .6) : bg,
+              border: mine ? null : Border.all(color: scheme.outlineVariant),
+              borderRadius: BorderRadius.only(
+                topLeft: const Radius.circular(20),
+                topRight: const Radius.circular(20),
+                bottomLeft: Radius.circular(mine ? 20 : 6),
+                bottomRight: Radius.circular(mine ? 6 : 20),
+              ),
+            ),
+            child: Text(
+              text,
+              style: TextStyle(color: fg, height: 1.38, fontSize: 15.5),
+            ),
+          );
     final label = read && time.isNotEmpty
         ? tr('{time} · Хонда шуд', {'time': time})
         : time;
@@ -1023,7 +1179,10 @@ class _InputBar extends StatelessWidget {
                   (MediaQuery.maybeOf(context)?.disableAnimations ?? false)
                   ? Duration.zero
                   : const Duration(milliseconds: 180),
-              scale: canSend || (controller.text.trim().isEmpty && onMic != null) ? 1 : .88,
+              scale:
+                  canSend || (controller.text.trim().isEmpty && onMic != null)
+                  ? 1
+                  : .88,
               curve: Curves.easeOutBack,
               child: controller.text.trim().isEmpty && onMic != null
                   ? IconButton.filled(

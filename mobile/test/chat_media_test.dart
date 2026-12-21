@@ -26,7 +26,7 @@ Future<void> pumpChatNoSettle(WidgetTester tester, MockClient client) async {
       child: const MaterialApp(home: ChatScreen(childId: 7, title: 'Модар')),
     ),
   );
-  for (var i = 0; i < 10; i++) {
+  for (var i = 0; i < 20; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -57,6 +57,7 @@ void main() {
     expect(find.text('0:07'), findsOneWidget);
     expect(find.textContaining('media:'), findsNothing);
     await unmount(tester);
+    await tester.pump(const Duration(seconds: 1));
   });
 
   testWidgets('sends a sticker from the + sheet', (tester) async {

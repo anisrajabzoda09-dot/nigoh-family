@@ -238,10 +238,11 @@ class ChatImageBubble extends StatelessWidget {
         child: child,
       ),
     );
-    if (localBytes != null)
+    if (localBytes != null) {
       return frame(
         Image.memory(localBytes!, fit: BoxFit.cover, gaplessPlayback: true),
       );
+    }
     return FutureBuilder<Uint8List>(
       future: ChatMediaCache.bytes(api!, childId!, name!),
       builder: (context, snap) {
