@@ -6,13 +6,21 @@ import 'package:flutter/widgets.dart';
 
 import '../../core/api.dart';
 import '../../core/models.dart';
+import '../../core/offline_cache.dart';
 import '../../l10n/l10n.dart';
 
 /// Мантиқ ва ҳолати боркунӣ ва навсозии ҳолати оиларо идора мекунад.
 class FamilyController extends ChangeNotifier with WidgetsBindingObserver {
-  FamilyController(this.api, {this.pollInterval = const Duration(seconds: 10)});
+  FamilyController(this.api, {this.pollInterval = const Duration(seconds: 10), this.cacheKey});
 
   final NigohApi api;
+
+  /// Агар дода шавад, охирин маълумоти оила дар телефон нигоҳ дошта мешавад (кори офлайн).
+  final String? cacheKey;
+
+  /// Маълумоти нишондодашуда аз кэш аст (интернет нест).
+  bool fromCache = false;
+  DateTime? cachedAt;
 
   /// Қимати pollInterval-ро барои боркунӣ ва навсозии ҳолати оила нигоҳ медорад.
   final Duration? pollInterval;
@@ -66,9 +74,35 @@ class FamilyController extends ChangeNotifier with WidgetsBindingObserver {
     if (_started) return;
     _started = true;
     WidgetsBinding.instance.addObserver(this);
-    refresh();
+    _startWithCache();
     _startTimer();
   }
+
+  Future<void> _startWithCache() async {
+    final key = cacheKey;
+    if (key != null) {
+      final cached = await OfflineCache.load('family.$key');
+      final data = cached?.data;
+      if (!_disposed && !loadedOnce && data is Map) {
+        try {
+          children = _parse(Map<String, dynamic>.from(data));
+          for (final child in children) {
+            if (child.paired) routes[child.id] = child.safeRoutes;
+          }
+          fromCache = true;
+          cachedAt = cached?.at;
+          loadedOnce = true;
+          _notify();
+        } catch (_) {}
+      }
+    }
+    await refresh();
+  }
+
+  List<FamilyChild> _parse(Map<String, dynamic> data) => (data['children'] as List? ?? const [])
+      .whereType<Map>()
+      .map((c) => FamilyChild.fromJson(Map<String, dynamic>.from(c)))
+      .toList();
 
   /// startTimer раванди лозимро оғоз ва захираҳои вобастаро фаъол мекунад.
   void _startTimer() {
@@ -102,13 +136,14 @@ class FamilyController extends ChangeNotifier with WidgetsBindingObserver {
     }
     try {
       final data = await api.snapshot();
-      final list = (data['children'] as List? ?? const [])
-          .whereType<Map>()
-          .map((c) => FamilyChild.fromJson(Map<String, dynamic>.from(c)))
-          .toList();
+      final list = _parse(data);
       if (_pending == 0) children = list;
       error = null;
       loadedOnce = true;
+      fromCache = false;
+      OfflineCache.offline.value = false;
+      final key = cacheKey;
+      if (key != null) unawaited(OfflineCache.save('family.$key', data));
       for (final child in list) {
         if (child.paired && !places.containsKey(child.id)) {
           places[child.id] = const [];
@@ -118,6 +153,7 @@ class FamilyController extends ChangeNotifier with WidgetsBindingObserver {
         if (child.paired && _pending == 0) routes[child.id] = child.safeRoutes;
       }
     } catch (e) {
+      if (OfflineCache.isNetworkError(e)) OfflineCache.offline.value = true;
       error = e is ApiException
           ? e.message
           : tr('Маълумот гирифта нашуд: {e}', {'e': e});

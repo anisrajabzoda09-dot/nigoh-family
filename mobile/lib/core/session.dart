@@ -11,6 +11,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'offline_cache.dart';
 import 'api.dart';
 import '../l10n/l10n.dart';
 
@@ -380,6 +381,7 @@ class Session extends ChangeNotifier {
     await prefs.remove(_tokenKey);
     await prefs.remove(_roleKey);
     await prefs.remove(_userKey);
+    await OfflineCache.clearAll();
     notifyListeners();
   }
 }

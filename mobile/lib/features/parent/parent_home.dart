@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../core/api.dart';
 import '../../core/home_target.dart';
 import '../../core/models.dart';
+import '../../core/offline_cache.dart';
 import '../../core/session.dart';
 import '../../ui/avatar.dart';
 import '../../ui/nigoh_design.dart';
@@ -242,7 +243,11 @@ class _ParentHomeState extends State<ParentHome> {
     if (widget.controller != null) {
       _controller = widget.controller;
     } else {
-      _controller = FamilyController(SessionScope.read(context).api);
+      final session = SessionScope.read(context);
+      _controller = FamilyController(
+        session.api,
+        cacheKey: session.user?['id']?.toString() ?? (session.email.isEmpty ? null : session.email),
+      );
       _owned = true;
     }
     controller.start();
@@ -803,7 +808,9 @@ class _Overview extends StatelessWidget {
           if (controller.error != null) ...[
             const SizedBox(height: 12),
             _ErrorBanner(
-              message: controller.error!,
+              message: OfflineCache.offline.value
+                  ? tr('Интернет нест. Охирин маълумот нишон дода мешавад — вақте ки интернет ояд, худаш нав мешавад.')
+                  : controller.error!,
               onRetry: controller.refresh,
             ),
           ],

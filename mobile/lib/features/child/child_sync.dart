@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/offline_cache.dart';
 import '../../core/notify_bridge.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -43,6 +44,12 @@ class ChildSync extends ChangeNotifier {
   DateTime? _lastDataUpload;
 
   final NigohApi api;
+
+  /// Агар дода шавад, охирин маълумоти фарзанд дар телефон нигоҳ дошта мешавад (кори офлайн).
+  String? cacheKey;
+
+  /// Маълумоти ҷорӣ аз кэш аст — интернет нест.
+  bool fromCache = false;
   final MethodChannel device;
   final EventChannel _packageEventsChannel;
   final Future<ChildProfile?> Function() _loadProfile;
@@ -230,16 +237,39 @@ class ChildSync extends ChangeNotifier {
       final child = snapshot['child'];
       if (child is Map) {
         await _applyChild(Map<String, dynamic>.from(child));
+        _saveCache(child);
       } else {
         await _createCode();
       }
       _clearError('child');
     } catch (e) {
       _setError('child', e);
+      if (OfflineCache.isNetworkError(e)) await _applyCached();
     } finally {
       loading = false;
       _notify();
     }
+  }
+
+  void _saveCache(Map child) {
+    fromCache = false;
+    OfflineCache.offline.value = false;
+    final key = cacheKey;
+    if (key != null) unawaited(OfflineCache.save('child.$key', child));
+  }
+
+  /// Бе интернет: охирин маълумоти фарзанд (чат, қоидаҳо, тангаҳо) аз телефон.
+  Future<void> _applyCached() async {
+    OfflineCache.offline.value = true;
+    final key = cacheKey;
+    if (key == null || child != null) return;
+    final cached = await OfflineCache.load('child.$key');
+    final data = cached?.data;
+    if (data is! Map) return;
+    try {
+      await _applyChild(Map<String, dynamic>.from(data));
+      fromCache = true;
+    } catch (_) {}
   }
 
   /// createCode мантиқи зарурии ҳамоҳангсозии заминавии барномаҳо, ҷойгиршавӣ ва event-ҳоро иҷро мекунад.
@@ -469,6 +499,7 @@ class ChildSync extends ChangeNotifier {
         final child = snapshot['child'];
         if (child is Map) {
           await _applyChild(Map<String, dynamic>.from(child));
+          _saveCache(child);
         } else {
           childId = null;
           paired = false;
@@ -479,6 +510,7 @@ class ChildSync extends ChangeNotifier {
         _clearError('child');
       } catch (e) {
         _setError('child', e);
+        if (OfflineCache.isNetworkError(e)) OfflineCache.offline.value = true;
         await _repushIfWindowChanged();
       }
     }

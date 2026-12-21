@@ -136,7 +136,7 @@ class _ChildHomeState extends State<ChildHome> with WidgetsBindingObserver {
     super.didChangeDependencies();
     if (_sync != null) return;
     _ownsSync = widget.sync == null;
-    _sync = widget.sync ?? ChildSync(api: SessionScope.read(context).api);
+    _sync = widget.sync ?? (ChildSync(api: SessionScope.read(context).api)..cacheKey = 'me');
     _sync!.addListener(_onSync);
     _sync!.start();
   }
