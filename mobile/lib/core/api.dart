@@ -10,17 +10,13 @@ import 'models.dart';
 
 import '../l10n/l10n.dart';
 
-/// Суроғаи асосии сервер — бевосита бо IP (сертификати Let's Encrypt барои IP).
-/// Ҳатто агар номи домен (DNS) кор накунад, барнома ба сервер мерасад.
-const nigohServerIpUrl = 'https://161.97.138.84';
-
-/// Суроғаи эҳтиётӣ — домени расмӣ, агар IP дастнорас бошад.
-const nigohDomainUrl = 'https://nigoh.family.tj';
+/// Суроғаи асосии сервер — домени расмӣ бо HTTPS.
+const nigohServerUrl = 'https://nigoh.family.tj';
 
 /// Суроғаи асосии API (бо `--dart-define=NIGOH_API_BASE_URL=...` иваз мешавад).
 const nigohApiBaseUrl = String.fromEnvironment(
   'NIGOH_API_BASE_URL',
-  defaultValue: nigohServerIpUrl,
+  defaultValue: nigohServerUrl,
 );
 
 /// ApiException додаҳо ва рафтори API ва session-ро ифода мекунад.
@@ -108,11 +104,7 @@ class NigohApi {
     String baseUrl = nigohApiBaseUrl,
     List<String>? fallbackUrls,
   }) : _client = client ?? http.Client(),
-       _bases = {
-         baseUrl,
-         ...?(fallbackUrls ??
-             (baseUrl == nigohApiBaseUrl ? const [nigohDomainUrl] : null)),
-       }.toList();
+       _bases = {baseUrl, ...?fallbackUrls}.toList();
 
   final http.Client _client;
 

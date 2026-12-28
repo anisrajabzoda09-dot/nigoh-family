@@ -51,9 +51,9 @@ class NotifyService : Service() {
         const val KEY_BASE_URL = "nigoh_notify_base_url"
         private const val KEY_CURSOR = "cursor"
         private const val KEY_CURSOR_OWNER = "cursor_owner"
-        /** Аввал IP-и сервер (кор мекунад ҳатто вақте DNS-и домен вайрон аст), баъд домен. */
-        const val DEFAULT_BASE_URL = "https://161.97.138.84"
-        val FALLBACK_BASE_URLS = listOf("https://161.97.138.84", "https://nigoh.family.tj")
+        /** Сервери расмии NIGOH — домени nigoh.family.tj бо HTTPS. */
+        const val DEFAULT_BASE_URL = "https://nigoh.family.tj"
+        val FALLBACK_BASE_URLS = listOf(DEFAULT_BASE_URL)
 
         private const val FLUTTER_PREFS = "FlutterSharedPreferences"
         private const val FLUTTER_TOKEN = "flutter.nigoh.token"
@@ -350,8 +350,11 @@ class NotifyService : Service() {
         val token = flutterPrefs().getString(FLUTTER_TOKEN, null)
             ?: throw HttpStatus(401)
         val role = flutterPrefs().getString(FLUTTER_ROLE, null)
-        val saved = prefs().getString(KEY_BASE_URL, null) ?: DEFAULT_BASE_URL
-        val bases = (listOf(saved) + FALLBACK_BASE_URLS).distinct()
+        // Агар дар prefs суроғаи кӯҳна (масалан IP-и сервери кӯҳна) монда бошад, онро
+        // истифода намебарем ва ба домени расмӣ мегузарем.
+        val saved = prefs().getString(KEY_BASE_URL, null)
+            ?.takeIf { it == DEFAULT_BASE_URL }
+        val bases = (listOfNotNull(saved) + FALLBACK_BASE_URLS).distinct()
         var lastError: java.io.IOException? = null
         for ((i, base) in bases.withIndex()) {
             try {

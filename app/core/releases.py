@@ -3,9 +3,36 @@
 # Ҳар сабт: версия, сана (YYYY-MM-DD), сарлавҳаи кӯтоҳ ва рӯйхати тағйирот бо се забон.
 RELEASES = [
     {
+        "version": "4.0.1",
+        "date": "2026-12-28",
+        "highlight": True,
+        "title": {
+            "tg": "Сервери нав — nigoh.family.tj",
+            "ru": "Новый сервер — nigoh.family.tj",
+            "en": "New server — nigoh.family.tj",
+        },
+        "items": {
+            "tg": [
+                "Ҳамаи дархостҳо, аз ҷумла воридшавӣ, чат ва огоҳиномаҳо, ҳоло ба сервери расмии nigoh.family.tj мераванд.",
+                "Барнома дигар ба суроғаи IP-и сервери кӯҳна муроҷиат намекунад — пайваст тезтар ва устувортар аст.",
+                "Огоҳиномаҳои заминавӣ низ ба суроғаи нави сервер мегузаранд.",
+            ],
+            "ru": [
+                "Все запросы, включая вход, чат и уведомления, теперь идут на официальный сервер nigoh.family.tj.",
+                "Приложение больше не обращается к IP-адресу старого сервера — соединение быстрее и стабильнее.",
+                "Фоновые уведомления также переведены на новый адрес сервера.",
+            ],
+            "en": [
+                "All requests, including sign-in, chat and notifications, now go to the official server nigoh.family.tj.",
+                "The app no longer contacts the old server IP address — connections are faster and more reliable.",
+                "Background notifications also use the new server address.",
+            ],
+        },
+    },
+    {
         "version": "4.0.0",
         "date": "2026-12-21",
-        "highlight": True,
+        "highlight": False,
         "title": {
             "tg": "Қулфи барнома, акс ва овоз дар чат, кори бе интернет ва зимистон",
             "ru": "Блокировка приложения, фото и голос в чате, работа без интернета и зима",

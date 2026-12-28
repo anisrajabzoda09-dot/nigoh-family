@@ -1,6 +1,6 @@
 # NIGOH Family — Android app
 
-Flutter app (package `tj.nigoh.nigoh_family_parent`). One APK for both phones; the role (parent / child) is chosen after sign-in. Talks only to the NIGOH server (`NIGOH_API_BASE_URL`, default https://nigohfamily.qobus.tj) — no Firebase.
+Flutter app (package `tj.nigoh.nigoh_family_parent`). One APK for both phones; the role (parent / child) is chosen after sign-in. Talks only to the NIGOH server (`NIGOH_API_BASE_URL`, default https://nigoh.family.tj) — no Firebase.
 
 ## Layout
 
