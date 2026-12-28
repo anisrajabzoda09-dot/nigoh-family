@@ -31,7 +31,7 @@ const W = +WIDTH, H = W < 600 ? 844 : 900;
 await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: W < 600 });
 await send('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.setItem('nigoh-theme','${THEME}');sessionStorage.setItem('nx-intro','1')}catch(e){}` });
 await send('Page.navigate', { url: URL });
-await sleep(2500);
+await sleep(+(process.env.WAIT || 2500));
 const box = await evaluate(`(()=>{const d=document.querySelector('.device');d.scrollIntoView({block:'center'});const r=d.getBoundingClientRect();return {x:r.left-20,y:r.top-20,w:r.width+40,h:r.height+120}})()`);
 await sleep(300);
 if (process.env.EVAL) console.log('eval:', JSON.stringify(await evaluate(process.env.EVAL)));
