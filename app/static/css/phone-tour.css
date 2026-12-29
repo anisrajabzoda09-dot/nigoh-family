@@ -39,10 +39,12 @@
 
 .tour-scene {
   position: absolute; inset: 0; padding: 14cqw 4.5cqw 29cqw; background: var(--t-bg); overflow: hidden;
-  opacity: 0; visibility: hidden; transform: translateX(6%); transition: opacity .3s ease, transform .3s cubic-bezier(.2, .8, .2, 1), visibility 0s .3s;
+  opacity: 0; visibility: hidden; transform: translateY(2.4cqw) scale(.975);
+  transition: opacity .34s ease, transform .46s cubic-bezier(.2, .8, .2, 1), visibility 0s .46s;
 }
 .tour-scene.is-on {
-  opacity: 1; visibility: visible; transform: none; transition: opacity .3s ease, transform .3s cubic-bezier(.2, .8, .2, 1), visibility 0s;
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity .4s ease, transform .52s cubic-bezier(.2, .8, .2, 1), visibility 0s;
 }
 .tour-top { display: flex; flex-direction: column; gap: 2.2cqw; margin-bottom: 3cqw; }
 .tour-top > b { font-size: 6.4cqw; font-weight: 800; letter-spacing: -.02em; }
@@ -393,3 +395,111 @@
 .tour .tour-routemap { width: 100% !important; height: auto !important; max-width: none !important; }
 /* Ҳангоми гузариши экранҳо акси статикии зер намоён нашавад. */
 .tour[data-scene] { background: var(--t-bg); }
+
+
+/* ---------- Харита: нишонаҳо, тегҳо ва ҳолати «Мадина — дар мактаб» ---------- */
+.tour-homepin circle { fill: #fff; stroke: #ff4f9a; stroke-width: 3.5; }
+.tour-homepin path { fill: none; stroke: #141826; stroke-width: 2; stroke-linejoin: round; }
+:root[data-theme="dark"] .tour-homepin path, :root[data-theme="dark"] .tour-school path { stroke: #f1f3f8; }
+.tour-mapschooltag rect { fill: #17b27a; }
+.tour-maphometag rect { fill: #ff4f9a; }
+.tour-mapschooltag text, .tour-maphometag text { fill: #fff; font: 800 8.5px Inter, system-ui, sans-serif; text-anchor: middle; letter-spacing: .01em; }
+.tour-mapstatus { position: absolute; z-index: 3; left: 4.5cqw; top: 30cqw; display: inline-flex; align-items: center; gap: 1.6cqw; max-width: calc(100% - 9cqw);
+  padding: 1.3cqw 3cqw; border-radius: 99px; background: var(--t-card); color: var(--t-ink); font-size: 2.9cqw; font-weight: 800; white-space: nowrap;
+  box-shadow: 0 1.2cqw 3.4cqw rgba(20, 24, 38, .18); overflow: hidden; }
+.tour-mapstatus > i { flex: none; width: 2.2cqw; height: 2.2cqw; border-radius: 50%; background: #17b27a; box-shadow: 0 0 0 .8cqw rgba(23, 178, 122, .16); animation: tour-pulse 1.8s ease-out infinite; }
+.tour-mapstatus > span { overflow: hidden; text-overflow: ellipsis; }
+@keyframes tour-pulse { 50% { box-shadow: 0 0 0 1.8cqw rgba(23, 178, 122, .04); } }
+
+/* ---------- Ҳимояи сайтҳо: Shield ва рӯйхати сайтҳои маҳкамшуда ---------- */
+.tour-shieldbox { display: grid; place-items: center; flex: none; width: 11cqw; height: 11cqw; border-radius: 3.2cqw; background: #dff6ee; color: #0e8a5f; }
+:root[data-theme="dark"] .tour-shieldbox { background: #12302a; color: #5ee0b0; }
+.tour-shieldbox svg { width: 6cqw; height: 6cqw; }
+.tour-webstatus { display: flex; align-items: center; gap: 3cqw; }
+.tour-webstatus .tour-kc { flex: 1; min-width: 0; }
+.tour-sites { display: flex; flex-direction: column; gap: 2.2cqw; padding: 3.4cqw 3.8cqw; }
+.tour-sites-h { margin-bottom: .4cqw; color: var(--t-muted); font-size: 2.7cqw; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.tour-site { display: flex; align-items: center; gap: 2.4cqw; padding: 2.1cqw 2.6cqw; border-radius: 3.2cqw; background: var(--t-bg); }
+.tour-site > i { flex: none; width: 2.2cqw; height: 2.2cqw; border-radius: 50%; background: var(--t-red); box-shadow: 0 0 0 .8cqw color-mix(in srgb, var(--t-red) 16%, transparent); }
+.tour-site b { flex: 1; min-width: 0; font-size: 3.1cqw; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tour-site em { flex: none; padding: .7cqw 2.2cqw; border-radius: 99px; background: #ffe1e6; color: #c81e3a; font-style: normal; font-size: 2.5cqw; font-weight: 800; }
+:root[data-theme="dark"] .tour-site em { background: #3a1520; color: #ff8a9b; }
+
+/* ---------- Блок кардани барнома: тугма, қулф ва паёми маҳдудият ---------- */
+.tour-blockcard { position: relative; overflow: hidden; }
+.tour-blockcard .tour-ico-ig { --c: #d6249f; }
+.tour-blockhead { display: flex; align-items: center; gap: 2.6cqw; }
+.tour-blockhead .tour-kc { flex: 1; min-width: 0; }
+.tour-blockpill { flex: none; padding: .8cqw 2.4cqw; border-radius: 99px; background: #dff6ee; color: #0e8a5f; font-size: 2.6cqw; font-weight: 800; white-space: nowrap; transition: background .25s, color .25s; }
+:root[data-theme="dark"] .tour-blockpill { background: #12302a; color: #5ee0b0; }
+.tour-block.is-blocked .tour-blockpill { background: #ffe1e6; color: #c81e3a; }
+:root[data-theme="dark"] .tour-block.is-blocked .tour-blockpill { background: #3a1520; color: #ff8a9b; }
+.tour-blockpreview { position: relative; display: flex; flex-direction: column; gap: 2cqw; margin: 3.4cqw 0; padding: 3.4cqw; border-radius: 4cqw; background: var(--t-bg); overflow: hidden; }
+.tour-blockpreview span { display: block; height: 2.4cqw; border-radius: 99px; background: var(--t-line); }
+.tour-blockpreview span:nth-child(1) { width: 70%; }
+.tour-blockpreview span:nth-child(2) { width: 48%; }
+.tour-blockpreview span:nth-child(3) { width: 86%; }
+.tour-blocklock { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--t-bg) 80%, transparent); color: var(--t-red);
+  opacity: 0; transform: scale(.7); transition: opacity .3s ease, transform .45s cubic-bezier(.2, 1.4, .4, 1); }
+.tour-blocklock svg { width: 11cqw; height: 11cqw; stroke-width: 2.2; }
+.tour-block.is-blocked .tour-blocklock { opacity: 1; transform: none; }
+.tour-blockbtn { width: 100%; transition: background .25s, color .25s; }
+.tour-block.is-blocked .tour-blockbtn { background: #ffe1e6 !important; color: #c81e3a !important; }
+:root[data-theme="dark"] .tour-block.is-blocked .tour-blockbtn { background: #3a1520 !important; color: #ff8a9b !important; }
+.tour-blockmsg { display: flex; align-items: center; gap: 2.6cqw; margin-top: 1cqw; padding: 2.8cqw 3.4cqw; border-radius: 4cqw; background: #dff6ee; color: #0e8a5f;
+  opacity: 0; transform: translateY(2cqw); transition: opacity .32s ease, transform .4s cubic-bezier(.2, .8, .2, 1); }
+:root[data-theme="dark"] .tour-blockmsg { background: #12302a; color: #5ee0b0; }
+.tour-block.is-blocked .tour-blockmsg { opacity: 1; transform: none; }
+.tour-blockmsg-i { display: grid; place-items: center; flex: none; width: 8cqw; height: 8cqw; border-radius: 50%; background: currentColor; }
+.tour-blockmsg-i svg { width: 4.4cqw; height: 4.4cqw; color: #fff; }
+.tour-blockmsg b { display: block; font-size: 3.3cqw; line-height: 1.25; }
+.tour-blockmsg small { display: block; font-size: 2.6cqw; opacity: .85; line-height: 1.35; }
+
+/* ---------- Реҷаи дарсхонӣ: китоб, соат ва ҳолати маҳдудият ---------- */
+.tour-studyhero { display: flex; align-items: center; gap: 4cqw; margin-bottom: 3.4cqw; padding: 3.6cqw; border-radius: 5cqw; background: var(--t-card); box-shadow: 0 1.2cqw 3.6cqw rgba(20, 24, 38, .07); }
+.tour-studyring { position: relative; display: grid; place-items: center; flex: none; width: 30cqw; height: 30cqw; }
+.tour-studyring > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.tour-ring-bg { fill: none; stroke: var(--t-primary-soft); stroke-width: 9; }
+.tour-ring-fg { fill: none; stroke: var(--t-primary); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 314.16; stroke-dashoffset: 314.16; transition: stroke-dashoffset 1.25s cubic-bezier(.2, .8, .2, 1); }
+.tour-study.is-on .tour-ring-fg { stroke-dashoffset: 78.5; }
+.tour-studyring > span { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.tour-studyring b { font-size: 8.6cqw; font-weight: 800; letter-spacing: -.04em; }
+.tour-studyring small { margin-top: .8cqw; color: var(--t-muted); font-size: 2.7cqw; font-weight: 700; }
+.tour-studybook { position: absolute; right: -1.2cqw; bottom: -1.2cqw; display: grid; place-items: center; width: 9cqw; height: 9cqw; border-radius: 50%; background: var(--t-primary); color: #fff; box-shadow: 0 0 0 1cqw var(--t-card); }
+.tour-studybook svg { position: static; width: 4.6cqw; height: 4.6cqw; transform: none; }
+.tour-studytxt { min-width: 0; display: flex; flex-direction: column; gap: 1.6cqw; }
+.tour-studylive { display: inline-flex; align-items: center; gap: 1.4cqw; width: fit-content; padding: 1cqw 2.4cqw; border-radius: 99px; background: #dff6ee; color: #0e8a5f; font-size: 2.6cqw; font-weight: 800; }
+:root[data-theme="dark"] .tour-studylive { background: #12302a; color: #5ee0b0; }
+.tour-studylive i { width: 2cqw; height: 2cqw; border-radius: 50%; background: currentColor; animation: tour-pulse 1.8s ease-out infinite; }
+.tour-studytxt > b { font-size: 4.2cqw; font-weight: 800; line-height: 1.2; }
+.tour-studywhen { display: inline-flex; align-items: center; gap: 1.4cqw; color: var(--t-muted); font-size: 2.9cqw; font-weight: 700; }
+.tour-studywhen svg { width: 3.6cqw; height: 3.6cqw; }
+.tour-studylist { display: flex; flex-direction: column; gap: 1.8cqw; padding: 3cqw 3.6cqw; }
+.tour-studylockrow { display: flex; align-items: center; gap: 2.2cqw; padding: 1.8cqw 2.2cqw; border-radius: 3cqw; background: var(--t-bg); }
+.tour-studylockrow > i { font-style: normal; font-size: 3.4cqw; line-height: 1; }
+.tour-studylockrow b { flex: 1; min-width: 0; font-size: 3.1cqw; font-weight: 700; }
+.tour-studylockrow em { flex: none; padding: .7cqw 2.2cqw; border-radius: 99px; background: #ffe1e6; color: #c81e3a; font-style: normal; font-size: 2.6cqw; font-weight: 800; }
+.tour-studylockrow.ok em { background: #dff6ee; color: #0e8a5f; }
+:root[data-theme="dark"] .tour-studylockrow.no em { background: #3a1520; color: #ff8a9b; }
+:root[data-theme="dark"] .tour-studylockrow.ok em { background: #12302a; color: #5ee0b0; }
+
+/* ---------- Ҷадвали маҳдудиятҳо ---------- */
+.tour-limitslist { display: flex; flex-direction: column; gap: 2.2cqw; margin-bottom: 3cqw; }
+.tour-limitrow { display: flex; align-items: center; gap: 2.8cqw; padding: 2.8cqw 3.2cqw; border-radius: 4cqw; background: var(--t-card); box-shadow: 0 .6cqw 2.4cqw rgba(20, 24, 38, .06);
+  opacity: .5; transform: translateY(1.4cqw); transition: opacity .45s ease, transform .45s cubic-bezier(.2, .8, .2, 1), box-shadow .3s; }
+.tour-limits.is-on .tour-limitrow { opacity: 1; transform: none; }
+.tour-limits.is-on .tour-limitrow:nth-child(2) { transition-delay: .12s; }
+.tour-limits.is-on .tour-limitrow:nth-child(3) { transition-delay: .24s; }
+.tour-limitrow.is-now { background: linear-gradient(135deg, color-mix(in srgb, var(--t-primary) 12%, var(--t-card)), var(--t-card)); box-shadow: 0 0 0 .5cqw var(--t-primary), 0 1.2cqw 3.4cqw rgba(74, 91, 224, .18); }
+.tour-limitico { display: grid; place-items: center; flex: none; width: 10cqw; height: 10cqw; border-radius: 3cqw; background: var(--t-bg); font-size: 4.8cqw; }
+.tour-limitrow .tour-kc { flex: 1; min-width: 0; }
+.tour-limitrow .tour-kc b { font-size: 3.5cqw; font-weight: 800; }
+.tour-limitrow .tour-kc small { color: var(--t-muted); font-size: 2.9cqw; font-weight: 600; }
+.tour-limitrow em { flex: none; padding: .8cqw 2.4cqw; border-radius: 99px; background: var(--t-primary); color: #fff; font-style: normal; font-size: 2.6cqw; font-weight: 800; white-space: nowrap; }
+.tour-limitdot { flex: none; width: 2.2cqw; height: 2.2cqw; border-radius: 50%; background: var(--t-line); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-blocklock, .tour-blockmsg, .tour-limitrow, .tour-ring-fg { transition: none !important; }
+  .tour-mapstatus > i, .tour-studylive i { animation: none !important; }
+  .tour-limitrow { opacity: 1; transform: none; }
+}

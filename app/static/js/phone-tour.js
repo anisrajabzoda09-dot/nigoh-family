@@ -29,7 +29,7 @@
     var pin0 = $('.tour-pin-0');
 
     var state = {
-      scene: 'home', kid: 0,
+      scene: '', kid: 0,
       locks: D.apps.map(function (list) { return list.map(function (a) { return !!a[3]; }); }),
       chats: D.kids.map(function () { return []; }),
     };
@@ -52,7 +52,9 @@
     var feats = $$('[data-feat]', document);
     var featRow = document.querySelector('.tour-feats-row');
     // Чипи функсия, ки ба экрани ҷорӣ мувофиқ аст.
+    var featAlias = { block: 'lock' };
     function markFeat(id) {
+      id = featAlias[id] || id;
       feats.forEach(function (b) {
         var on = b.dataset.feat === id;
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -64,6 +66,9 @@
     }
 
     function go(name, feat) {
+      if (state.scene === name && tour.dataset.scene === name) { markFeat(feat || name); return; }
+      if (name !== 'chat') clearChatTimers();
+      if (name !== 'block') clearTimeout(blockTimer);
       state.scene = name;
       tour.dataset.scene = name;
       var tab = name;
@@ -80,8 +85,9 @@
       tour.dataset.tab = tab;
       if (name !== 'map') tour.classList.remove('is-sheet');
       if (name === 'apps') renderApps();
-      if (name === 'chat') renderChat();
+      if (name === 'chat') startChat();
       if (name === 'map') renderMap();
+      if (name === 'block') startBlockDemo();
       if (name === 'ai') playAi();
       if (name === 'requests') $('.tour-reqcard').classList.remove('is-done');
       markFeat(feat || name);
@@ -99,7 +105,7 @@
     /* Нишон додани функсия аз рӯи чип (ё дар сайри худкор). */
     function showFeature(id) {
       if (id === 'place') { go('map', 'place'); tour.classList.add('is-sheet'); return; }
-      if (id === 'lock') { go('apps', 'lock'); return; }
+      if (id === 'lock') { go('block', 'lock'); return; }
       if (id === 'call') { call(); markFeat('call'); return; }
       go(id);
     }
@@ -155,6 +161,8 @@
       $('[data-info-av]').className = 'tour-av tour-av-' + state.kid;
       $('[data-info-name]').textContent = k[0];
       $('[data-info-place]').textContent = k[5] + ' · ' + k[6] + ' · ' + k[3] + '%';
+      var status = $('[data-map-status]');
+      if (status) status.textContent = k[0] + ' — ' + k[5].toLowerCase();
       $$('.tour-pin').forEach(function (p) { p.classList.toggle('on', +p.dataset.pin === state.kid); });
     }
 
@@ -186,7 +194,54 @@
       var av = $('[data-chat-av]'); av.textContent = k[0][0]; av.className = 'tour-av tour-av-' + state.kid;
       var box = $('[data-msgs]');
       box.textContent = '';
-      state.chats[state.kid].slice(-5).forEach(function (m) { box.appendChild(bubble(m[0], m[1])); });
+      state.chats[state.kid].slice(-6).forEach(function (m) { box.appendChild(bubble(m[0], m[1])); });
+    }
+
+    /* Намоиши худкори муколамаи демоӣ: паёмҳо бо аниматсия ва нишони «менависад». */
+    var chatTimer = 0, chatToken = 0, chatDemo = false;
+    function clearChatTimers() { clearTimeout(chatTimer); chatToken++; chatDemo = false; }
+    function startChat() {
+      clearChatTimers();
+      var box = $('[data-msgs]');
+      renderChat();
+      var chat = state.chats[state.kid];
+      if (chat.length) return;
+      var list = D.chat_demo || [];
+      if (!list.length) return;
+      box.textContent = '';
+      if (reduced) {
+        list.forEach(function (m) { box.appendChild(bubble(m[0], m[1])); });
+        return;
+      }
+      chatDemo = true;
+      var token = ++chatToken, i = 0;
+      function typing() {
+        var t = document.createElement('div');
+        t.className = 'tour-m in tour-typing';
+        t.innerHTML = '<i></i><i></i><i></i>';
+        box.appendChild(t);
+        return t;
+      }
+      function next() {
+        if (token !== chatToken || state.scene !== 'chat') return;
+        if (i >= list.length) { chatDemo = false; return; }
+        var m = list[i];
+        if (m[0] === 'in') {
+          var t = typing();
+          chatTimer = setTimeout(function () {
+            if (token !== chatToken) return;
+            if (t.parentNode) t.parentNode.removeChild(t);
+            box.appendChild(bubble('in', m[1]));
+            i++;
+            chatTimer = setTimeout(next, 480);
+          }, 900);
+        } else {
+          box.appendChild(bubble('out', m[1]));
+          i++;
+          chatTimer = setTimeout(next, 560);
+        }
+      }
+      chatTimer = setTimeout(next, 360);
     }
     function reply(text) {
       var t = text.toLowerCase();
@@ -199,6 +254,7 @@
       text = (text || '').trim();
       if (!text) return;
       var who = state.kid, chat = state.chats[who];
+      if (chatDemo) { clearChatTimers(); $('[data-msgs]').textContent = ''; }
       chat.push(['out', text]);
       renderChat();
       var box = $('[data-msgs]');
@@ -210,6 +266,33 @@
         box.appendChild(typing);
         setTimeout(function () { chat.push(['in', reply(text)]); if (state.scene === 'chat' && state.kid === who) renderChat(); }, 900);
       }, 350);
+    }
+
+    /* ---------- Блок кардани барнома (демо) ---------- */
+    var blockTimer = 0;
+    function renderBlock() {
+      var scene = $('.tour-block');
+      if (!scene) return;
+      var on = scene.classList.contains('is-blocked');
+      var btn = $('.tour-blockbtn');
+      var pill = $('[data-blockpill]');
+      if (btn) {
+        btn.textContent = on ? D.block_unblock : D.block_btn;
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      if (pill) pill.textContent = on ? D.block_locked : D.block_open;
+    }
+    function setBlocked(on) {
+      var scene = $('.tour-block');
+      if (!scene) return;
+      scene.classList.toggle('is-blocked', !!on);
+      renderBlock();
+    }
+    function startBlockDemo() {
+      clearTimeout(blockTimer);
+      setBlocked(false);
+      if (reduced) { setBlocked(true); return; }
+      blockTimer = setTimeout(function () { if (state.scene === 'block') setBlocked(true); }, 700);
     }
 
     /* ---------- Занг ---------- */
@@ -250,6 +333,11 @@
         el.setAttribute('aria-pressed', on ? 'true' : 'false');
         if (on && el === $('.tour-sch .tour-switch')) say(D.sch_on);
       } else if (act === 'blk-ask') say(D.blk_sent);
+      else if (act === 'block-toggle') {
+        clearTimeout(blockTimer);
+        var blockScene = $('.tour-block');
+        setBlocked(!(blockScene && blockScene.classList.contains('is-blocked')));
+      }
       else if (act === 'end') endCall();
       else if (act === 'say') { send(el.textContent); }
       else if (act === 'sheet') { tour.classList.toggle('is-sheet'); }
@@ -357,8 +445,18 @@
       }
     }
 
-    go('home'); selectKid(0);
-    lastUser = Date.now() - 31000;
-    runAuto();
+    window.NigohTour = {
+      go: function (name, feat) { go(name, feat); },
+      selectKid: function (i) { selectKid(i); },
+      scene: function () { return state.scene; }
+    };
+    if (document.querySelector('[data-showcase]')) {
+      selectKid(1);
+      go('map');
+    } else {
+      go('home'); selectKid(0);
+      lastUser = Date.now() - 31000;
+      runAuto();
+    }
   });
 })();
