@@ -848,8 +848,7 @@ body:not(.is-started) .ny-mute { opacity: 0; visibility: hidden; transform: scal
 @media (min-width: 860px) {
   .ny-welcome-actions { flex-direction: row; justify-content: center; }
   .ny-welcome-actions .ny-btn { width: auto; }
-  .ny-welcome-actions #ny-start { flex: 1 1 auto; }
-  .ny-welcome-actions #ny-test-notif { flex: 0 0 auto; }
+  .ny-welcome-actions #ny-start { flex: 0 1 auto; min-width: 240px; padding-inline: 32px; }
 }
 
 /* ---------- Ҳаракати кам ---------- */

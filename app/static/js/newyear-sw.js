@@ -1,6 +1,6 @@
 /* Файл: Service Worker-и саҳифаи Соли нави 2027 — кэши офлайн ва огоҳиномаи нимашабӣ. */
 
-var CACHE = 'nigoh-newyear-v1';
+var CACHE = 'nigoh-newyear-v2';
 var CORE = [
   '/newyear',
   '/newyear/',

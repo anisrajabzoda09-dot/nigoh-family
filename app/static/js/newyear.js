@@ -26,7 +26,6 @@
   var mainEl = $('ny-main');
   var muteBtn = $('ny-mute');
   var startBtn = $('ny-start');
-  var testNotifBtn = $('ny-test-notif');
   var skipBtn = $('ny-skip');
   var fireworksBtn = $('ny-fireworks');
   var shareBtn = $('ny-share');
@@ -1085,24 +1084,6 @@
   /* ============================================================
      Тугмаҳо ва ҳодисаҳо
      ============================================================ */
-  function handleTestNotif() {
-    Sound.init();
-    Sound.resume();
-    Sound.playChime(false);
-    showPreview();
-    ensureSW();
-    askNotificationPermission().then(function (perm) {
-      if (perm === 'granted') {
-        return notifyNow(NOTIF.title, NOTIF.body, 'nigoh-newyear-test').then(function (ok) {
-          showToast(ok ? 'Огоҳиномаи намунавӣ фиристода шуд' : 'Намуди огоҳинома дар саҳифа нишон дода шуд');
-        });
-      }
-      showToast('Намуди огоҳинома дар саҳифа нишон дода шуд');
-    }).catch(function () {
-      showToast('Намуди огоҳинома дар саҳифа нишон дода шуд');
-    });
-  }
-
   function toggleMute() {
     var muted = !Sound.muted;
     Sound.setMuted(muted);
@@ -1172,7 +1153,6 @@
     startBtn.addEventListener('click', handleStart);
     skipBtn.addEventListener('click', skipIntro);
     muteBtn.addEventListener('click', toggleMute);
-    testNotifBtn.addEventListener('click', handleTestNotif);
     fireworksBtn.addEventListener('click', launchFireworksShow);
     shareBtn.addEventListener('click', handleShare);
     mainEl.addEventListener('click', handleMainClick);
