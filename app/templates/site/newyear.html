@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Соли нави 2027 — Оилаи Раҷабзодаҳо</title>
+  <meta name="description" content="Табрики самимии Соли нави 2027 барои Оилаи Раҷабзодаҳо аз номи Мунис Раҷабзода.">
+  <meta name="theme-color" content="#050b18">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Соли нави 2027 — Оилаи Раҷабзодаҳо">
+  <meta property="og:description" content="Табрики самимии Соли нави 2027 барои Оилаи Раҷабзодаҳо аз номи Мунис Раҷабзода.">
+  <meta property="og:url" content="https://nigoh.family.tj/newyear">
+  <meta property="og:image" content="https://nigoh.family.tj/static/images/nigoh_family_icon.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="/static/images/nigoh_logo-128.png">
+  <link rel="preload" href="/static/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/inter-cyrillic-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/fonts.css?v=1">
+  <link rel="stylesheet" href="/static/css/newyear.css?v={{ app_version }}-1">
+  <script src="/static/js/newyear.js?v={{ app_version }}-1" defer></script>
+</head>
+<body class="ny-body">
+  <canvas id="ny-snow" class="ny-canvas ny-canvas--snow" aria-hidden="true"></canvas>
+  <div class="ny-aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <canvas id="ny-fx" class="ny-canvas ny-canvas--fx" aria-hidden="true"></canvas>
+
+  <button id="ny-mute" class="ny-mute" type="button" aria-pressed="false" aria-label="Хомӯш кардани мусиқӣ" title="Хомӯш кардани мусиқӣ">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 9.5v5h3.6l4.4 3.6V5.9L7.6 9.5H4z"/>
+      <path class="ny-wave" d="M15.4 9.2a4 4 0 0 1 0 5.6"/>
+      <path class="ny-wave" d="M18 6.6a7.6 7.6 0 0 1 0 10.8"/>
+      <path class="ny-slash" d="M4 4l16 16"/>
+    </svg>
+  </button>
+
+  <div id="ny-toast" class="ny-toast" role="status" aria-live="polite"></div>
+
+  <aside id="ny-notif-preview" class="ny-notif" aria-live="polite" aria-label="Намуди огоҳинома" hidden>
+    <span class="ny-notif-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/>
+        <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/>
+      </svg>
+    </span>
+    <span class="ny-notif-text">
+      <span class="ny-notif-meta"><b>Оилаи Раҷабзодаҳо</b><span>ҳозир</span></span>
+      <strong>Соли нави 2027 муборак!</strong>
+      <span class="ny-notif-body">Соли нави 2027 муборак, Оилаи Раҷабзодаҳо! ✨ Аз номи Мунис Раҷабзода!</span>
+    </span>
+  </aside>
+
+  <section id="ny-welcome" class="ny-view ny-welcome" aria-labelledby="ny-welcome-title">
+    <div class="ny-welcome-card ny-glass">
+      <span class="ny-card-ornament" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <path d="M32 5v54M8.5 18.5l47 27M55.5 18.5l-47 27"/>
+          <path d="M32 15l-6-5M32 15l6-5M32 49l-6 5M32 49l6 5M17 26l-6-1M21 33l-7 3M47 26l6-1M43 33l7 3M17 38l-6 1M21 31l-7-3M47 38l6 1M43 31l7-3"/>
+          <circle cx="32" cy="32" r="5" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+      <p class="ny-eyebrow">Нишони махсус · Соли нави 2027</p>
+      <h1 id="ny-welcome-title" class="ny-welcome-title">Хуш омадед, Оилаи азизи <span>Раҷабзодаҳо!</span></h1>
+      <p class="ny-welcome-lead">Аз номи Мунис Раҷабзода барои шумо як паёми махсус ҳаст.</p>
+      <div class="ny-welcome-actions">
+        <button id="ny-start" class="ny-btn ny-btn--gold" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7.5 11.5L12 16l4.5-4.5"/><path d="M4 19.5h16"/></svg>
+          Оғоз кардан ва қабули паёмҳо
+        </button>
+        <button id="ny-test-notif" class="ny-btn ny-btn--ghost" type="button">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 15 18 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>
+          Санҷиши огоҳинома
+        </button>
+      </div>
+      <p class="ny-welcome-note">Баъд аз оғоз мусиқии ҷашнӣ садо медиҳад ва мо иҷозати огоҳиномаро мепурсем. Огоҳиномаи Соли нав барои соати 00:00-и 1 январи 2027 (вақти Тоҷикистон) танзим мешавад; кор кардани он вобаста ба браузер ва дастгоҳ аст — барои садои саривақтӣ ин саҳифа кушода бошад.</p>
+    </div>
+  </section>
+
+  <section id="ny-intro" class="ny-view ny-intro" hidden aria-live="polite">
+    <svg class="ny-trails" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="ny-trail-g1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffd700" stop-opacity="0"/>
+          <stop offset=".35" stop-color="#ffe68a" stop-opacity=".95"/>
+          <stop offset=".7" stop-color="#ffd700" stop-opacity=".65"/>
+          <stop offset="1" stop-color="#8ce8ff" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="ny-trail-g2" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8ce8ff" stop-opacity="0"/>
+          <stop offset=".4" stop-color="#ffd700" stop-opacity=".9"/>
+          <stop offset=".8" stop-color="#fff3bd" stop-opacity=".5"/>
+          <stop offset="1" stop-color="#ffd700" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path class="ny-trail ny-trail--1" d="M-80 660 C 240 420, 420 720, 760 480 S 1250 180, 1520 360" stroke="url(#ny-trail-g1)"/>
+      <path class="ny-trail ny-trail--2" d="M-60 300 C 280 520, 520 180, 820 330 S 1240 640, 1510 420" stroke="url(#ny-trail-g2)"/>
+      <path class="ny-trail ny-trail--3" d="M-90 800 C 360 620, 560 820, 900 640 S 1300 520, 1520 700" stroke="url(#ny-trail-g1)"/>
+    </svg>
+    <div class="ny-intro-phrases">
+      <p class="ny-phrase" data-phrase="0">Як соли пур аз хотираҳо гузашт...</p>
+      <p class="ny-phrase" data-phrase="1">Ташаккур, ки ҳамеша дар канори ҳамдигарем.</p>
+      <p class="ny-phrase" data-phrase="2">Оилаи Раҷабзодаҳо — бузургтарин сарвати ман.</p>
+      <p class="ny-phrase" data-phrase="3">Акнун вақти қадам гузоштан ба оянда аст...</p>
+    </div>
+    <button id="ny-skip" class="ny-skip" type="button">
+      Гузаштан
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg>
+    </button>
+    <div class="ny-intro-progress" aria-hidden="true"><i id="ny-intro-bar"></i></div>
+  </section>
+
+  <section id="ny-transition" class="ny-view ny-transition" hidden aria-hidden="true">
+    <div class="ny-halo" aria-hidden="true"></div>
+    <div id="ny-2026" class="ny-year ny-year--2026">2026</div>
+    <div id="ny-2027" class="ny-year ny-year--2027">2027</div>
+    <p id="ny-trans-caption" class="ny-trans-caption">Соли нави 2027 фаро расид!</p>
+  </section>
+
+  <main id="ny-main" class="ny-main" hidden>
+    <header class="ny-hero">
+      <p class="ny-hero-eyebrow">1 январи 2027 · вақти Тоҷикистон</p>
+      <h1 class="ny-hero-year" aria-label="Соли нави 2027">2027</h1>
+      <p class="ny-hero-sub">То фарорасии Соли нави 2027 боқӣ мондааст</p>
+      <div class="ny-countdown" role="timer" aria-label="Таймери то Соли нави 2027">
+        <div class="ny-time"><span id="ny-days" class="ny-time-val">00</span><span class="ny-time-label">Рӯзҳо</span></div>
+        <span class="ny-colon" aria-hidden="true">:</span>
+        <div class="ny-time"><span id="ny-hours" class="ny-time-val">00</span><span class="ny-time-label">Соатҳо</span></div>
+        <span class="ny-colon" aria-hidden="true">:</span>
+        <div class="ny-time"><span id="ny-mins" class="ny-time-val">00</span><span class="ny-time-label">Дақиқаҳо</span></div>
+        <span class="ny-colon" aria-hidden="true">:</span>
+        <div class="ny-time"><span id="ny-secs" class="ny-time-val">00</span><span class="ny-time-label">Сонияҳо</span></div>
+      </div>
+      <p id="ny-midnight-msg" class="ny-midnight-msg" hidden>Соли нави 2027 фаро расид! ✨</p>
+    </header>
+
+    <section class="ny-card ny-glass" aria-labelledby="ny-card-title">
+      <span class="ny-card-glow" aria-hidden="true"></span>
+      <span class="ny-card-star ny-card-star--1" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 1.5l2.6 7.6 7.9.2-6.3 4.8 2.3 7.6L12 17l-6.5 4.7 2.3-7.6L1.5 9.3l7.9-.2L12 1.5z"/></svg>
+      </span>
+      <span class="ny-card-star ny-card-star--2" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 1.5l2.6 7.6 7.9.2-6.3 4.8 2.3 7.6L12 17l-6.5 4.7 2.3-7.6L1.5 9.3l7.9-.2L12 1.5z"/></svg>
+      </span>
+      <p class="ny-card-eyebrow">Паёми самимӣ</p>
+      <h2 id="ny-card-title" class="ny-card-title">Соли Нави 2027 Муборак, Оилаи Азизи Раҷабзодаҳо!</h2>
+      <span class="ny-divider" aria-hidden="true"><i></i><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 1.5l2.6 7.6 7.9.2-6.3 4.8 2.3 7.6L12 17l-6.5 4.7 2.3-7.6L1.5 9.3l7.9-.2L12 1.5z"/></svg><i></i></span>
+      <p class="ny-message">Аз самими қалб ҳар яки шуморо бо фарорасии Соли Нави 2027 табрик мегӯям! Бигзор ин сол ба хонадони мо тансиҳатии комил, баракати бепоён, хандаҳои самимӣ ва комёбиҳои бузург биёрад. Ҳамеша сарбаланд ва хушбахт бошед! Бо эҳтиром ва муҳаббат, <strong>Мунис Раҷабзода.</strong></p>
+      <div class="ny-actions">
+        <button id="ny-fireworks" class="ny-btn ny-btn--gold" type="button">Салют сар додан 🎆</button>
+        <button id="ny-share" class="ny-btn ny-btn--ghost" type="button">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg>
+          Мубодила кардан
+        </button>
+      </div>
+    </section>
+
+    <footer class="ny-footer">
+      <span class="ny-footer-flake" aria-hidden="true">✦</span>
+      <p>Оилаи Раҷабзодаҳо · Соли нави 2027</p>
+      <span class="ny-footer-flake" aria-hidden="true">✦</span>
+    </footer>
+  </main>
+</body>
+</html>

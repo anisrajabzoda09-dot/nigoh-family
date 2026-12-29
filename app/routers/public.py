@@ -280,6 +280,36 @@ def get_app_page(request: Request):
     return _site_page(request, "get", "get")
 
 
+@router.head("/newyear", include_in_schema=False)
+@router.head("/newyear/", include_in_schema=False)
+@router.get("/newyear", response_class=HTMLResponse)
+@router.get("/newyear/", response_class=HTMLResponse)
+def newyear_greeting(request: Request):
+    """Саҳифаи табрикии Соли нави 2027 барои Оилаи Раҷабзодаҳо (танҳо тоҷикӣ)."""
+    return templates.TemplateResponse(
+        request=request,
+        name="site/newyear.html",
+        context={"app_version": settings.APP_VERSION},
+    )
+
+
+@router.head("/newyear/sw.js", include_in_schema=False)
+@router.get("/newyear/sw.js", include_in_schema=False)
+def newyear_service_worker():
+    """Service Worker барои саҳифаи Соли нав бо scope-и /newyear."""
+    path = os.path.join(settings.STATIC_DIR, "js", "newyear-sw.js")
+    with open(path, encoding="utf-8") as handle:
+        content = handle.read()
+    return Response(
+        content=content,
+        media_type="application/javascript; charset=utf-8",
+        headers={
+            "Service-Worker-Allowed": "/newyear",
+            "Cache-Control": "no-cache",
+        },
+    )
+
+
 @router.head("/favicon.ico", include_in_schema=False)
 @router.get("/favicon.ico", include_in_schema=False)
 def favicon():
